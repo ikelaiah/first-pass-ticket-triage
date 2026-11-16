@@ -152,7 +152,7 @@ export function confidenceSection(result) {
           result.confidence +
           ' percent; heuristic score, not a probability'
       },
-      el('span', { class: 'meter-fill', style: 'width:' + result.confidence + '%' })
+      el('span', { class: 'meter-fill', style: { width: result.confidence + '%' } })
     )
   ];
   if (result.conflicts.length) {

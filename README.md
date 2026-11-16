@@ -57,12 +57,21 @@ decision questions — is [PRIORITY-FRAMEWORK.md](https://github.com/ikelaiah/fi
 
 **Ticket content never leaves the browser.**
 
-All analysis is performed locally using deterministic JavaScript rules. No AI
-provider, no server, no analytics, no telemetry, no cookies, no account, no API
-key. The application contains no `fetch()`, `XMLHttpRequest`, `WebSocket`,
-`sendBeacon` or `EventSource` call, and loads no external font, script or
-stylesheet. Ticket text lives in memory only and disappears when you refresh or
-close the tab. See [PRIVACY.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md) to verify this yourself.
+| Question                      | Answer                                                                                                                                                                                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Is ticket text sent anywhere? | No. Deterministic JavaScript rules analyse it in the tab. No AI provider, local or remote.                                                                                                                                                   |
+| Network calls?                | None. The code has no `fetch()`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon`. `node tests/run.mjs` fails if one appears.                                                                                                    |
+| What stops it from sending?   | A Content Security Policy in `index.html`: `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'`. The browser blocks network requests, form posts, inline code and anything from another origin. |
+| Third-party code?             | None. No external fonts, scripts, stylesheets or CDN.                                                                                                                                                                                        |
+| Accounts, cookies, telemetry? | None. No sign-in or API key.                                                                                                                                                                                                                 |
+| What is stored?               | Only the theme choice (`localStorage` key `theme`). Ticket text stays in memory and is gone on refresh.                                                                                                                                      |
+| What can leave the tab?       | Only what you choose: copy, **Download .md**, or **Share Link**, which puts the ticket in the URL fragment. Don't share links for sensitive tickets.                                                                                         |
+| Who sees the page load?       | The host logs a normal file request, never ticket text. Self-host on any static web server if you prefer.                                                                                                                                    |
+| Can I audit it?               | Yes. Plain, unminified JavaScript with no build step: the repository is exactly what runs.                                                                                                                                                   |
+
+**Verify in a minute:** DevTools (**F12**) → **Network** stays empty while you
+analyse a ticket, and the app keeps working offline. Full checks:
+[PRIVACY.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
 
 ---
 

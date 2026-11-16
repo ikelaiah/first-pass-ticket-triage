@@ -2,6 +2,10 @@
 <html lang="en-AU">
   <head>
     <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
@@ -54,29 +58,43 @@
       <div class="wrap">
         <div id="privacy-detail" class="privacy-detail" hidden>
           <p>
-            All priority analysis is performed locally using deterministic JavaScript rules. Ticket
-            content is not sent to an AI provider, server, analytics platform or third party.
+            All analysis runs in this tab using deterministic JavaScript rules. Ticket content is
+            not sent to an AI provider, server, analytics platform or any third party.
           </p>
           <ul>
             <li>
-              No <code>fetch()</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code> or
-              <code>sendBeacon</code> calls exist in this application.
-            </li>
-            <li>No account, sign-in or API key is required.</li>
-            <li>
-              Ticket text is held in memory only and disappears when you refresh or close the page.
+              No network calls: the code contains no <code>fetch()</code>,
+              <code>XMLHttpRequest</code>, <code>WebSocket</code>, <code>EventSource</code> or
+              <code>sendBeacon</code>. An automated test fails the build if one is added.
             </li>
             <li>
-              No cookies, analytics, telemetry or tracking are used, and no external fonts, scripts
-              or stylesheets are loaded.
+              Enforced by the browser: the page's security policy (<code>connect-src 'none'</code>)
+              blocks all network connections.
+            </li>
+            <li>No backend, account, sign-in, API key, cookies, analytics or telemetry.</li>
+            <li>
+              No external fonts, scripts, stylesheets or CDN. Everything is served from this site.
+            </li>
+            <li>
+              Ticket text lives in memory only and is gone on refresh, close or
+              <strong>Clear</strong>. The only stored value is your theme choice (<code
+                >localStorage</code
+              >
+              key <code>theme</code>).
+            </li>
+            <li>
+              Data leaves only when you choose to: copy, download the <code>.md</code> slip, or
+              <strong>Share Link</strong>, which puts the ticket in the URL. Don't share links for
+              sensitive tickets.
+            </li>
+            <li>
+              Plain, unminified JavaScript with no build step: the repository is exactly what runs.
             </li>
           </ul>
           <p class="muted">
-            This page is served over the network like any other web page. The accurate claim is not
-            that no network exists &mdash; it is that
-            <strong>your ticket content never leaves the browser</strong>. You can verify this in
-            your browser's developer tools: open the Network tab, analyse a ticket, and observe that
-            no request is made.
+            <strong>Check it yourself:</strong> open developer tools (F12) &rarr; Network, analyse a
+            ticket, and see that no request is made. Or go offline: everything keeps working. The
+            host serving this page sees a normal page request, never your ticket text.
           </p>
         </div>
       </div>

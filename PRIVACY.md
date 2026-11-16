@@ -66,6 +66,24 @@ You can disconnect from the network entirely and every feature still works.
 
 ---
 
+## Enforced by the browser
+
+`index.html` ships a Content Security Policy:
+
+```text
+default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
+connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'
+```
+
+- `connect-src 'none'` blocks `fetch`, XHR, WebSocket, EventSource and beacons.
+- `form-action 'none'` blocks form posts.
+- Scripts and styles load only from the same origin. No inline code runs.
+
+Even if a network call slipped past review and the test suite, the browser
+would refuse it.
+
+---
+
 ## How to verify this yourself
 
 You do not have to take any of the above on trust. Three checks, each under a minute.
