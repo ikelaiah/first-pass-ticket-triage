@@ -16,6 +16,7 @@ export const SYMPTOMS = [
       'unavailable',
       'not available',
       'is down',
+      'still down',
       'went down',
       'outage',
       'not accessible',
@@ -41,6 +42,7 @@ export const SYMPTOMS = [
     label: 'Authentication Failed',
     severity: 3,
     m: [
+      /\bcan (?:log in|sign in)\b[^.;!?]{0,48}\bexcept (?:me|the (?:principal|teacher|requester))\b/,
       'can not log in',
       'can not log into',
       'can not login',
@@ -1147,6 +1149,7 @@ export const SYMPTOMS = [
     label: 'Cosmetic',
     severity: 0.5,
     m: [
+      /\b(?:change|update|edit|correct) (?:my |the |our )?email signature\b/,
       'cosmetic',
       'typo',
       'spelling mistake',

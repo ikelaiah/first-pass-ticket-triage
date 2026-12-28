@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.18.0] - 2026-12-28 — Context-aware evidence detection
+
+- Distinguish affected people from recipients, unaffected groups and staff
+  needed for a workaround. Ask how long a costly workaround can be sustained.
+- Keep past and hypothetical incidents in the evidence ledger and ask about
+  current service status when there is no other support request.
+- Recognise individual login exceptions, cosmetic signature requests and
+  active public exposure of sensitive records. Check context for healthy
+  systems, payroll roles and missing objects.
+- Add school support regressions and mixed-ticket controls.
+
 ## [0.17.0] - 2026-12-28 — Assessment clarity and workflow reliability
 
 - Remove stale results on edit and keep reviewed decisions on unchanged text.

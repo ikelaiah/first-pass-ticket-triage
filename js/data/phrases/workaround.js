@@ -164,6 +164,7 @@ export const WORKAROUND_PHRASES = [
 ];
 
 export const WORKAROUND_COST_PATTERNS = [
+  /\b(?:requires?|takes?|needs?) \d+ (?:staff|people|employees|teachers) (?:working|to work) (?:overnight|all night|all day|overtime)\b/i,
   /\b(\d+)\s*(?:hours?|hrs?)\s*(?:per|a|each)\s*day\b/i,
   /\b(\d+)\s*(?:staff|registrars|people|users)\s*(?:per|a|each)\s*day\b/i,
   /\bextra\s*(\d+)\s*(?:hours?|staff)\b/i,

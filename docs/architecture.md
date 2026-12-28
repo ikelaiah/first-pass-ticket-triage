@@ -4,6 +4,18 @@ First Pass is a static site: plain HTML, CSS and vanilla JavaScript ES modules,
 with no build step and no runtime dependencies. The only development-time
 dependencies are ESLint, Prettier and TypeScript (for JavaScript type checking).
 
+## Context and evidence
+
+The analyser keeps the normalised ticket for evidence quotes. It replaces
+recognised historical and hypothetical outage spans with spaces in the
+scoring copy so offsets stay aligned. Scope detection records whether a
+population is affected, informed, unaffected or providing a workaround
+before comparing group sizes. The priority matrix is unchanged.
+
+These rules match specific phrases and clause boundaries. They can miss
+unusual wording or link unrelated facts in a long sentence. Review mixed
+incidents individually and confirm the current impact with the requester.
+
 ## Pipeline
 
 ```text

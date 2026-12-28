@@ -31,9 +31,22 @@ export function symptomLabel(id) {
  *   hasFailure, isOutage, isDataIssue, isDegraded
  * }}
  */
-export function detectSymptom(doc) {
+export function detectSymptom(doc, mentions = []) {
   const hits = scan(doc, SYMPTOMS);
-  const positive = hits.filter((h) => !h.negated);
+  const positive = hits.filter((h) => {
+    if (h.negated) return false;
+    // A missing object alone does not establish missing digital data.
+    if (h.entry.id === 'missing-data' && h.quote === 'missing') {
+      const clause = doc.clauses[h.clauseIndex];
+      return (
+        mentions.some((m) => m.start >= clause.start && m.start < clause.end) ||
+        /\b(?:assignments?|documents?|columns?|rows?|folders?|messages?|files?|records?|reports?|emails?|data|accounts?|fields?|entries|permissions?|invoices?|forms?|results?|marks?|grades?|attachments?|payments?|alerts?|transactions?|sync|system|portal|database|application)\b/.test(
+          clause.text
+        )
+      );
+    }
+    return true;
+  });
 
   const seen = new Map();
   for (const hit of positive) {

@@ -1,5 +1,5 @@
 /**
- * Decision context — the one context rule kept from the old engine.
+ * Decision context — separate reports of current failures from scenarios.
  *
  * A ticket that explicitly says the incident is now resolved must not be scored
  * as live. It is deliberately small; the analyst can always correct it in the
@@ -32,3 +32,46 @@ export function detectDecisionContext(doc) {
 }
 
 export default detectDecisionContext;
+
+// Keep offsets stable for the evidence ledger. A conditional outage must not
+// lend its system, symptom, scope or deadline to a separate current fault.
+const CONDITIONAL_FAILURE =
+  /^(?:what (?:happens )?if|if|suppose|imagine|in case)\s+(?!possible\b|you can\b)[^,;.!?]{0,90}\b(?:go(?:es)? down|is down|fail(?:s)?|stop(?:s)? working|becomes? unavailable|(?:are|is|become) publicly (?:visible|accessible|available))\b/;
+const PAST_FAILURE = /\b(?:was|were) (?:down|unavailable|offline|broken)\b/;
+const PAST_TIME = /\b(?:yesterday|last (?:night|week|month|term))\b/;
+
+export function isolateCurrentEvidence(doc) {
+  const excluded = [];
+  const clauses = doc.clauses.map((clause, clauseIndex) => {
+    const hypothetical = CONDITIONAL_FAILURE.test(clause.text.trim());
+    // Keep an independent report after a past incident, even without a full stop.
+    const text = hypothetical ? clause.text : clause.text.split(/,\s+|\s+and\s+/, 1)[0];
+    const historical = PAST_FAILURE.test(text) && PAST_TIME.test(text);
+    if (!hypothetical && !historical) return clause;
+    const next = doc.clauses[clauseIndex + 1]?.text.trim() || '';
+    if (historical && /^(?:it |this )?(?:is )?(?:still |remains? |continues? )/.test(next))
+      return clause;
+    if (/\b(?:now|currently|still|since|ongoing)\b/.test(text) || REOPENED_RE.test(text))
+      return clause;
+    excluded.push({
+      start: clause.start,
+      end: clause.start + text.length,
+      text,
+      clauseIndex,
+      temporal: hypothetical ? 'hypothetical' : 'historical'
+    });
+    return { ...clause, text: ' '.repeat(text.length) + clause.text.slice(text.length) };
+  });
+  if (!excluded.length) return { doc, excluded };
+  let offset = 0;
+  const parts = [];
+  for (const item of excluded) {
+    parts.push(doc.text.slice(offset, item.start), ' '.repeat(item.text.length));
+    offset = item.end;
+  }
+  const text = parts.join('') + doc.text.slice(offset);
+  return {
+    doc: { ...doc, clauses, text, wordCount: text.match(/\b\w+\b/g)?.length || 0 },
+    excluded
+  };
+}

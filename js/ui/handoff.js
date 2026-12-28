@@ -106,11 +106,7 @@ function knownFacts(result) {
 
   const workaround = f.u7Workaround;
   if (workaround?.workaround && workaround.workaround !== 'unknown') {
-    const cost = present(workaround.costPerDay) ? ' — ' + workaround.costPerDay + '/day' : '';
-    addUnique(
-      facts,
-      'Workaround: ' + workaround.answer + cost + manualSuffix(result, 'workaround')
-    );
+    addUnique(facts, 'Workaround: ' + workaround.answer + manualSuffix(result, 'workaround'));
   }
 
   const harmTiming = f.u8HarmTiming?.harmTiming;

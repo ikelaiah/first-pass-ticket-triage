@@ -101,6 +101,14 @@ export function detectSystems(doc, config = deploymentProfile) {
 
   const byId = new Map();
   for (const hit of hits) {
+    // A healthy comparison cannot lend a shared instance or a failure floor
+    // to the separate device/service that the ticket reports as broken.
+    if (
+      /^\s+(?:is|was|remains) (?:fine|healthy|unaffected|working (?:perfectly|normally|fine)|operating normally)\b/.test(
+        doc.text.slice(hit.end, hit.end + 48)
+      )
+    )
+      continue;
     const id = hit.entry.v;
     const mention = {
       id,

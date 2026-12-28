@@ -51,7 +51,7 @@ function accessIsNegated(doc, start) {
 }
 
 /**
- * @param {object} doc
+ * @param {ReturnType<typeof import("./negation.js").createDocument>} doc
  * @param {Record<string, any>} context  { symptom, scope }
  * @returns {any}
  */
@@ -67,6 +67,19 @@ export function detectRisks(doc, context = {}) {
   for (const definition of RISK_DEFINITIONS) {
     const entries = [{ m: definition.m, v: definition.key, label: definition.label }];
     for (const hit of scan(doc, entries)) {
+      // A staff role or an explicitly healthy service is not a payroll incident.
+      if (
+        definition.key === 'payroll' &&
+        /^\s+(?:(?:officer|manager|administrator|clerk)(?:'s)?\b|is (?:working (?:normally|perfectly|fine)|operating normally)\b)/.test(
+          doc.text.slice(hit.end)
+        )
+      ) {
+        dismissed.push({
+          quote: hit.quote,
+          meaning: 'Payroll mentioned as a role or healthy service'
+        });
+        continue;
+      }
       if (hit.negated || accessIsNegated(doc, hit.start)) {
         dismissed.push({ quote: hit.quote, meaning: hit.entry.label + ' explicitly ruled out' });
         continue;

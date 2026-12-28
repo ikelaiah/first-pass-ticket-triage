@@ -6,6 +6,18 @@ behind it, and the questions worth asking next.
 Everything runs in your browser. Nothing is uploaded, stored or sent anywhere.
 See [PRIVACY.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
 
+## Reading the context
+
+“The cat is sick everyone at school is sad” stays unassessed. If a support
+system has failed and the school cannot operate, include those details.
+That report warrants P1. If the only IT problem is that one person cannot
+log in to Canvas, the suggested priority is P3.
+
+Check who is actually blocked, whether the fault is happening now and whether
+any sensitive records are visible to the wrong people. A message sent to
+every school can still describe a single broken printer. One exposed medical
+record can be urgent even when everyone can work.
+
 ## The workflow
 
 1. **Paste the ticket** exactly as it arrived — email chain, signature blocks and

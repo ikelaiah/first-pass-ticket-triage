@@ -199,7 +199,8 @@ export function assessUrgency(doc, ctx) {
 
   // --- the requester says it is urgent ----------------------------------
   const claimed = scanPositive(doc, CLAIMED_URGENCY_PHRASES);
-  if (claimed.length) {
+  // A claimed priority alone cannot turn a cosmetic change into time pressure.
+  if (claimed.length && symptom.severity !== SEVERITY.COSMETIC) {
     add(0.75, 'Urgency was asserted by the requester', claimed[0].quote);
   }
 

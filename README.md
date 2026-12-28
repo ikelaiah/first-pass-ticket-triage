@@ -25,6 +25,11 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.18.0 — **Context-aware evidence detection.** When all 19 schools hear
+about one teacher's broken printer, the suggested scope is one person.
+Past and hypothetical outages can prompt a question about current impact.
+Active exposure of student medical records can trigger P1 even for one student.
+
 v0.17.0 — **Assessment clarity and workflow reliability.** Unassessed requests
 show no priority. Reanalysing unchanged text keeps refinements. Undoing an edit
 can recover them in the same tab. Share the original ticket by link or copy the

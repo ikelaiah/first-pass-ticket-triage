@@ -19,9 +19,11 @@ export function buildReply(result) {
     return [
       'Thanks for getting in touch.',
       '',
-      'We could not yet identify the affected system or what is happening. ' +
-        'Could you add which application, device or service is affected, and ' +
-        'what you see when you try?',
+      result.nextAction?.ruleId === 'NA-CLARIFY-CURRENT'
+        ? result.followUpQuestions[0]
+        : 'We could not yet identify the affected system or what is happening. ' +
+          'Could you add which application, device or service is affected, and ' +
+          'what you see when you try?',
       '',
       FOOTER
     ].join('\n');

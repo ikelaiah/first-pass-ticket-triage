@@ -83,6 +83,7 @@ export const RISK_DEFINITIONS = [
     key: 'privacy',
     label: 'Privacy',
     m: [
+      'medical records',
       'pii',
       'personal information',
       'private information',
@@ -457,6 +458,7 @@ export const RISK_MODIFIERS = {
   ],
 
   exposureActive: [
+    /\b(?:medical|health|personal|confidential|private|student|financial) (?:records?|information|data|files?|details) (?:is|are) (?:currently |still )?publicly (?:accessible|visible|available)\b/,
     /\b(?:visible|available|accessible|shown|displayed) to (?:the )?(?:wrong|another|other|an unauthorised|incorrect)\b/,
     /\b(?:shows?|displays?|reveals?)\b[^.;!?]{0,40}\bto (?:the )?(?:wrong|another|other)\s+(?:household|households|family|families|parent|parents|carer|carers|student|students|department|team)\b/,
     /\b(?:can|could|are able to|is able to) (?:see|view|access|open|read) (?:another|other|someone else's|a different)\b/,
