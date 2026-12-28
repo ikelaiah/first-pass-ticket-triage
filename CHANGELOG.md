@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.16.2] - 2026-12-28 — Local documentation styles
+
+The local documentation preview now offers Classic, Paper, E-ink and
+Glassmorphic. Classic remains the default. The triage app is unchanged.
+
 ## [0.16.1] - 2026-12-28 — Browser privacy controls and documentation
 
 The browser now enforces a Content Security Policy that blocks outgoing

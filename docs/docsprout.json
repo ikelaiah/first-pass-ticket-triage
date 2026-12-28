@@ -6,6 +6,7 @@
     "repository_url": "https://github.com/ikelaiah/first-pass-ticket-triage"
   },
   "theme": {
+    "style_picker": true,
     "accent": "#0f766e",
     "accent_secondary": "#0891b2"
   },
