@@ -14,6 +14,7 @@ import { CONTEXT_ELSEWHERE_PHRASES } from '../data/phrases.js';
 
 /** @returns {{ missing: string[], questions: string[], meta: object[], summary: string }} */
 export function buildMissingInformation(context) {
+  const profile = context.profile || deploymentProfile;
   const {
     scopeResult,
     deadlineResult,
@@ -107,11 +108,17 @@ export function buildMissingInformation(context) {
     addQuestion('What could you do before that you cannot do now?', 'diagnostic', 'consequence');
   }
   if (!scopeResult.explicit) {
-    missing.push('How many users, teams or schools are affected');
+    missing.push('How many users, teams or ' + profile.units + ' are affected');
     addQuestion(
-      'Is this affecting one person, one school, several schools or all ' +
-        deploymentProfile.schoolCount +
-        ' schools?',
+      'Is this affecting one person, one ' +
+        profile.unit +
+        ', several ' +
+        profile.units +
+        ' or all ' +
+        profile.schoolCount +
+        ' ' +
+        profile.units +
+        '?',
       pq([{ scope: 'all-schools' }, { scope: 'one-school' }]),
       'scope'
     );

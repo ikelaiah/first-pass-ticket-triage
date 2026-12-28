@@ -66,7 +66,7 @@ export function buildReasoning(context) {
     reasoning.push(
       scopeResult.explicit
         ? 'The request describes ' + scopeResult.label.toLowerCase() + ' as affected.'
-        : 'The request does not state how many people or schools are affected, so scope is unknown.'
+        : 'The request does not state how many people or organisational units are affected, so scope is unknown.'
     );
   }
   if (blockedProcess)

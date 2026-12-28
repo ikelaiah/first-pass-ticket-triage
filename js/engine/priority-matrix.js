@@ -58,8 +58,8 @@ export const PRIORITY_DEFINITIONS = {
       'Data corruption actively propagating with an independent immediate consequence'
     ],
     examples: [
-      'All-school Canvas synchronisation has stopped and classes are affected now',
-      'ANZ has not received the payroll ABA file and payroll must process today',
+      'Institution-wide LMS synchronisation has stopped and classes are affected now',
+      'The bank has not received the payroll file and payroll must process today',
       'Student information is visible to the wrong person'
     ]
   },
@@ -73,13 +73,13 @@ export const PRIORITY_DEFINITIONS = {
     characteristics: [
       'High impact with medium or low urgency',
       'Medium impact with high urgency',
-      'A whole school or business process is impaired',
-      'Strategic work affecting all schools with a real deadline'
+      'A whole school, faculty or business process is impaired',
+      'Strategic work affecting all schools or faculties with a real deadline'
     ],
     examples: [
-      'Corporation-wide sync outage with a temporary manual workaround',
+      'Institution-wide sync outage with a temporary manual workaround',
       'Payroll problem several days before cutoff',
-      'A feature needed by all schools before the next enrolment cycle'
+      'A feature needed by all schools or faculties before the next enrolment cycle'
     ]
   },
   P3: {
@@ -92,11 +92,11 @@ export const PRIORITY_DEFINITIONS = {
     characteristics: [
       'Medium impact with medium urgency',
       'Low impact with high or medium urgency',
-      'Isolated incidents and single-school issues with a workaround'
+      'Isolated incidents and local issues with a workaround'
     ],
     examples: [
-      'One student missing from Canvas',
-      'One parent profile requires merging',
+      'One student missing from the learning platform',
+      'One user profile requires merging',
       'A SQL report error affecting a limited number of users'
     ]
   },
@@ -114,7 +114,7 @@ export const PRIORITY_DEFINITIONS = {
       'Expected system behaviour'
     ],
     examples: [
-      'Where can I find the documentation for Canvas sync?',
+      'Where can I find the documentation for LMS sync?',
       'A button that saves three clicks',
       'A casual staff member added after the scheduled sync ran'
     ]

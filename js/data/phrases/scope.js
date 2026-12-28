@@ -21,7 +21,7 @@ export const SCOPE_PHRASES = [
   // Individual
   {
     m: [
-      /\b(?:one|a single|1) (?:user|student|staff member|teacher|person|employee|parent|guardian|coordinator|record|report|account|mailbox|device|analyst|applicant|administrator|librarian|officer|adviser|receptionist)\b/,
+      /\b(?:one|a single|1) (?:user|student|staff member|teacher|person|employee|parent|guardian|coordinator|record|report|account|mailbox|device|analyst|applicant|administrator|librarian|officer|adviser|receptionist|lecturer|researcher|tutor|professor|academic|supervisor)\b/,
       /\b(?:a|one) (?:casual |part[- ]time |full[- ]time |new |relief |temporary |visiting )?(?:staff member|teacher|student|employee|user|parent|guardian|coordinator|contractor|analyst|applicant|administrator)\b/,
       /\bexcept (?:me|the (?:principal|teacher|requester))\b/,
       /\b(?:at my (?:house|home)|my home (?:internet|connection))\b/,

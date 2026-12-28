@@ -31,15 +31,17 @@ export function decodeTicket(encoded) {
   }
 }
 
-function queryWithoutTicket(search) {
+function queryWithoutTicket(search, profile = undefined) {
   const params = new URLSearchParams(search || '');
   params.delete('t');
+  if (profile === 'tertiary') params.set('profile', 'tertiary');
+  if (profile === 'secondary') params.delete('profile');
   const query = params.toString();
   return query ? '?' + query : '';
 }
 
-function locationBase(loc) {
-  return (loc.pathname || '') + queryWithoutTicket(loc.search);
+function locationBase(loc, profile = undefined) {
+  return (loc.pathname || '') + queryWithoutTicket(loc.search, profile);
 }
 
 function readFragmentTicket(hash) {
@@ -70,9 +72,9 @@ export function readTicketFromLocation(loc) {
   }
 }
 
-export function writeTicketToLocation(text) {
+export function writeTicketToLocation(text, profile = undefined) {
   try {
-    const base = locationBase(window.location);
+    const base = locationBase(window.location, profile);
     const url = text ? base + '#t=' + encodeTicket(text) : base;
     window.history.replaceState(null, '', url);
   } catch {

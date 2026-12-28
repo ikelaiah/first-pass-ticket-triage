@@ -6,6 +6,17 @@ behind it, and the questions worth asking next.
 Everything runs in your browser. Nothing is uploaded, stored or sent anywhere.
 See [PRIVACY.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
 
+## Choose an education profile
+
+Select **Schools (K–12)** for the default 19-school group or
+**Tertiary (university)** for the eight-faculty example. Check the
+[deployment assumptions](deployment.md) against your institution.
+
+Switching keeps the ticket and recalculates an existing assessment. Confirm
+before clearing refinements. The example list changes with the profile.
+Shared links carry the profile and original ticket. Anyone with a link can
+read its contents, so keep student records and research data out of links.
+
 ## Reading the context
 
 “The cat is sick everyone at school is sad” stays unassessed. If a support

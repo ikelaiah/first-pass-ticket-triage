@@ -4,7 +4,7 @@
  * System names are *topical*: "Canvas is not broken" is still a Canvas ticket,
  * so matching here deliberately ignores negation.
  */
-import { deploymentProfile } from '../deployment.js';
+import { deploymentProfile, tertiaryProfile } from '../deployment.js';
 import { scan } from '../engine/negation.js';
 import { platformCatalogue, platformCatalogueById } from './platform-catalogue.js';
 
@@ -89,6 +89,7 @@ export function buildSystemEntries(config = deploymentProfile) {
 }
 
 const ENTRIES = buildSystemEntries();
+const UNIVERSITY_ENTRIES = buildSystemEntries(tertiaryProfile);
 
 /**
  * @returns {{ systems: any[], primary: any, criticalSystem: boolean,
@@ -96,7 +97,12 @@ const ENTRIES = buildSystemEntries();
  *   failureFloor: (string|null), mentions: any[], evidence: any[] }}
  */
 export function detectSystems(doc, config = deploymentProfile) {
-  const entries = config === deploymentProfile ? ENTRIES : buildSystemEntries(config);
+  const entries =
+    config === deploymentProfile
+      ? ENTRIES
+      : config === tertiaryProfile
+        ? UNIVERSITY_ENTRIES
+        : buildSystemEntries(config);
   const hits = scan(doc, entries, { negate: false });
 
   const byId = new Map();

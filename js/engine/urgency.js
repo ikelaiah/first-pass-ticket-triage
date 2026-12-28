@@ -125,7 +125,7 @@ export function assessUrgency(doc, ctx) {
   // outage in progress, and the deadline decides how soon they matter.
   const broad = scopeDefinition(scopeResult.scope).rank >= scopeDefinition('multiple-schools').rank;
   if (broad && symptom.severity >= SEVERITY.FAILURE) {
-    add(1, 'A failure is affecting many schools at once');
+    add(1, 'A failure is affecting multiple organisational units at once');
   }
   if (scopeResult.allUsers && !scopeResult.explicit) {
     add(1, 'No user of the affected system can proceed');

@@ -22,7 +22,9 @@ import { detectRisks } from '../js/engine/risks.js';
 import { detectContainment } from '../js/engine/containment.js';
 import { detectHarmTiming } from '../js/engine/harm-timing.js';
 import { recommendNextAction, NEXT_ACTIONS } from '../js/engine/next-action.js';
-import { EXAMPLES } from '../js/data/examples.js';
+import { secondaryCases, tertiaryCases } from './education.mjs';
+import { deploymentProfile, tertiaryProfile } from '../js/deployment.js';
+import { EXAMPLES, UNIVERSITY_EXAMPLES } from '../js/data/examples.js';
 import { buildHandoffText, buildHandoffMarkdown } from '../js/ui/handoff.js';
 import { askQuestions } from '../js/ui/questions.js';
 import { statusSentence } from '../js/ui/render-result.js';
@@ -856,6 +858,94 @@ test('Showing my own address does not imply cross-family disclosure', () => {
   const r = P('My parent portal shows me my own home address instead of my mobile number.');
   eq(r.riskModifiers.exposureActive, false);
   ok(r.suggestedPriority !== 'P1');
+});
+
+for (const { profile, cases } of [
+  { profile: deploymentProfile, cases: secondaryCases },
+  { profile: tertiaryProfile, cases: tertiaryCases }
+]) {
+  group('Education challenges — ' + profile.profileName);
+  for (const [expected, ticket, scope] of cases) {
+    test(ticket, () => {
+      const r = analyse(ticket, {}, profile);
+      eq(r.suggestedPriority, expected);
+      if (scope) eq(r.scope, scope);
+      if (!expected) eq(r.assessmentStatus, 'unassessed');
+    });
+  }
+}
+group('University worked examples');
+for (const example of UNIVERSITY_EXAMPLES) {
+  test(example.title, () =>
+    eq(analyse(example.text, {}, tertiaryProfile).suggestedPriority, example.expected[0])
+  );
+}
+
+group('Profile boundaries and controls');
+const university = (text, overrides = {}) => analyse(text, overrides, tertiaryProfile);
+test('The same system aliases use the selected deployment without leaking across assessments', () => {
+  eq(P('The SIS is offline.').system, 'Edumate');
+  eq(university('The SIS is offline.').system, 'PeopleSoft Campus Solutions');
+  eq(university('The LMS is offline.').system, 'Moodle');
+  eq(P('The LMS is offline.').system, 'Canvas');
+  eq(P('The LMS is offline.').scopeLabel, 'All 19 Schools');
+});
+test('Faculty thresholds use the selected count and support written numbers', () => {
+  for (const count of ['eight', '8'])
+    eq(
+      university('Library authentication is unavailable in ' + count + ' faculties.').scopeLabel,
+      'All 8 Faculties'
+    );
+  const config = { ...tertiaryProfile, schoolCount: 10 };
+  eq(
+    analyse('Library authentication is unavailable in eight faculties.', {}, config).scopeLabel,
+    'Multiple Faculties'
+  );
+});
+test('University scope refinements and handoffs use faculty labels', () => {
+  const r = university('The library proxy is slow.', { scope: 'all-schools' });
+  eq(r.scopeLabel, 'All 8 Faculties');
+  ok(buildHandoffText(r).includes('University'));
+  ok(
+    university('The library proxy is slow.').followUpQuestions.some((q) =>
+      q.includes('8 faculties')
+    )
+  );
+});
+test('A lecturer affiliation does not establish a faculty outage', () => {
+  const r = university('One lecturer in the Faculty of Science cannot log in to Moodle.');
+  eq(r.scope, 'individual');
+  eq(r.suggestedPriority, 'P3');
+});
+test('A single rejected login does not imply a failed student system', () => {
+  eq(university('One student cannot log in to PeopleSoft.').suggestedPriority, 'P3');
+  eq(
+    university('One student cannot log in to PeopleSoft. PeopleSoft is offline.').suggestedPriority,
+    'P1'
+  );
+  eq(P('One student cannot log in to Edumate.').suggestedPriority, 'P3');
+});
+test('A resolved university SIS outage cannot raise the priority of a printer fault', () => {
+  const r = university('PeopleSoft is offline. It is working again. One lecturer cannot print.');
+  eq(r.suggestedPriority, 'P3');
+  eq(r.system, null);
+});
+test('A single submission problem is distinct from a blocked exam cohort', () => {
+  eq(
+    university('One student cannot submit their answers. The exam is in progress. No workaround.')
+      .suggestedPriority,
+    'P3'
+  );
+});
+test('Denying access to another student’s records is not an active disclosure', () => {
+  const r = P('A parent cannot download another student’s counselling notes.');
+  eq(r.riskModifiers.exposureActive, false);
+  ok(r.suggestedPriority !== 'P1');
+});
+test('A working alternative keeps a local Moodle fault local', () => {
+  const r = university('Moodle is offline in one faculty. We have a workaround.');
+  eq(r.scopeLabel, 'One Faculty');
+  eq(r.suggestedPriority, 'P3');
 });
 
 group('Reviewed assessments');

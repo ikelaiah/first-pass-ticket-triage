@@ -6,6 +6,7 @@
  * refine panel.
  */
 
+import { deploymentProfile } from '../deployment.js';
 import { detectSystems } from '../data/systems.js';
 import { symptomHits } from './symptom.js';
 import { exposureHits } from './risks.js';
@@ -138,9 +139,9 @@ function subject(text) {
 
 // Attach a recovery to its named subject or the preceding incident. Keep a
 // standalone resolution intact so that it can still receive a resolved verdict.
-function independentRecoveries(doc, original) {
+function independentRecoveries(doc, original, profile) {
   if (!RESOLVED_RE.test(doc.text)) return [];
-  const mentions = detectSystems(original).mentions;
+  const mentions = detectSystems(original, profile).mentions;
   const disclosures = exposureHits(doc);
   const signals = [
     ...symptomHits(doc, mentions).filter((h) => h.entry.severity > 0),
@@ -192,10 +193,10 @@ function independentRecoveries(doc, original) {
     .map((r) => ({ ...r.clause, temporal: 'resolved' }));
 }
 
-export function isolateCurrentEvidence(original) {
+export function isolateCurrentEvidence(original, profile = deploymentProfile) {
   const excluded = [];
   let doc = mask(original, examples(original.text), excluded);
   doc = mask(doc, background(doc), excluded);
-  doc = mask(doc, independentRecoveries(doc, original), excluded);
+  doc = mask(doc, independentRecoveries(doc, original, profile), excluded);
   return { doc, excluded };
 }

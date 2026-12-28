@@ -16,15 +16,23 @@ export function scopeDefinition(id) {
   return BY_ID.get(id) || BY_ID.get('unknown');
 }
 
-export function scopeLabel(id) {
+export function scopeLabel(id, profile = deploymentProfile) {
   const def = scopeDefinition(id);
-  if (def.id === 'all-schools') return 'All ' + deploymentProfile.schoolCount + ' Schools';
+  if (def.id === 'all-schools')
+    return (
+      'All ' + profile.schoolCount + ' ' + profile.units[0].toUpperCase() + profile.units.slice(1)
+    );
+  if (profile.unit === 'faculty') {
+    if (id === 'one-school') return 'One Faculty';
+    if (id === 'multiple-schools') return 'Multiple Faculties';
+    if (id === 'corporation-wide') return 'University-wide';
+  }
   return def.label;
 }
 
 /** People counts: "35 casual staff" -> team. Also "1847 records affected" -> cohort for batch data validation. */
 const PEOPLE_COUNT =
-  /\b(\d{1,4})\s+(?:casual\s+|part[- ]time\s+|full[- ]time\s+|new\s+|additional\s+|affected\s+)?(staff|users|employees|teachers|students|people|parents|accounts|administrators|admins|adviser|advisers|registrar|registrars|timesheets|records|mailboxes|girls|boys|children|kids|pupils|applicants|enrolments|families|treaties)\b/g;
+  /\b(\d{1,4})\s+(?:casual\s+|part[- ]time\s+|full[- ]time\s+|new\s+|additional\s+|affected\s+)?(staff|users|employees|teachers|lecturers|researchers|tutors|students|people|parents|accounts|administrators|admins|adviser|advisers|registrar|registrars|timesheets|records|mailboxes|girls|boys|children|kids|pupils|applicants|enrolments|families|treaties)\b/g;
 
 const WRITTEN_NUMBER_VALUES = new Map([
   ['one', 1],
@@ -52,7 +60,7 @@ const PEOPLE_WORD_COUNT = new RegExp(
   '\\b(' +
     [...WRITTEN_NUMBER_VALUES.keys()].join('|') +
     ')\\s+(?:(?:casual|part[- ]time|full[- ]time|new|additional|affected)\\s+)?' +
-    '(staff|users|employees|teachers|students|people|parents|accounts|administrators|admins|adviser|advisers|registrar|registrars|timesheets|records|mailboxes|girls|boys|children|kids|pupils|applicants|enrolments|families|treaties)\\b',
+    '(staff|users|employees|teachers|lecturers|researchers|tutors|students|people|parents|accounts|administrators|admins|adviser|advisers|registrar|registrars|timesheets|records|mailboxes|girls|boys|children|kids|pupils|applicants|enrolments|families|treaties)\\b',
   'g'
 );
 
@@ -72,9 +80,9 @@ function scopeForPeople(n) {
   return 'cohort';
 }
 
-function scopeForSchools(n) {
+function scopeForSchools(n, profile) {
   if (n <= 1) return 'one-school';
-  if (n >= deploymentProfile.schoolCount) return 'all-schools';
+  if (n >= profile.schoolCount) return 'all-schools';
   return 'multiple-schools';
 }
 
@@ -193,6 +201,14 @@ function isComparison(doc, start, end) {
 // affected campus.  Keep the individual scope unless the ticket says the
 // campus itself is affected.
 function isIndividualLocationDescriptor(doc, hit) {
+  if (
+    /^(?:the )?faculty(?: of [a-z]+)?$/.test(hit.quote) &&
+    /\b(?:one|a|an) (?:student|lecturer|researcher|professor|tutor|academic|staff member) (?:in|at|from) (?:the )?$/.test(
+      doc.text.slice(Math.max(0, hit.start - 55), hit.start)
+    )
+  )
+    return true;
+
   if (hit.entry.v !== 'one-school' || !/^at\s+.+\s+campus$/i.test(hit.quote)) return false;
   const clause = doc.clauses[hit.clauseIndex];
   const before = doc.text.slice(clause?.start || 0, hit.start);
@@ -216,6 +232,20 @@ function populationRole(doc, start, end) {
   )
     return 'comparator';
   const before = doc.text.slice(Math.max(0, start - 60), start);
+  // A working comparison may name both a group and its year level.
+  if (
+    /^\s+else(?: in [^.;!?]{1,32})? can (?:get in|log in|sign in|connect|print|access)\b/.test(
+      after
+    ) ||
+    (/\beveryone else in\s*$/.test(before) &&
+      /^\s+can (?:get in|log in|sign in|connect|print|access)\b/.test(after))
+  )
+    return 'comparator';
+  if (
+    /^\s+on (?:this|the|my) (?:email|message|thread)\b/.test(after) &&
+    /\b(?:copied|cced)\s*(?:all )?$/.test(before)
+  )
+    return 'observation';
   if (
     /\b(?:notified|informed|emailed|told|(?:forwarded|sent|copied) (?:this|it|the (?:message|email|notice)) to|sent (?:an? )?(?:email|notice|announcement) to)\s*$/.test(
       before
@@ -243,7 +273,11 @@ function populationRole(doc, start, end) {
 }
 
 /** @returns {any} */
-export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
+export function extractScopeEvidence(
+  doc,
+  ledger = createEvidenceLedger(doc),
+  profile = deploymentProfile
+) {
   const candidates = [];
   const addCandidate = (candidate) => {
     const role =
@@ -268,7 +302,28 @@ export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
     candidates.push({ ...candidate, fact });
   };
 
-  for (const hit of scanPositive(doc, SCOPE_PHRASES)) {
+  const phrases =
+    profile.unit === 'faculty'
+      ? [
+          ...SCOPE_PHRASES,
+          {
+            m: [/\b(?:(?:one|a single|our|the whole) faculty|faculty of [a-z]+)\b/],
+            v: 'one-school',
+            label: 'one faculty'
+          },
+          {
+            m: [/\b(?:multiple|several) faculties\b/],
+            v: 'multiple-schools',
+            label: 'multiple faculties'
+          },
+          {
+            m: [/\b(?:all faculties|every faculty|university[- ]wide|across the university)\b/],
+            v: 'all-schools',
+            label: 'all faculties'
+          }
+        ]
+      : SCOPE_PHRASES;
+  for (const hit of scanPositive(doc, phrases)) {
     if (isComparison(doc, hit.start, hit.end)) {
       ledger.addFromHit({ type: 'scope', value: hit.entry.v, hit, role: 'comparator' });
       continue;
@@ -307,7 +362,7 @@ export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
       rank: scopeDefinition(scope).rank,
       weight: hit.entry.w || 1,
       quote: hit.quote,
-      meaning: atSchool || inTeam ? scopeLabel(scope) : hit.entry.label,
+      meaning: atSchool || inTeam ? scopeLabel(scope, profile) : hit.entry.label,
       hit,
       temporal: scopeTemporal(doc, hit.start)
     });
@@ -368,17 +423,24 @@ export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
     });
   }
 
-  SCHOOL_COUNT.lastIndex = 0;
-  while ((m = SCHOOL_COUNT.exec(doc.text)) !== null) {
-    const count = parseInt(m[1], 10);
+  const counts =
+    profile.unit === 'faculty'
+      ? new RegExp(
+          '\\b(\\d{1,3}|' + [...WRITTEN_NUMBER_VALUES.keys()].join('|') + ')\\s+faculties\\b',
+          'g'
+        )
+      : SCHOOL_COUNT;
+  counts.lastIndex = 0;
+  while ((m = counts.exec(doc.text)) !== null) {
+    const count = WRITTEN_NUMBER_VALUES.get(m[1]) || parseInt(m[1], 10);
     if (!Number.isFinite(count) || count === 0) continue;
-    const scope = scopeForSchools(count);
+    const scope = scopeForSchools(count, profile);
     addCandidate({
       scope,
       rank: scopeDefinition(scope).rank,
       weight: 3,
       quote: m[0],
-      meaning: count + ' schools affected',
+      meaning: count + ' ' + profile.units + ' affected',
       start: m.index,
       end: m.index + m[0].length,
       clauseIndex: clauseIndexOf(doc, m.index),
@@ -388,6 +450,7 @@ export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
 
   return {
     ledger,
+    profile,
     candidates,
     allUsersHits: scanPositive(doc, ALL_USERS_PHRASES).filter(
       (h) =>
@@ -432,7 +495,7 @@ export function projectScope(extraction) {
 
   return {
     scope,
-    label: scopeLabel(scope),
+    label: scopeLabel(scope, extraction.profile),
     explicit: Boolean(chosen),
     allUsers: allUsersHits.length > 0,
     candidates,

@@ -446,6 +446,17 @@ select:focus {
   margin-top: 1rem;
 }
 
+.assessment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.assessment-header h2 {
+  margin: 0;
+}
 .example-row {
   display: flex;
   flex-wrap: wrap;

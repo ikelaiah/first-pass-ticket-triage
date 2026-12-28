@@ -18,6 +18,7 @@
  */
 import { createDocument, has } from './negation.js';
 import { createEvidenceLedger } from './evidence.js';
+import { deploymentProfile } from '../deployment.js';
 import { detectSystems, failingFloor } from '../data/systems.js';
 import { extractScopeEvidence, projectScope, scopeLabel, scopeDefinition } from './scope.js';
 import { extractWorkaroundEvidence, projectWorkaround, workaroundLabel } from './workaround.js';
@@ -54,14 +55,15 @@ import {
  * Analyse a ticket.
  * @param {string} rawText
  * @param {object} [overrides]  manual refinements from the UI
+ * @param {import("../deployment.js").Profile} [profile] deployment facts for this assessment
  * @returns {any} the result model
  */
-export function analyse(rawText, overrides = {}) {
+export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
   const original = createDocument(rawText);
   if (!original.text) {
     return { empty: true, priority: null, reasoning: [], evidence: [] };
   }
-  const { doc, excluded } = isolateCurrentEvidence(original);
+  const { doc, excluded } = isolateCurrentEvidence(original, profile);
   const evidenceLedger = createEvidenceLedger(original);
   for (const item of excluded) {
     evidenceLedger.add({
@@ -77,13 +79,11 @@ export function analyse(rawText, overrides = {}) {
 
   // --- evidence ---------------------------------------------------------
   const decisionContext = detectDecisionContext(doc);
-  const systemResult = detectSystems(doc);
+  const systemResult = detectSystems(doc, profile);
   const symptom = detectSymptom(doc, systemResult.mentions);
   const recoverability = detectRecoverability(doc);
-  // The floor belongs to the system actually failing, not any system mentioned.
-  const failureFloor = failingFloor(systemResult, symptom);
 
-  const scopeEvidence = extractScopeEvidence(doc, evidenceLedger);
+  const scopeEvidence = extractScopeEvidence(doc, evidenceLedger, profile);
   let detectedScope = projectScope(scopeEvidence);
 
   const workaroundEvidence = extractWorkaroundEvidence(doc, evidenceLedger);
@@ -111,7 +111,7 @@ export function analyse(rawText, overrides = {}) {
     detectedScope = {
       ...detectedScope,
       scope: 'all-schools',
-      label: scopeLabel('all-schools'),
+      label: scopeLabel('all-schools', profile),
       // The escalation is evidence-backed (a shared instance), so the scope is
       // definite even though the ticket did not literally state "all schools".
       // Marking it explicit keeps the impact label honest instead of reading
@@ -140,7 +140,7 @@ export function analyse(rawText, overrides = {}) {
     ? {
         ...detectedScope,
         scope: applied.scope,
-        label: scopeLabel(applied.scope),
+        label: scopeLabel(applied.scope, profile),
         explicit: applied.scope !== 'unknown',
         evidence: [
           { quote: 'manual input', meaning: 'Scope confirmed by the analyst', source: 'scope' }
@@ -327,7 +327,7 @@ export function analyse(rawText, overrides = {}) {
       scopeResult = {
         ...scopeResult,
         scope: 'unknown',
-        label: scopeLabel('unknown'),
+        label: scopeLabel('unknown', profile),
         explicit: false,
         allUsers: false,
         evidence: []
@@ -378,6 +378,11 @@ export function analyse(rawText, overrides = {}) {
   const impactBase = impactResult.impact;
   const urgencyBase = urgencyResult.urgency;
 
+  // A single rejected login alone does not establish a platform failure.
+  const loginOnly =
+    scopeResult.scope === 'individual' &&
+    symptom.all.every((hit) => hit.id === 'authentication-failed');
+  const failureFloor = loginOnly ? null : failingFloor(systemResult, symptom);
   const modified = applyTriagePolicy({
     impact: impactBase,
     urgency: urgencyBase,
@@ -419,7 +424,7 @@ export function analyse(rawText, overrides = {}) {
       ? {
           ...scopeResult,
           scope: ov.scope,
-          label: scopeLabel(ov.scope),
+          label: scopeLabel(ov.scope, profile),
           explicit: true,
           allUsers: false
         }
@@ -528,6 +533,7 @@ export function analyse(rawText, overrides = {}) {
   const suggestedPriority = insufficientInformation ? null : priority;
 
   const missingInfo = buildMissingInformation({
+    profile,
     excluded,
     scopeResult,
     deadlineResult,
@@ -671,6 +677,9 @@ export function analyse(rawText, overrides = {}) {
     systems: systemResult.systems.map((s) => s.name),
     scope: scopeResult.scope,
     scopeLabel: scopeResult.label,
+    profileName: profile.profileName,
+    unit: profile.unit,
+    unitCount: profile.schoolCount,
     workaround: workaroundResult.workaround,
     workaroundLabel: workaroundResult.label,
     deadline: deadlineResult.deadline,

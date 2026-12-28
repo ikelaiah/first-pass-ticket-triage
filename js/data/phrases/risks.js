@@ -219,7 +219,7 @@ export const RISK_DEFINITIONS = [
       '000',
       'fire alarm',
       'bell system',
-      'excursion',
+      /\bexcursion\b(?! bus is running late\b)/,
       'school camp',
       'bus run',
       'head count',
@@ -417,7 +417,9 @@ export const PAYROLL_FAILURE_PHRASES = [
 // Each pattern requires both access and evidence of an unintended audience.
 // A sensitive noun, a public link or a parent login alone is insufficient.
 const DISCLOSURES = [
-  /\banyone (?:with (?:the|a) link )?can (?:download|view|read|open|access|see) (?:the |a |our )?(?:entire |full )?(?:student |staff |pupil )?(?:medical|health|financial|confidential|payroll) (?:register|records?|files?|data|details|information)\b/,
+  /\b(?:parents?|guardians?|students?|i) can (?:still )?(?:download|read|view|open|see) (?:another|a different) (?:student|pupil|child)'s (?:counselling notes|academic transcript|medical records|grades|results)\b/,
+  /\b(?:student|parent|family) portal (?:shows|displays|is showing) (?:me )?(?:another|a different) (?:student|child|pupil)'s (?:academic transcript|grades|results|counselling notes|medical records)\b/,
+  /\banyone (?:with (?:the|a) link )?can (?:download|view|read|open|access|see) (?:the |a |our )?(?:entire |full )?(?:student |staff |pupil )?(?:medical|health|financial|confidential|payroll) (?:research participant )?(?:register|records?|files?|data|details|information)\b/,
   /\b(?:without (?:signing|logging) in|without authentication|while logged out)[,. ]{1,3}(?:it|the (?:page|link|site)) (?:shows|displays|reveals) [^.;!?]{0,55}\b(?:asthma plan|medical notes?|home address|health records?)\b/,
   /\b(?:medical|financial|health|confidential) records? (?:are|is) (?:not|no longer) publicly (?:accessible|visible|available)[^.;!?]{0,55}[.,] (?:but )?(?:they are|it is) (?:still )?publicly (?:accessible|visible|available)\b/,
   /\b(?:invoice|statement|record|report) (?:on my screen|in my (?:account|portal|inbox)|i (?:received|downloaded)) belongs to (?:another (?:family|person|student)|a (?:family|person|student) i (?:have never met|do not know))\b/,
@@ -514,6 +516,7 @@ export const RISK_MODIFIERS = {
    * step, not a decision being made on bad data.
    */
   decisionRisk: [
+    /\b(?:graduation|degree|award) eligibility (?:is|was|appears) (?:wrong|incorrect|inaccurate)\b/,
     /\b(?:before|prior to|ahead of) (?:the )?(?:payment |final |board |budget |fee )?approval\b/,
     /\bpayment approval\b/,
     /\bbefore payment\b/,
