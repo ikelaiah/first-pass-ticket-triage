@@ -24,6 +24,21 @@ in the ledger and are excluded from scoring. Standalone recoveries retain
 the existing resolved policy. Pronouns and multiple faults affecting the
 same service can still require human review.
 
+## Language checks
+
+The engine normalises spelling before expanding contractions. This lets
+“cant conect” become “can not connect” before the symptom and negation
+checks. It uses a short list of patterns with word boundaries. Ambiguous
+forms such as “cant” require a recognised verb. The engine does not guess
+the nearest product name. A misspelt system name can still hide a service
+dependency. Evidence positions refer to the normalised text.
+
+The paired cases in [tests/language.mjs](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/tests/language.mjs)
+cover 100 reports per deployment. Each checks the priority and a relevant
+fact such as scope, service, workaround or disclosure. The 200 reports
+share scenarios across profiles. These regression results cannot estimate
+accuracy on an independent sample.
+
 ## Auditable calculations
 
 The explanation uses the same contribution lists as the engine. Each axis

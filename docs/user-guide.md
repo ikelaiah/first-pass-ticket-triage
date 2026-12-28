@@ -41,6 +41,20 @@ printed packs. Lessons are running normally” gives stronger evidence than
 “printed packs are available”. Review the result if several faults remain
 open. First Pass gives one suggestion for the whole ticket.
 
+## Short, hurried reports
+
+Paste the original message. For example, “i cant login to canvas pls help”
+reports an individual login problem and suggests P3 in the school profile.
+“Edumate isnt down. One teacher cant print” also suggests P3. The first
+sentence rules out a student-system outage.
+
+**More → Why this priority** shows the wording the engine matched. It can
+differ from the input because the engine expands contractions and recognises
+selected spellings. Check the original for negatives such as “no workaround”
+or “not publicly visible”. If the meaning is unclear, ask who is blocked,
+what they tried and whether another method works. A vague “help pls!!!”
+needs clarification before assigning a priority.
+
 ## The workflow
 
 1. **Paste the ticket** exactly as it arrived — email chain, signature blocks and

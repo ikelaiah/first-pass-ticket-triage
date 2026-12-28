@@ -248,6 +248,19 @@ function populationRole(doc, start, end) {
     /^\s+can (?:print|submit|process|enter) (?:it |them )?for (?:him|her|me|us|them)\b/.test(after)
   )
     return 'alternative-path';
+  // In "the school mascot is missing", school describes the subject.
+  // Keep a genuine population predicate such as "the school is offline".
+  if (
+    /^(?:the|our) (?:school|campus)$/.test(doc.text.slice(start, end)) &&
+    /^\s+[a-z-]+ (?:is|was|has been) (?:ill|sick|sad|missing|found|home|lost)\b/.test(after)
+  )
+    return 'observation';
+  // "We were told one lecturer cannot print" names the affected person.
+  if (
+    /\b(?:were|was|been) (?:informed|told|notified)\s*$/.test(before) &&
+    /^\s+(?:can not|is unable to|has lost access)\b/.test(after)
+  )
+    return 'primary';
   // A working comparison may name both a group and its year level.
   if (
     /^\s+else(?: in [^.;!?]{1,32})? can (?:get in|log in|sign in|connect|print|access)\b/.test(

@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.21.0 — Education evidence and decision calculations
+**Release:** v0.22.0 — Everyday ticket language
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
@@ -77,6 +77,18 @@ support. This is not a P4 — it is "no valid triage case was established yet."
 - P1 requires **both**, or a safety calibration that legitimately raises both.
 
 ---
+
+### Wording and evidence
+
+Common typing errors are corrected before extracting evidence. Corrections
+carry no points. For example, “cant login” and “cannot log in” indicate the
+same symptom. An isolated login failure still needs scope evidence before
+the analyst can distinguish a single account from a shared outage. “Student
+financial records are publicly visible” supplies sensitive context and active
+exposure. Adding “not” before “publicly” removes the exposure signal.
+
+These rules use bounded patterns, so unfamiliar abbreviations and misspelt
+service names may require clarification. See the [language checks](docs/architecture.md).
 
 ### Calculation order
 
