@@ -15,8 +15,9 @@ import {
 } from '../engine/priority-matrix.js';
 import { deploymentProfile } from '../deployment.js';
 import { panel } from './render/panel.js';
+import { askQuestions } from './questions.js';
 import { askSection, jumpNav } from './render/ask.js';
-import { severityBlocks, miniMatrix, heroLevels, factChips, refinedLine } from './render/banner.js';
+import { miniMatrix, heroLevels, factChips, refinedLine } from './render/banner.js';
 import {
   chainSection,
   reasoningSection,
@@ -30,21 +31,13 @@ import { nextActionSection, handoffSection, replySection } from './render/projec
 /** Short sentence announced to assistive technology. */
 export function statusSentence(result) {
   if (!result || result.empty) return 'No ticket text to analyse.';
+  const count = askQuestions(result).length;
+  const followUps = count
+    ? ' ' + count + ' follow-up ' + (count === 1 ? 'question' : 'questions') + ' suggested.'
+    : '';
   const actionable = result.assessmentStatus === 'assessed' && Boolean(result.suggestedPriority);
-  if (!actionable) {
-    return (
-      'Assessment is unassessed; no actionable priority is suggested. Internal matrix result ' +
-      result.priority +
-      '. Assessment confidence: ' +
-      result.confidenceLabel +
-      '. Evidence completeness: ' +
-      result.confidence +
-      '% (heuristic).' +
-      (result.followUpQuestions.length
-        ? ' ' + result.followUpQuestions.length + ' follow-up questions suggested.'
-        : '')
-    );
-  }
+  if (!actionable)
+    return 'Unassessed. More information needed before assigning a priority.' + followUps;
   const def = priorityDefinition(result.suggestedPriority);
   return (
     'Suggested priority ' +
@@ -60,10 +53,8 @@ export function statusSentence(result) {
     result.confidenceLabel +
     '. Evidence completeness: ' +
     result.confidence +
-    '% (heuristic). ' +
-    (result.followUpQuestions.length
-      ? result.followUpQuestions.length + ' follow-up questions suggested.'
-      : '')
+    '% (heuristic).' +
+    followUps
   );
 }
 
@@ -84,7 +75,7 @@ export function renderResult(container, result, options = {}) {
             'p',
             {},
             'Paste a ticket, email or work request above and select "Analyse Priority". ' +
-              'Nothing you paste leaves this browser.'
+              'Analysis runs in this tab.'
           ),
           el('ol', { class: 'empty-steps' }, [
             el(
@@ -146,6 +137,18 @@ export function renderResult(container, result, options = {}) {
     ? priorityDefinition(displayPriority)
     : { name: 'Unassessed', headline: 'More information needed before assigning a priority' };
 
+  const audit = eightQuestionsPanel(result);
+  const unknown = audit.querySelectorAll('.facet--unknown').length;
+  const expanded = new Set(
+    Array.from(container.querySelectorAll('details[open]'), (node) => node.id)
+  );
+  function disclosure(id, title, ...content) {
+    return el('details', { class: 'panel supporting', id, open: expanded.has(id) }, [
+      el('summary', {}, title),
+      ...content
+    ]);
+  }
+
   const banner = el(
     'div',
     {
@@ -166,11 +169,27 @@ export function renderResult(container, result, options = {}) {
             ])
           : el('p', { class: 'banner-priority' }, [el('span', { class: 'banner-name' }, def.name)]),
         el('p', { class: 'banner-headline' }, def.headline),
-        heroLevels(result),
-        refinedLine(result),
-        displayPriority ? severityBlocks(displayPriority) : null
+        result.nextAction
+          ? el('p', { class: 'verdict-action' }, [
+              el('strong', {}, 'Next step: ' + result.nextAction.action + '. '),
+              result.nextAction.action === 'clarify' && result.nextAction.blockers?.length
+                ? result.nextAction.blockers[0] + ' Confirm this before intervening.'
+                : result.nextAction.reason
+            ])
+          : null,
+        assessed ? heroLevels(result) : null,
+        assessed
+          ? el(
+              'p',
+              { class: 'confidence-note' },
+              'Confidence reflects how strongly the evidence supports this priority. ' +
+                unknown +
+                ' of 8 checks remain unknown. Follow the next step before acting.'
+            )
+          : null,
+        refinedLine(result)
       ]),
-      el('div', { class: 'banner-side' }, miniMatrix(result))
+      assessed ? el('div', { class: 'banner-side' }, miniMatrix(result)) : null
     ]
   );
 
@@ -181,50 +200,41 @@ export function renderResult(container, result, options = {}) {
       jumpNav(result),
       askSection(result),
       nextActionSection(result),
-      result.justification
-        ? el('div', { class: 'justification-line' }, [
-            el('span', { class: 'justification-text' }, result.justification),
-            copyButton(result.justification, 'Copy', {
-              class: 'justification-copy',
-              ariaLabel: 'Copy justification',
-              announce: 'Justification'
-            })
-          ])
-        : null,
-      result.insufficientInformation
-        ? el('section', { class: 'unassessed' }, [
-            el('h3', {}, 'Not enough detail to assess'),
-            el(
-              'p',
-              {},
-              'Almost nothing in this request could be recognised. No actionable ' +
-                'priority is suggested yet - a request this thin can still turn out to be serious.'
-            ),
-            el('p', { class: 'muted' }, 'The questions above are the ones worth asking first.')
-          ])
-        : null,
-      // The reasoning chain holds a two-column split of its own, so it gets the
-      // full width rather than half of it.
-      panel(
-        displayPriority ? 'Why ' + displayPriority + '?' : 'How the matrix assessed this request',
-        chainSection(result),
-        'panel-chain',
-        'why'
-      ),
-      panel('8 Questions — Impact vs Urgency', eightQuestionsPanel(result), 'panel-eight', 'eight'),
       panel('Triage Handoff', handoffSection(result), 'panel-handoff', 'handoff'),
       panel('Suggested reply (draft)', replySection(result), 'panel-reply', 'reply'),
-      el('div', { class: 'result-grid', id: 'details' }, [
-        el('div', { class: 'result-col' }, [
-          panel('Classification', factChips(result), 'panel-facts'),
-          panel('Assessment confidence', confidenceSection(result)),
-          panel('Risk flags', riskSection(result))
-        ]),
-        el('div', { class: 'result-col' }, [
-          panel('Reasoning', reasoningSection(result)),
-          panel('Missing information', missingSection(result), 'panel-missing')
+      assessed
+        ? disclosure(
+            'why',
+            'Why ' + displayPriority + '?',
+            result.justification
+              ? el('div', { class: 'justification-line' }, [
+                  el('span', { class: 'justification-text' }, result.justification),
+                  copyButton(result.justification, 'Copy', {
+                    class: 'justification-copy',
+                    ariaLabel: 'Copy justification',
+                    announce: 'Justification'
+                  })
+                ])
+              : null,
+            chainSection(result)
+          )
+        : null,
+      disclosure('eight', '8 Questions — Impact vs Urgency', audit),
+      disclosure(
+        'details',
+        'Assessment details',
+        el('div', { class: 'result-grid' }, [
+          el('div', { class: 'result-col' }, [
+            panel('Classification', factChips(result), 'panel-facts'),
+            assessed ? panel('Assessment confidence', confidenceSection(result)) : null,
+            panel('Risk flags', riskSection(result))
+          ]),
+          el('div', { class: 'result-col' }, [
+            assessed ? panel('Reasoning', reasoningSection(result)) : null,
+            panel('Missing information', missingSection(result), 'panel-missing')
+          ])
         ])
-      ]),
+      ),
       el('p', { class: 'advisory' }, deploymentProfile.disclaimer)
     ])
   );

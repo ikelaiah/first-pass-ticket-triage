@@ -94,7 +94,6 @@ export function handoffSection(result) {
       : 'unassessed') +
     '.md';
   return el('div', {}, [
-    el('pre', { class: 'handoff-box' }, text),
     el('div', { class: 'actions' }, [
       copyButton(text, 'Copy handoff'),
       copyButton(markdown, 'Copy Markdown'),
@@ -108,6 +107,7 @@ export function handoffSection(result) {
         'Download .md'
       )
     ]),
+    el('pre', { class: 'handoff-box' }, text),
     el(
       'p',
       { class: 'hint muted' },

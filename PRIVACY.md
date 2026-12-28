@@ -1,6 +1,6 @@
 # Privacy
 
-**Ticket content never leaves the browser.**
+**Analysis runs locally. Anyone with a share link can read the ticket.**
 
 ---
 
@@ -29,19 +29,21 @@ the site.
 3. Phrase dictionaries and scoring rules run against it, in memory.
 4. The result is written back into the page.
 
-That is the entire lifecycle. When you press **Clear**, refresh the tab, navigate away or
-close the browser, the text is gone. There is no undo, no history and no draft recovery,
-because nothing is saved anywhere.
+While you edit a refined ticket, the tab holds one copy of the previous text and
+manual choices in memory. Returning to the exact text restores those choices.
+Analysing different text, loading an example, or confirming **Clear** discards
+this recovery copy. The app saves no drafts. A share link can restore the ticket on reload, and clearing the form
+does not erase previously copied links or downloads.
 
 The application only writes the theme preference (`localStorage` key `theme` = `auto`/`light`/`dark`) and only if you use the System/Light/Dark switcher. Ticket text is never written to `localStorage`, `sessionStorage` or IndexedDB. Should an opt-in ticket-save feature ever be added, it would be explicit, off by default, and documented here.
 
 ### The one thing that does carry ticket text: the share link
 
-**Share Link** puts the ticket (first 2000 characters) into the page URL fragment as
-`#t=` so a colleague can open the same analysis. Fragments are not sent in the HTTP
+**Share Link** puts the ticket (up to 2000 characters) into the page URL fragment as
+`#t=` so a colleague can analyse the original ticket. Manual refinements are excluded. Fragments are not sent in the HTTP
 request, so the ticket is not written to server access logs by this link. However,
 anyone you give the link to can read it, and it may remain in browser history or copied
-messages. **Do not use Share Link for sensitive tickets.** Clearing the box removes the
+messages. **Do not use Share Link for sensitive tickets.** Editing or clearing the ticket removes the
 fragment from the address bar. Legacy `?t=` links are accepted once and cleaned from
 the address bar after reading, but their ticket text was already part of the initial
 HTTP request and may therefore be in server logs; cleanup cannot undo that exposure.
@@ -59,7 +61,7 @@ machine. That request is visible to that host, as any web request is.
 **We do not claim that GitHub Pages involves no network communication.** The accurate
 claim is narrower and stronger:
 
-> **Ticket content never leaves the browser.**
+> **Analysis runs locally. Anyone with a share link can read the ticket.**
 
 Once the page has loaded, the application makes no further network requests of any kind.
 You can disconnect from the network entirely and every feature still works.

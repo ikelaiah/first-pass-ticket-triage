@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.0] - 2026-12-28 — Assessment clarity and workflow reliability
+
+- Remove stale results on edit and keep reviewed decisions on unchanged text.
+  Undoing an edit can restore refinements in memory until the next ticket.
+- Separate original-ticket links from reviewed handoffs and provide a manual
+  copy fallback. Confirm destructive replacements.
+- Leave unassessed requests unscored in the interface and exports. Explain
+  confidence, missing facts and the next action alongside the verdict.
+- Connect questions to their refinement controls, keep the priority visible,
+  shorten handoffs and collapse supporting evidence.
+- Improve mobile layouts, keyboard navigation and screen reader announcements.
+
 ## [0.16.2] - 2026-12-28 — Local documentation styles
 
 The local documentation preview now offers Classic, Paper, E-ink and

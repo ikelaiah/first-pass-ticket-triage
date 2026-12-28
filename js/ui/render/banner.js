@@ -5,21 +5,6 @@
 import { el } from '../dom.js';
 import { MATRIX, IMPACT_ORDER, URGENCY_ORDER } from '../../engine/priority-matrix.js';
 
-/** Non-colour severity indicator: four blocks, filled by severity. */
-export function severityBlocks(priority) {
-  const filled = { P1: 4, P2: 3, P3: 2, P4: 1 }[priority] || 1;
-  const blocks = [];
-  for (let i = 0; i < 4; i += 1) {
-    blocks.push(
-      el('span', {
-        class: 'blocks-item' + (i < filled ? ' is-filled' : ''),
-        'aria-hidden': 'true'
-      })
-    );
-  }
-  return el('span', { class: 'blocks', role: 'presentation' }, blocks);
-}
-
 /**
  * The matrix, small enough to sit beside the verdict. Showing where the ticket
  * landed keeps the point visible: the priority came from two values.

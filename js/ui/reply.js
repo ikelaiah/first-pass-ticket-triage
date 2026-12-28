@@ -1,3 +1,4 @@
+import { askQuestions } from './questions.js';
 /**
  * Customer-facing reply draft.
  *
@@ -85,12 +86,14 @@ export function buildMarkdown(result) {
       ')'
   );
   out.push('');
-  out.push('- Impact: ' + result.impactLabel);
-  out.push('- Urgency: ' + result.urgencyLabel);
-  out.push('- Assessment confidence: ' + result.confidenceLabel + ' (heuristic)');
-  out.push('- Evidence completeness: ' + result.confidence + '% (heuristic; not a probability)');
-  if (!assessed) out.push('- Internal matrix result: ' + result.priority + ' (not actionable)');
-  if (result.justification) out.push('- Justification: ' + result.justification);
+  if (assessed) {
+    out.push('- Impact: ' + result.impactLabel);
+    out.push('- Urgency: ' + result.urgencyLabel);
+    out.push('- Assessment confidence: ' + result.confidenceLabel + ' (heuristic)');
+    out.push('- Evidence completeness: ' + result.confidence + '% (heuristic; not a probability)');
+
+    if (result.justification) out.push('- Justification: ' + result.justification);
+  }
   out.push('');
   out.push('| Question | Answer |');
   out.push('| -------- | ------ |');
@@ -102,10 +105,11 @@ export function buildMarkdown(result) {
   out.push(facet('u6Driver', 'U6 Requirement or preference?'));
   out.push(facet('u7Workaround', 'U7 Workaround & daily cost'));
   out.push(facet('u8HarmTiming', 'U8 Harm now or waiting?'));
-  if (result.followUpQuestions.length) {
+  const questions = askQuestions(result);
+  if (questions.length) {
     out.push('');
     out.push('## Follow-up questions');
-    for (const m of result.followUpQuestionMeta || []) {
+    for (const m of questions) {
       out.push('- [' + m.kind + '] ' + m.text);
     }
   }

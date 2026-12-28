@@ -28,7 +28,7 @@ export function announceCopy(message) {
  * @param {HTMLButtonElement|null} button
  * @param {string} label  what was copied, used in the announcement
  */
-export function copyText(text, button, label = 'Text') {
+export async function copyText(text, button, label = 'Text') {
   const done = () => {
     if (button) {
       const prev = button.dataset.label || button.textContent || 'Copy';
@@ -45,29 +45,32 @@ export function copyText(text, button, label = 'Text') {
     announceCopy(label + ' copied to clipboard.');
   };
 
-  const fallback = () => {
+  try {
+    await navigator.clipboard.writeText(text);
+    done();
+    return true;
+  } catch {
+    // A browser can expose the API but deny the write.
+    const area = document.createElement('textarea');
+    const previous = document.activeElement;
     try {
-      const area = document.createElement('textarea');
       area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.top = '-1000px';
-      area.style.opacity = '0';
+      area.readOnly = true;
+      area.className = 'sr-only';
       document.body.appendChild(area);
       area.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(area);
-      if (ok) done();
-      else announceCopy('Copy failed — select the text and copy manually.');
+      if (document.execCommand('copy')) {
+        done();
+        return true;
+      }
     } catch {
-      announceCopy('Copy failed — select the text and copy manually.');
+      // Manual selection remains available.
+    } finally {
+      area.remove();
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
     }
-  };
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(fallback);
-  } else {
-    fallback();
+    announceCopy('Copy failed — select the text and copy manually.');
+    return false;
   }
 }
 

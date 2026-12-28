@@ -24,6 +24,8 @@ import { detectHarmTiming } from '../js/engine/harm-timing.js';
 import { recommendNextAction, NEXT_ACTIONS } from '../js/engine/next-action.js';
 import { EXAMPLES } from '../js/data/examples.js';
 import { buildHandoffText, buildHandoffMarkdown } from '../js/ui/handoff.js';
+import { askQuestions } from '../js/ui/questions.js';
+import { statusSentence } from '../js/ui/render-result.js';
 import { buildReply, buildMarkdown } from '../js/ui/reply.js';
 import { encodeTicket, decodeTicket, tooLongForShare, SHARE_LIMIT } from '../js/ui/share.js';
 
@@ -491,6 +493,67 @@ test('handoff and reply are strings and do not mutate the result', () => {
   ok(typeof buildReply(r) === 'string');
   ok(typeof buildMarkdown(r) === 'string');
   eq(JSON.stringify(r), snapshot, 'projection mutated the result');
+});
+
+group('Reviewed assessments');
+
+test('unassessed output never presents an internal priority as a recommendation', () => {
+  const r = P('Lunch at noon');
+  for (const text of [
+    statusSentence(r),
+    buildHandoffText(r),
+    buildHandoffMarkdown(r),
+    buildReply(r),
+    buildMarkdown(r)
+  ]) {
+    ok(!/\bP[1-4]\b/.test(text), text);
+  }
+});
+
+test('handoff reports a confirmed blocked process and missing workaround once', () => {
+  const r = analyse('I cannot log in to Canvas. I need it today.', { consequence: 'blocked' });
+  for (const text of [buildHandoffText(r), buildHandoffMarkdown(r)]) {
+    eq((text.match(/business process is blocked/gi) || []).length, 1);
+    eq((text.match(/analyst confirmed/gi) || []).length, 1);
+    eq((text.match(/workaround/gi) || []).length, 1);
+  }
+});
+
+group('Requester questions');
+
+test('Canvas asks once about the blocked process and links it to consequence', () => {
+  const result = P(
+    'Canvas synchronisation has stopped across all 19 schools and today’s classes are affected.'
+  );
+  const questions = askQuestions(result);
+  eq(questions.filter((q) => q.fact === 'consequence').length, 1);
+  ok(!questions.some((q) => q.text === 'What business operation is blocked or impaired?'));
+  eq(questions.length, 4);
+  ok(questions.some((q) => q.text.includes('What could you do before')));
+  ok(
+    questions.every((q) => !q.text.includes('(')),
+    'analyst guidance leaked into requester questions'
+  );
+  ok(statusSentence(result).includes('4 follow-up questions suggested.'));
+});
+
+test('a distinct next-action clarification is also announced and exported', () => {
+  const result = P('My laptop cannot connect to Wi-Fi.');
+  const extra = 'Do these facts describe the same current incident and affected operation?';
+  const sample = {
+    ...result,
+    followUpQuestions: [],
+    followUpQuestionMeta: [],
+    nextAction: {
+      ...result.nextAction,
+      ruleId: 'NA-CLARIFY-COMPOSITION',
+      clarificationQuestions: [extra]
+    }
+  };
+  eq(askQuestions(sample).length, 1);
+  ok(statusSentence(sample).includes('1 follow-up question suggested.'));
+  ok(buildHandoffText(sample).includes(extra));
+  ok(buildMarkdown(sample).includes(extra));
 });
 
 /* ------------------------------------------------------------------- share -- */

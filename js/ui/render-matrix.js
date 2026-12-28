@@ -20,8 +20,9 @@ import {
  * @param {any} result      current analysis, or null
  */
 export function renderMatrix(container, explainer, result) {
-  const activeImpact = result && !result.empty ? result.impact : null;
-  const activeUrgency = result && !result.empty ? result.urgency : null;
+  const assessed = result?.assessmentStatus === 'assessed' && result.suggestedPriority;
+  const activeImpact = assessed ? result.impact : null;
+  const activeUrgency = assessed ? result.urgency : null;
 
   const head = el(
     'thead',
@@ -90,8 +91,9 @@ export function renderMatrix(container, explainer, result) {
       el(
         'p',
         { class: 'muted' },
-        'Analyse a ticket to see which cell applies. Selecting a cell explains it; ' +
-          'it does not change the assessment.'
+        result && !result.empty
+          ? 'Unassessed. This matrix is for reference only. No cell applies yet.'
+          : 'Analyse a ticket to see which cell applies. Select a cell to explore it.'
       )
     );
   }

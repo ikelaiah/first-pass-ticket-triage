@@ -27,13 +27,11 @@
       <div class="wrap header-inner">
         <div class="header-title">
           <h1>First Pass: Ticket Triage</h1>
-          <p class="subtitle">
-            Local-first, explainable P1&ndash;P4 suggestions for IT and application support
-          </p>
+          <p class="subtitle">Explainable P1&ndash;P4 suggestions for IT support</p>
         </div>
         <div class="theme-switcher">
-          <label for="theme-select" class="sr-only">Color theme</label>
-          <select id="theme-select" class="theme-select" aria-label="Color theme">
+          <label for="theme-select">Theme</label>
+          <select id="theme-select" class="theme-select">
             <option value="auto">System</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
@@ -41,9 +39,9 @@
         </div>
         <div class="header-privacy">
           <p class="privacy-badge">
-            <span aria-hidden="true">&#128274;</span> Local-only — on this device
+            <span aria-hidden="true">&#128274;</span> Analysed on this device
           </p>
-          <p class="privacy-line">Ticket content never leaves this browser.</p>
+          <p class="privacy-line">Anyone with the link can read the ticket.</p>
           <button
             type="button"
             id="privacy-toggle"
@@ -76,11 +74,9 @@
               No external fonts, scripts, stylesheets or CDN. Everything is served from this site.
             </li>
             <li>
-              Ticket text lives in memory only and is gone on refresh, close or
-              <strong>Clear</strong>. The only stored value is your theme choice (<code
-                >localStorage</code
-              >
-              key <code>theme</code>).
+              The app saves no ticket drafts. A share link can restore the text on reload. The only
+              stored preference is your theme choice (<code>localStorage</code> key
+              <code>theme</code>).
             </li>
             <li>
               Data leaves only when you choose to: copy, download the <code>.md</code> slip, or
@@ -103,30 +99,53 @@
     <main class="wrap" id="main">
       <!-- ------------------------------------------------------------ input -->
       <section class="card" aria-labelledby="input-heading">
-        <h2 id="input-heading">Paste ticket, incident, request or task</h2>
+        <h2 id="input-heading">Assess a ticket</h2>
         <label class="field-label" for="ticket-input">
           Ticket text
           <span class="field-hint"
             >Paste the email, ticket or work request exactly as it arrived.</span
           >
         </label>
+        <p id="edit-warning" class="hint" hidden>
+          Editing the ticket clears the assessment and your refinements.
+        </p>
         <textarea
           id="ticket-input"
-          rows="7"
+          rows="6"
+          aria-describedby="input-status edit-warning"
           spellcheck="true"
           placeholder="For example: Canvas synchronisation has stopped across all schools and today's classes are affected."
         ></textarea>
 
+        <p id="input-status" role="status"></p>
         <div class="actions actions--primary">
           <button type="button" id="analyse-btn" class="btn btn-primary">Analyse Priority</button>
-          <button type="button" id="share-btn" class="btn">Share Link</button>
+          <button
+            type="button"
+            id="share-btn"
+            class="btn"
+            aria-describedby="share-hint share-scope"
+          >
+            Share Link
+          </button>
           <button type="button" id="clear-btn" class="btn">Clear</button>
         </div>
         <p id="relevance-hint" class="relevance-hint" hidden></p>
+        <div id="share-scope" hidden>
+          Links open the original ticket without your refinements. To share the reviewed priority,
+          use
+          <button id="share-handoff" type="button" class="link-button">Copy handoff</button>.
+        </div>
         <p class="hint muted" id="share-hint" aria-live="polite">
-          The share link contains ticket text in the URL fragment — fragments are not sent to the
-          server; do not use it for sensitive tickets.
+          Share only non-sensitive tickets. Anyone with the link can read the text.
         </p>
+        <input
+          id="share-url"
+          type="text"
+          readonly
+          hidden
+          aria-label="Ticket link to copy manually"
+        />
         <div class="example-row">
           <span class="example-row-label">Try an example</span>
           <div class="example-picker">
@@ -155,7 +174,7 @@
       <div id="result-region" aria-labelledby="result-heading"></div>
 
       <!-- ----------------------------------------------------------- refine -->
-      <section class="card" aria-labelledby="refine-heading">
+      <section class="card" id="refinement" hidden aria-labelledby="refine-heading">
         <details id="refine-details">
           <summary>
             <h2 class="summary-title" id="refine-heading">Refine assessment</h2>
@@ -166,6 +185,12 @@
             <span class="refine-count" id="refine-count"></span>
           </summary>
           <div id="refine-panel" class="refine-panel">
+            <div class="review-bar">
+              <strong id="live-priority" role="status"></strong>
+              <button type="button" class="btn btn-primary" id="review-result">
+                Review verdict
+              </button>
+            </div>
             <fieldset class="refine-group">
               <legend>Impact — how much, and how badly</legend>
               <div class="refine-grid">
@@ -186,11 +211,14 @@
 
                 <div class="refine-field">
                   <label for="refine-consequence">Business consequence</label>
-                  <select id="refine-consequence">
+                  <select id="refine-consequence" aria-describedby="consequence-help">
                     <option value="unknown">Unknown</option>
-                    <option value="impaired">Process impaired — work can continue</option>
-                    <option value="blocked">Process blocked — work cannot continue</option>
+                    <option value="impaired">Impaired</option>
+                    <option value="blocked">Blocked</option>
                   </select>
+                  <small id="consequence-help" class="source-hint"
+                    >Impaired means work can continue. Blocked means it cannot.</small
+                  >
                 </div>
 
                 <div class="refine-field">
@@ -235,7 +263,7 @@
                   <label for="refine-driver">Deadline driver</label>
                   <select id="refine-driver">
                     <option value="auto">Auto (from evidence)</option>
-                    <option value="statutory">Statutory / compliance (census, NAPLAN, WWCC)</option>
+                    <option value="statutory">Statutory / compliance (census, NAPLAN)</option>
                     <option value="operational">Operational (payroll cutoff, class starts)</option>
                     <option value="preference">Preference ("would like by Friday")</option>
                     <option value="none">No deadline</option>
@@ -287,7 +315,8 @@
                   ><input type="checkbox" data-risk="safety" /> Student / staff safety</label
                 >
                 <label class="check"
-                  ><input type="checkbox" data-risk="safeguarding" /> WWCC / Safeguarding</label
+                  ><input type="checkbox" data-risk="safeguarding" /> Working with Children Check
+                  (WWCC) / Safeguarding</label
                 >
                 <label class="check"
                   ><input type="checkbox" data-risk="compliance" /> Compliance</label
