@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.20.0] - 2026-12-28 — Secondary and tertiary education
+
+- Add a selectable university profile with eight faculties, a shared Moodle
+  instance, PeopleSoft Campus Solutions and teaching, library and research tools.
+  The existing 19-school profile remains the default.
+- Carry the selected profile through analysis, scope refinements, questions,
+  example tickets, shared links and handoffs.
+- Distinguish live cohort exam failures, consequential graduation errors and
+  active disclosures from local account problems and unaffected audiences.
+- Add 18 secondary and 24 tertiary challenge tickets, six university examples
+  and nine profile and safety controls.
+
 ## [0.19.0] - 2026-12-28 — Mixed incidents and everyday language
 
 - Associate recovery updates with their subject and preserve independent

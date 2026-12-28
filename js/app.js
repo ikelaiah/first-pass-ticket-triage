@@ -7,12 +7,12 @@
  */
 import { buildHandoffText } from './ui/handoff.js';
 import { copyText } from './ui/clipboard.js';
-import { analyse } from './engine/analyzer.js';
-import { EXAMPLES, exampleGroups, exampleById } from './data/examples.js';
+import { analyse as assess } from './engine/analyzer.js';
+import { EXAMPLES, UNIVERSITY_EXAMPLES, exampleGroups, exampleById } from './data/examples.js';
 import { renderResult, statusSentence } from './ui/render-result.js';
 import { renderMatrix, renderDefinitions } from './ui/render-matrix.js';
 import { initRefineControls } from './ui/refine-controls.js';
-import { deploymentProfile } from './deployment.js';
+import { deploymentProfile, tertiaryProfile } from './deployment.js';
 import { readTicketFromLocation, writeTicketToLocation, tooLongForShare } from './ui/share.js';
 import { CLAIMED_URGENCY_PHRASES, BLOCKED_PHRASES } from './data/phrases.js';
 import { has, createDocument } from './engine/negation.js';
@@ -44,6 +44,17 @@ const dom = {
   schoolCount: document.querySelectorAll('[data-school-count]'),
   deploymentProfile: document.querySelectorAll('[data-deployment-profile]')
 };
+
+const profileSelect = /** @type {HTMLSelectElement} */ (document.getElementById('profile-select'));
+const schoolPlaceholder = dom.input.placeholder;
+let profile =
+  new URLSearchParams(window.location.search).get('profile') === 'tertiary'
+    ? tertiaryProfile
+    : deploymentProfile;
+let examples = EXAMPLES;
+function analyse(text, overrides = {}) {
+  return assess(text, overrides, profile);
+}
 
 const feedback = document.getElementById('input-status');
 const shareHint = document.getElementById('share-hint');
@@ -197,7 +208,7 @@ async function shareLink() {
     shareHint.textContent = 'Link not created. Shorten the ticket to 2,000 characters or fewer.';
     return;
   }
-  writeTicketToLocation(text);
+  writeTicketToLocation(text, profileSelect.value);
   if (readTicketFromLocation(window.location) !== text) {
     shareHint.textContent = 'Could not create a link in this browser.';
     return;
@@ -234,7 +245,7 @@ function updateRelevanceHint() {
       dom.relevanceHint.textContent =
         'This reads as urgent or blocked, but no IT system, symptom or technical ' +
         'domain was recognised yet. Add the affected system or what happens ' +
-        '(e.g. "Canvas", "cannot log in") so it can be assessed — scope and urgency ' +
+        '(e.g. "cannot log in") so it can be assessed — scope and urgency ' +
         'words alone do not establish an incident.';
       dom.relevanceHint.hidden = false;
     } else {
@@ -244,7 +255,7 @@ function updateRelevanceHint() {
 }
 
 function loadExampleById(id) {
-  const example = exampleById(id);
+  const example = exampleById(id, examples);
   if (!example) return;
   dom.exampleSelect.selectedIndex = 0;
   if (
@@ -263,7 +274,7 @@ function loadExampleById(id) {
 function featuredExamples() {
   const out = [];
   for (const wanted of ['P1', 'P2', 'P3', 'P4']) {
-    const found = EXAMPLES.find((example) => example.expected.includes(wanted));
+    const found = examples.find((example) => example.expected.includes(wanted));
     if (found) out.push(found);
   }
   return out;
@@ -282,7 +293,7 @@ function populateFeatured() {
 }
 
 function populateExamples() {
-  for (const group of exampleGroups()) {
+  for (const group of exampleGroups(examples)) {
     const optgroup = document.createElement('optgroup');
     optgroup.label = group.name;
     for (const example of group.items) {
@@ -321,16 +332,61 @@ function initTheme() {
   dom.themeSelect.addEventListener('change', () => applyTheme(dom.themeSelect.value));
 }
 
-function init() {
-  for (const node of dom.schoolCount) {
-    node.textContent = String(deploymentProfile.schoolCount);
-  }
-  for (const node of dom.deploymentProfile) {
-    node.textContent = deploymentProfile.profileName;
-  }
-  initTheme();
+function renderProfile() {
+  const university = profile === tertiaryProfile;
+  profileSelect.value = university ? 'tertiary' : 'secondary';
+  document.getElementById('profile-units').textContent = profile.units;
+  dom.input.placeholder = university
+    ? 'For example: Moodle is down in the Faculty of Science. No workaround.'
+    : schoolPlaceholder;
+  const labels = university
+    ? ['One faculty', 'Multiple faculties', 'All faculties', 'University-wide']
+    : ['One school', 'Multiple schools', 'All schools', 'Corporation-wide'];
+  ['one-school', 'multiple-schools', 'all-schools', 'corporation-wide'].forEach((key, i) => {
+    document.querySelector('#refine-scope option[value="' + key + '"]').textContent = labels[i];
+  });
+  examples = university ? UNIVERSITY_EXAMPLES : EXAMPLES;
+  dom.exampleSelect.options.length = 1;
+  dom.exampleSelect.querySelectorAll('optgroup').forEach((group) => group.remove());
+  dom.featured.replaceChildren();
   populateExamples();
   populateFeatured();
+  for (const node of dom.schoolCount) {
+    node.textContent = String(profile.schoolCount);
+  }
+  for (const node of dom.deploymentProfile) {
+    node.textContent = profile.profileName;
+  }
+}
+
+function switchProfile() {
+  if (
+    (refine.isRefined() || previousReview) &&
+    !window.confirm(
+      'Switch education profiles? Your ticket text will stay, but the current refinements will be cleared.'
+    )
+  ) {
+    profileSelect.value = profile === tertiaryProfile ? 'tertiary' : 'secondary';
+    return;
+  }
+  const assessed = Boolean(state.result);
+  profile = profileSelect.value === 'tertiary' ? tertiaryProfile : deploymentProfile;
+  ticketChanged(true);
+  renderProfile();
+  writeTicketToLocation('', profileSelect.value);
+  if (assessed) {
+    state.text = dom.input.value;
+    state.result = analyse(state.text);
+    refine.sync(state.result);
+    render(false);
+    feedback.textContent = 'Reassessed using the ' + profile.profileName + ' profile.';
+  } else updateRelevanceHint();
+}
+
+function init() {
+  initTheme();
+  renderProfile();
+  profileSelect.addEventListener('change', switchProfile);
   renderDefinitions(dom.definitions);
   refine.reset();
   render(false);

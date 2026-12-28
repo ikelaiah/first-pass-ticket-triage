@@ -43,7 +43,7 @@ export function policyEvidence(context) {
     harmTiming: harmTiming?.timing || 'unknown',
     recoverability: recoverability?.value || 'unknown',
     containment: containment || {},
-    failureFloor: failureFloor || systemResult?.failureFloor || null
+    failureFloor: failureFloor === undefined ? systemResult?.failureFloor || null : failureFloor
   };
 }
 

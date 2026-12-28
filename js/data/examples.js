@@ -461,13 +461,64 @@ export const EXAMPLES = [
   }
 ];
 
-export function exampleById(id) {
-  return EXAMPLES.find((e) => e.id === id) || null;
+export const UNIVERSITY_EXAMPLES = [
+  {
+    id: 'uni-exam',
+    title: 'Final exam submissions blocked',
+    group: 'Teaching and assessment',
+    text: 'All 180 students cannot submit their answers in Inspera. The exam is in progress and closes in 10 minutes. No workaround.',
+    expected: ['P1'],
+    note: 'A whole cohort is blocked during a live exam.'
+  },
+  {
+    id: 'uni-library',
+    title: 'Library access via proxy',
+    group: 'Campus services',
+    text: 'Library authentication is unavailable across all faculties. Students can still use the library proxy.',
+    expected: ['P2'],
+    note: 'All faculties are affected, but library access can continue.'
+  },
+  {
+    id: 'uni-course',
+    title: 'Lecturer upload problem',
+    group: 'Teaching and assessment',
+    text: 'One lecturer cannot upload slides to Moodle for next semester.',
+    expected: ['P3'],
+    note: 'This affects one lecturer. There is no evidence of a shared outage.'
+  },
+  {
+    id: 'uni-typo',
+    title: 'Course page typo',
+    group: 'Teaching and assessment',
+    text: 'Please correct a typo on the Moodle course welcome page. No deadline.',
+    expected: ['P4'],
+    note: 'A cosmetic change can be planned.'
+  },
+  {
+    id: 'uni-sis',
+    title: 'Enrolment system offline',
+    group: 'Campus services',
+    text: 'PeopleSoft Campus Solutions is offline. Enrolment has stopped.',
+    expected: ['P1'],
+    note: 'This university treats a confirmed failure of its student system as critical.'
+  },
+  {
+    id: 'uni-research',
+    title: 'Research data loss',
+    group: 'Research',
+    text: 'The research data acquisition system has stopped recording during an unrepeatable experiment. Data is being permanently lost right now. No workaround.',
+    expected: ['P1'],
+    note: 'Permanent data loss is happening during the experiment.'
+  }
+];
+
+export function exampleById(id, examples = EXAMPLES) {
+  return examples.find((e) => e.id === id) || null;
 }
 
-export function exampleGroups() {
+export function exampleGroups(examples = EXAMPLES) {
   const groups = new Map();
-  for (const example of EXAMPLES) {
+  for (const example of examples) {
     if (!groups.has(example.group)) groups.set(example.group, []);
     groups.get(example.group).push(example);
   }

@@ -71,6 +71,20 @@ export function assessImpact(doc, ctx) {
     add(1.5, 'System-wide processing has stopped');
   }
 
+  // A whole cohort losing the ability to submit a live assessment
+  // threatens the validity of the sitting, beyond ordinary class disruption.
+  if (scopeDef.rank >= scopeDefinition('cohort').rank && symptom.hasFailure) {
+    const exam = scanPositive(doc, [
+      { m: [/\b(?:exam|examination|assessment) (?:is )?(?:in progress|underway|live)\b/] }
+    ])[0];
+    const submission = scanPositive(doc, [
+      {
+        m: [/\bcan not (?:submit|upload) (?:their |the )?(?:answers|papers|exams?|assessments?)\b/]
+      }
+    ])[0];
+    if (exam && submission) add(1, 'A live assessment is blocked for a cohort', submission.quote);
+  }
+
   // --- technical symptom ----------------------------------------------
   // When the action-blocked symptom and the blocked business process quote
   // the same wording, they are one piece of evidence, not two.

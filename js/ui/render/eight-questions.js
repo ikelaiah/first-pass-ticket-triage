@@ -79,8 +79,10 @@ export function eightQuestionsPanel(result) {
       i1State,
       f.i1Scope.quote,
       i1State === 'unknown'
-        ? 'Ask: one person / team / cohort / one school / several / all ' +
-            deploymentProfile.schoolCount +
+        ? 'Ask: one person / team / cohort / one ' +
+            (result.unit || deploymentProfile.unit) +
+            ' / several / all ' +
+            (result.unitCount || deploymentProfile.schoolCount) +
             '?'
         : null
     ),

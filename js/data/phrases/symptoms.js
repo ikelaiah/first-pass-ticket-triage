@@ -14,6 +14,7 @@ export const SYMPTOMS = [
     severity: 3,
     m: [
       'unavailable',
+      /\b(?:have|has) lost access to (?:the )?(?:library catalogue|learning platform|student portal|network|internet)\b/,
       'not available',
       'is down',
       'still down',
@@ -119,6 +120,7 @@ export const SYMPTOMS = [
     label: 'Action Blocked',
     severity: 2,
     m: [
+      /\bcan not connect to (?:the )?(?:wi-?fi|eduroam|wireless|network|vpn)\b/,
       'can not create',
       'can not raise',
       'can not submit',
@@ -695,7 +697,7 @@ export const SYMPTOMS = [
       'utc offset',
       'ran an hour late',
       'ran late',
-      'running late',
+      /(?<!\bbus is )\brunning late\b/,
       'ran early',
       'clock change',
       'wrong time zone',

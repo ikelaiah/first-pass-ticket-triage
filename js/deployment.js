@@ -1,22 +1,22 @@
 /**
- * ============================================================================
- * DEPLOYMENT PROFILE — K-12 CORPORATION (the author's employer)
- * ----------------------------------------------------------------------------
- * The ENGINE is generic. THIS FILE IS NOT. Every value below describes ONE
- * real organisation: 19 schools, whose systems happen to be Canvas, Edumate,
- * Aurion and the rest. The rules engine reads this profile; it hard-codes
- * none of it.
- *
- * If you are reusing this tool for a different organisation (a university, a
- * different school group, a business), REPLACE THE VALUES BELOW — or replace
- * the whole file and keep the export name `deploymentProfile`. See
- * docs/deployment.md for a worked example of another deployment.
- *
- * This file is intentionally public. Never put credentials, tokens or other
- * secrets here.
- * ============================================================================
+ * Public education profiles. The existing K-12 deployment remains the default.
+ * The university is illustrative. Review docs/deployment.md before customising
+ * these service assumptions. Never put secrets in this file.
  */
+/**
+ * @typedef {object} Profile
+ * @property {string} profileName
+ * @property {number} schoolCount Number of organisational units.
+ * @property {string} unit
+ * @property {string} units
+ * @property {string} organisationLabel
+ * @property {Record<string, {name:string,aliases:(string|RegExp)[],critical?:boolean,soleInstance?:boolean,sharedInstance?:boolean,failureFloor?:string}>} systems
+ * @property {string} disclaimer
+ */
+/** @type {Profile} */
 export const deploymentProfile = {
+  unit: 'school',
+  units: 'schools',
   /** Human-readable name for this deployment, shown in the UI footer. */
   profileName: 'K-12 Corporation',
 
@@ -52,21 +52,6 @@ export const deploymentProfile = {
    *                        which are vendor-dependent and escalated rather
    *                        than fixed in-house.
    *
-   * ---------------------------------------------------------------------------
-   * Example: a DIFFERENT deployment (illustrative — not this organisation)
-   * ---------------------------------------------------------------------------
-   * A university on one shared Moodle and a PeopleSoft student system would
-   * write, instead of the systems below:
-   *
-   *   moodle:    { name: 'Moodle',    aliases: ['moodle'],
-   *                critical: true, sharedInstance: true }
-   *   peoplesoft:{ name: 'PeopleSoft', aliases: ['peoplesoft', 'sis'],
-   *                critical: true, failureFloor: 'P1' }
-   *
-   * Moodle is shared, so a faculty-wide outage implies the shared instance is
-   * down for every faculty; PeopleSoft is the SIS, so any confirmed failure is
-   * P1. The same engine, a different profile.
-   * ---------------------------------------------------------------------------
    */
   systems: {
     canvas: {
@@ -332,4 +317,48 @@ export const deploymentProfile = {
     'or an agreed SLA.'
 };
 
+// Illustrative university. Only explicitly shared services inherit school
+// settings. In particular the university has its own SIS and LMS.
+const { entra, teams, okta, aurion, paymentgateway, papercut } = deploymentProfile.systems;
+/** @type {Profile} */
+export const tertiaryProfile = {
+  profileName: 'University',
+  schoolCount: 8,
+  unit: 'faculty',
+  units: 'faculties',
+  organisationLabel: 'the university',
+  disclaimer: deploymentProfile.disclaimer,
+  systems: {
+    entra,
+    teams,
+    okta,
+    aurion,
+    paymentgateway,
+    papercut,
+    moodle: {
+      name: 'Moodle',
+      aliases: ['moodle', 'lms'],
+      critical: true,
+      sharedInstance: true,
+      soleInstance: true
+    },
+    peoplesoft: {
+      name: 'PeopleSoft Campus Solutions',
+      aliases: ['peoplesoft campus solutions', 'peoplesoft', 'campus solutions', 'sis'],
+      critical: true,
+      failureFloor: 'P1'
+    },
+    inspera: { name: 'Inspera', aliases: ['inspera', 'inspera assessment'], critical: true },
+    turnitin: { name: 'Turnitin', aliases: ['turnitin'] },
+    eduroam: { name: 'eduroam', aliases: ['eduroam'] },
+    ezproxy: { name: 'EZproxy', aliases: ['ezproxy', 'library proxy', 'library authentication'] },
+    alma: { name: 'Ex Libris Alma', aliases: ['ex libris alma', 'alma library'] },
+    redcap: { name: 'REDCap', aliases: ['redcap'] },
+    researchStorage: {
+      name: 'Research storage',
+      aliases: ['research storage', 'research data repository']
+    },
+    studentPortal: { name: 'Student portal', aliases: ['student portal'] }
+  }
+};
 export default deploymentProfile;

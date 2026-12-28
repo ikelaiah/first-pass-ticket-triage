@@ -143,6 +143,7 @@ function buildModel(result) {
   const unknown = unknownFacts(result);
   if (!assessed && !unknown.length) unknown.push('Affected system, current problem, and scope');
   const known = knownFacts(result);
+  if (assessed && result.profileName) known.push('Profile: ' + result.profileName);
   if (!assessed && !known.length) known.push('Insufficient recognised IT/support context');
   return {
     assessed,

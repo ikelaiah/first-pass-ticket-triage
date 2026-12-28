@@ -25,6 +25,12 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.20.0 — **Secondary and tertiary education.** Choose **Schools (K–12)**
+or **Tertiary (university)** above the ticket. The university example uses
+eight faculties, shared Moodle and PeopleSoft Campus Solutions. Shared links
+retain the selected profile. [Review the deployment assumptions](docs/deployment.md)
+before using either profile for local decisions.
+
 v0.19.0 — **Mixed incidents and everyday language.** A printer recovery no
 longer clears an unrelated outage or active disclosure. First Pass recognises
 more descriptions of unintended access, copied recipients, training examples
@@ -196,7 +202,7 @@ first-pass-triage/
 ├── css/styles.css              the only stylesheet
 ├── js/
 │   ├── app.js                  DOM wiring only
-│   ├── deployment.js           the active deployment profile (one organisation)
+│   ├── deployment.js           school and university deployment profiles
 │   ├── engine/
 │   │   ├── analyzer.js         the pipeline: evidence → impact/urgency → matrix
 │   │   ├── negation.js         normalisation, clause splitting, negation-aware matching
@@ -281,16 +287,10 @@ release, then run `docsprout serve`. They are not deployed as a site.
 
 ## 🔧 Configuration
 
-The engine is generic; a **deployment profile** is not. Everything specific to
-one organisation lives in
-[js/deployment.js](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/js/deployment.js):
-the profile name, school count, and the known systems with their aliases and
-deployment facts (`critical`, `soleInstance`, `sharedInstance`, `failureFloor`).
-
-> The checked-in profile describes **the author's employer** — a K-12
-> corporation of 19 schools. If you are reusing this tool for a different
-> organisation, replace the profile. See
-> [docs/deployment.md](docs/deployment.md) for a worked example.
+Both education profiles live in [js/deployment.js](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/js/deployment.js).
+The default describes a K–12 corporation of 19 schools. The university
+profile is illustrative. Configure the unit count, platform aliases, shared
+services and critical failure rules to match your organisation.
 
 Adding a system or an alias needs no engine changes.
 

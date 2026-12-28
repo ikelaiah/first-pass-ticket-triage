@@ -99,7 +99,16 @@
     <main class="wrap" id="main">
       <!-- ------------------------------------------------------------ input -->
       <section class="card" aria-labelledby="input-heading">
-        <h2 id="input-heading">Assess a ticket</h2>
+        <div class="assessment-header">
+          <h2 id="input-heading">Assess a ticket</h2>
+          <div class="example-picker">
+            <label class="field-label inline" for="profile-select">Education profile</label>
+            <select id="profile-select">
+              <option value="secondary">Schools (K–12)</option>
+              <option value="tertiary">Tertiary (university)</option>
+            </select>
+          </div>
+        </div>
         <label class="field-label" for="ticket-input">
           Ticket text
           <span class="field-hint"
@@ -370,7 +379,8 @@
         </p>
         <p class="muted">
           First Pass &mdash; a static, offline-capable page, configured for
-          <span data-school-count>19</span> schools (<span data-deployment-profile
+          <span data-school-count>19</span> <span id="profile-units">schools</span> (<span
+            data-deployment-profile
             >K-12 Corporation</span
           >
           deployment profile). The prioritisation framework is documented in
