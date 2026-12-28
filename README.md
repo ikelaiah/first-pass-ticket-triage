@@ -25,6 +25,11 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.17.0 — **Assessment clarity and workflow reliability.** Unassessed requests
+show no priority. Reanalysing unchanged text keeps refinements. Undoing an edit
+can recover them in the same tab. Share the original ticket by link or copy the
+reviewed handoff. Use **More** to inspect the evidence.
+
 v0.16.2: **Local documentation styles.** Choose Classic, Paper, E-ink or
 Glassmorphic in the documentation header. On phones, open **Display** first.
 
@@ -61,7 +66,7 @@ decision questions — is [PRIORITY-FRAMEWORK.md](https://github.com/ikelaiah/fi
 
 ## 🔒 Privacy
 
-**Ticket content never leaves the browser.**
+**Analysis runs locally. Anyone with a share link can read the ticket.**
 
 | Question                      | Answer                                                                                                                                                                                                                                       |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -70,7 +75,7 @@ decision questions — is [PRIORITY-FRAMEWORK.md](https://github.com/ikelaiah/fi
 | What stops it from sending?   | A Content Security Policy in `index.html`: `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'`. The browser blocks network requests, form posts, inline code and anything from another origin. |
 | Third-party code?             | None. No external fonts, scripts, stylesheets or CDN.                                                                                                                                                                                        |
 | Accounts, cookies, telemetry? | None. No sign-in or API key.                                                                                                                                                                                                                 |
-| What is stored?               | Only the theme choice (`localStorage` key `theme`). Ticket text stays in memory and is gone on refresh.                                                                                                                                      |
+| What is stored?               | Only the theme choice (`localStorage` key `theme`). A share link can restore ticket text on reload.                                                                                                                                          |
 | What can leave the tab?       | Only what you choose: copy, **Download .md**, or **Share Link**, which puts the ticket in the URL fragment. Don't share links for sensitive tickets.                                                                                         |
 | Who sees the page load?       | The host logs a normal file request, never ticket text. Self-host on any static web server if you prefer.                                                                                                                                    |
 | Can I audit it?               | Yes. Plain, unminified JavaScript with no build step: the repository is exactly what runs.                                                                                                                                                   |
@@ -313,7 +318,7 @@ calibration in `policy.js`, so tuning is a readable diff.
   levels always take precedence.
 - 🧠 **It has no memory.** Nothing is stored, so there is no history or learning
   from corrections — by design.
-- 🔗 **The share link is the ticket.** It contains the pasted text (first 2000
+- 🔗 **The share link is the ticket.** It contains the pasted text (up to 2000
   characters); do not use it for sensitive tickets.
 
 Queue management is deliberately separate from priority and is not implemented.

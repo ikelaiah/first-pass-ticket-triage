@@ -18,14 +18,19 @@ See [PRIVACY.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/
 
 ## Reading the result
 
-A sticky **jump-to** bar indexes every panel. The card shows, in order:
+Editing text removes the result and share link. Undo the edit to restore your
+refinements before analysing different text. Clearing the form or loading an
+example also discards the recovery copy.
+Clear and example replacement ask for confirmation when there is text to discard.
+
+Use **Ask**, **Refine**, **Handoff** and **More** to move through a result.
+Use **More** to open supporting evidence and the eight checks.
 
 - **Suggested priority** — P1–P4, or _Unassessed_ when nothing recognisable was
   stated.
 - **Impact** and **Urgency** — the two inputs the matrix uses.
 - **Ask the requester** — the ranked unknowns that could change the priority,
-  with **Copy all questions**. This is the same list whether you read it here or
-  copy the handoff.
+  with **Copy all questions**. The handoff includes up to three questions.
 - **Safe Next Action** — a suggestion of what to do next (Clarify, Verify,
   Investigate, Contain, Escalate, Plan). It is advisory and never changes the
   priority.
@@ -35,6 +40,10 @@ A sticky **jump-to** bar indexes every panel. The card shows, in order:
 - **Triage Handoff**, **Suggested reply**, then **Classification**,
   **Assessment confidence**, **Risk flags**, **Reasoning** and
   **Missing information**.
+
+Confidence measures how much evidence supports the classification. Even a high
+confidence result can have missing facts. Check the unknown count and follow the
+safe next action before intervening. Unassessed requests have no assigned priority.
 
 ## The eight questions
 
@@ -63,13 +72,19 @@ needs support. That is not a P4.
 
 ## Refine the assessment
 
-Open **Refine assessment** to confirm scope, business consequence, workaround,
+Choose **Refine** or use a question’s shortcut to confirm scope, business consequence, workaround,
 deadline, containment, deadline driver, harm timing or critical risks, or to
 override Impact/Urgency. Only values you actually change are treated as
-confirmed, and the priority recalculates immediately.
+confirmed, and the priority recalculates immediately. Review the matched wording
+under each field. Reanalysing unchanged text keeps your refinements. Use **Reset to
+detected values** to discard them, or **Add detail to ticket** to edit the source
+and start a new assessment.
 
 ## Share a ticket
 
-**Share Link** puts the ticket (first 2000 characters) into the URL fragment
+After manual changes, **Share original ticket** opens the automatic assessment for the
+original text. Use **Copy handoff** to share the reviewed priority and impact instead.
+
+**Share Link** puts the ticket (up to 2000 characters) into the URL fragment
 (`#t=…`). The fragment is not sent to the server, but anyone with the link can
 read it — do not share sensitive tickets this way.

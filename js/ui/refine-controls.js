@@ -20,6 +20,47 @@ export function initRefineControls(root, onChange) {
   }
   const riskInputs = /** @type {any[]} */ (Array.from(root.querySelectorAll('input[data-risk]')));
   const dirty = new Set();
+  // Keep the original evidence beside the controls even after an override.
+  const hints = {};
+  for (const key of [...SELECT_KEYS, ...FACET_KEYS]) {
+    const hint = document.createElement('small');
+    hint.className = 'source-hint';
+    hint.id = 'source-' + key;
+    fields[key].after(hint);
+    const prompt = document.createElement('span');
+    prompt.className = 'refine-prompt';
+    prompt.id = 'prompt-' + key;
+    fields[key].before(prompt);
+    const existing = fields[key].getAttribute('aria-describedby');
+    fields[key].setAttribute(
+      'aria-describedby',
+      [prompt.id, existing, hint.id].filter(Boolean).join(' ')
+    );
+    hints[key] = hint;
+  }
+
+  function showEvidence(result) {
+    const facets = result.eightFacets;
+    const scope = facets.i1Scope;
+    const match = result.evidenceFacts.find((f) => f.type === 'scope' && f.quote === scope.quote);
+    const quotes = {
+      scope: match?.clause?.trim() || scope.quote,
+      deadline: facets.u5Deadline.quote,
+      workaround: result.evidenceDetail.find((e) => e.source === 'workaround')?.quote,
+      consequence: facets.i2Blocked.quote,
+      contained:
+        result.containment?.containedEvidence?.quote ||
+        result.containment?.propagatingEvidence?.quote,
+      driver: facets.u6Driver.driver?.quote,
+      harm: facets.u8HarmTiming.harmTiming?.quote
+    };
+    for (const [key, quote] of Object.entries(quotes)) {
+      hints[key].textContent = quote ? 'Ticket: “' + quote + '”' : '';
+    }
+    if (scope.quote && quotes.scope !== scope.quote) {
+      hints.scope.textContent += ' Matched “' + scope.quote + '”. Check the affected group.';
+    }
+  }
 
   for (const [key, node] of Object.entries(fields)) {
     if (!node) continue;
@@ -57,13 +98,32 @@ export function initRefineControls(root, onChange) {
       return overrides;
     },
 
+    restore(result, overrides) {
+      api.sync(result);
+      for (const [key, value] of Object.entries(overrides)) {
+        if (key === 'risks') {
+          for (const input of riskInputs) {
+            if (Object.hasOwn(value, input.dataset.risk)) {
+              input.checked = value[input.dataset.risk];
+              dirty.add('risk:' + input.dataset.risk);
+            }
+          }
+        } else {
+          fields[key].value = value;
+          dirty.add(key);
+        }
+      }
+    },
+
     /** Show what the engine detected, and forget previous manual edits. */
     sync(result) {
       dirty.clear();
+      root.querySelectorAll('.refine-prompt').forEach((node) => (node.textContent = ''));
       if (!result || result.empty) {
         api.reset();
         return;
       }
+      showEvidence(result);
       for (const key of SELECT_KEYS) {
         if (fields[key]) fields[key].value = result[key];
       }
@@ -80,7 +140,9 @@ export function initRefineControls(root, onChange) {
 
     /** Back to defaults. */
     reset() {
+      for (const hint of Object.values(hints)) hint.textContent = '';
       dirty.clear();
+      root.querySelectorAll('.refine-prompt').forEach((node) => (node.textContent = ''));
       if (fields.scope) fields.scope.value = 'unknown';
       if (fields.workaround) fields.workaround.value = 'unknown';
       if (fields.consequence) fields.consequence.value = 'unknown';

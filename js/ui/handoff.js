@@ -1,3 +1,4 @@
+import { askQuestions } from './questions.js';
 /**
  * Internal, channel-neutral triage handoff.
  *
@@ -63,7 +64,7 @@ function knownFacts(result) {
   }
 
   const process = f.i2Blocked?.blockedProcess;
-  if (present(process?.label)) {
+  if (present(process?.label) && process.label !== result.businessConsequence?.label) {
     addUnique(facts, 'Blocked process: ' + process.label + inferredSuffix(process));
   }
 
@@ -123,21 +124,19 @@ function knownFacts(result) {
 function unknownFacts(result) {
   const facts = [];
   for (const blocker of result.nextAction?.blockers || []) addUnique(facts, blocker);
-  for (const missing of result.missingInformation || []) addUnique(facts, missing);
+  const covered = {
+    'NA-CLARIFY-WORKAROUND': 'Whether a workaround or manual process exists',
+    'NA-CLARIFY-UNASSESSED': 'Whether this describes an IT or application-support request'
+  }[result.nextAction?.ruleId];
+  for (const missing of result.missingInformation || []) {
+    if (missing !== covered || !facts.length) addUnique(facts, missing);
+  }
   if (!facts.length) {
     for (const key of result.keyFacets || []) {
       if (FACET_UNKNOWN_LABELS[key]) addUnique(facts, FACET_UNKNOWN_LABELS[key]);
     }
   }
   return facts.slice(0, 4);
-}
-
-function askQuestions(result) {
-  const questions = [];
-  for (const question of result.followUpQuestions || []) addUnique(questions, question);
-  for (const question of result.nextAction?.clarificationQuestions || [])
-    addUnique(questions, question);
-  return questions.slice(0, 3);
 }
 
 function buildModel(result) {
@@ -161,7 +160,9 @@ function buildModel(result) {
     reason: present(next?.reason) ? singleLine(next.reason) : '',
     known,
     unknown,
-    ask: askQuestions(result),
+    ask: askQuestions(result)
+      .slice(0, 3)
+      .map((q) => singleLine(q.text)),
     clarify: action === 'Clarify',
     unassessed: !assessed
   };

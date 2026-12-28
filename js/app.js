@@ -5,6 +5,8 @@
  * DOM and `analyse()`. There is no network code here or anywhere else: the
  * ticket text never leaves this page.
  */
+import { buildHandoffText } from './ui/handoff.js';
+import { copyText } from './ui/clipboard.js';
 import { analyse } from './engine/analyzer.js';
 import { EXAMPLES, exampleGroups, exampleById } from './data/examples.js';
 import { renderResult, statusSentence } from './ui/render-result.js';
@@ -43,17 +45,33 @@ const dom = {
   deploymentProfile: document.querySelectorAll('[data-deployment-profile]')
 };
 
+const feedback = document.getElementById('input-status');
+const shareHint = document.getElementById('share-hint');
+const shareWarning = shareHint.textContent;
+const shareUrl = /** @type {HTMLInputElement} */ (document.getElementById('share-url'));
+const refinement = document.getElementById('refinement');
+const disclosure = /** @type {HTMLDetailsElement} */ (document.getElementById('refine-details'));
 const state = { text: '', result: null };
 
 function announce(result) {
-  dom.status.textContent = statusSentence(result);
+  dom.status.textContent = result ? statusSentence(result) : '';
 }
 
 /** Keep the refine summary in step with the current result. */
 function syncRefineSummary() {
   const result = state.result;
+  document.getElementById('live-priority').textContent = result?.suggestedPriority
+    ? result.suggestedPriority + ' — ' + result.priorityName
+    : 'Unassessed';
+  refinement.hidden = !result || result.empty;
+  if (refinement.hidden) {
+    disclosure.open = false;
+    dom.refineCount.textContent = '';
+    dom.refineVerdict.textContent = '';
+    return;
+  }
   if (dom.refineVerdict) {
-    const priority = result && !result.empty ? result.suggestedPriority || 'Unassessed' : '';
+    const priority = result.suggestedPriority || 'Unassessed';
     dom.refineVerdict.textContent = priority;
     dom.refineVerdict.className =
       'refine-verdict ' +
@@ -71,24 +89,40 @@ function syncRefineSummary() {
 }
 
 function render(refined) {
+  dom.shareBtn.textContent = refined ? 'Share original ticket' : 'Share Link';
+  document.getElementById('share-scope').hidden = !refined;
+  document.getElementById('edit-warning').hidden = !refined;
   renderResult(dom.result, state.result, { refined });
   renderMatrix(dom.matrix, dom.matrixExplain, state.result);
   syncRefineSummary();
   announce(state.result);
 }
 
-/** Analyse the textarea from scratch and reset the refinement controls. */
+function showVerdict() {
+  dom.resultHeading.focus({ preventScroll: true });
+  dom.resultHeading.scrollIntoView({ block: 'start' });
+}
+
+/** Reuse the reviewed assessment until the source changes. */
 function analyseFresh() {
+  if (!dom.input.value.trim()) {
+    feedback.textContent = 'Paste a ticket or choose an example to analyse.';
+    dom.input.setAttribute('aria-invalid', 'true');
+    dom.input.focus();
+    return;
+  }
+  feedback.textContent = '';
+  dom.input.removeAttribute('aria-invalid');
+  if (state.result && state.text === dom.input.value) {
+    showVerdict();
+    return;
+  }
+  previousReview = null;
   state.text = dom.input.value;
   state.result = analyse(state.text);
   refine.sync(state.result);
   render(false);
-  if (!state.result.empty) {
-    requestAnimationFrame(() => {
-      if (dom.resultHeading) dom.resultHeading.focus({ preventScroll: true });
-      dom.result.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    });
-  }
+  showVerdict();
 }
 
 /** Recalculate using the analyst's manual refinements. */
@@ -100,49 +134,86 @@ function reanalyse() {
 
 const refine = initRefineControls(dom.refinePanel, reanalyse);
 
-function clearAll() {
-  dom.input.value = '';
+let shareRevision = 0;
+// One in-memory checkpoint for undo. Never carry it across a new analysis,
+// explicit clear, or example replacement.
+let previousReview = null;
+
+// Invalidate every projection together, including links created before analysis.
+function ticketChanged(replaceTicket = false) {
+  if (replaceTicket) previousReview = null;
+  else if (state.result && refine.isRefined()) {
+    previousReview = { text: state.text, overrides: refine.read() };
+  }
+  shareRevision++;
+  if (shareHint.textContent !== shareWarning) shareHint.textContent = shareWarning;
+  shareUrl.hidden = true;
+  shareUrl.value = '';
+  if (window.location.hash.startsWith('#t=')) writeTicketToLocation('');
+  if (dom.input.hasAttribute('aria-invalid')) feedback.textContent = '';
+  dom.input.removeAttribute('aria-invalid');
+  dom.exampleSelect.selectedIndex = 0;
   dom.exampleNote.textContent = '';
-  if (dom.exampleNoteWrap) dom.exampleNoteWrap.hidden = true;
-  if (dom.relevanceHint) dom.relevanceHint.hidden = true;
-  state.text = '';
-  state.result = null;
-  refine.reset();
-  writeTicketToLocation('');
-  render(false);
+  dom.exampleNoteWrap.hidden = true;
+  dom.relevanceHint.hidden = true;
+  clearTimeout(nudgeTimer);
+  if (state.result) {
+    state.text = '';
+    state.result = null;
+    refine.reset();
+    render(false);
+    feedback.textContent = 'Ticket changed. Analyse again to update the assessment.';
+  }
+  if (previousReview && dom.input.value === previousReview.text) {
+    state.text = previousReview.text;
+    refine.restore(analyse(state.text), previousReview.overrides);
+    previousReview = null;
+    reanalyse();
+    feedback.textContent = 'Original text restored. Your refinements are back.';
+  }
+  if (!dom.input.value.trim()) feedback.textContent = '';
+}
+
+function clearAll() {
+  if (
+    dom.input.value.trim() &&
+    !window.confirm('Clear this ticket and its assessment? This cannot be undone.')
+  )
+    return;
+  dom.input.value = '';
+  ticketChanged(true);
   dom.input.focus();
 }
 
-/** The URL fragment is the only share channel; it carries the ticket text. */
-function shareLink() {
-  if (!dom.input.value.trim()) {
-    flashShare('Paste a ticket first, then create a share link.');
+async function shareLink() {
+  const text = dom.input.value;
+  const revision = ++shareRevision;
+  shareUrl.hidden = true;
+  if (!text.trim()) {
+    shareHint.textContent = 'Paste a ticket first, then create a share link.';
     return;
   }
-  if (tooLongForShare(dom.input.value)) {
-    flashShare('Too long to share — links hold the first 2000 characters.');
+  if (tooLongForShare(text)) {
+    shareHint.textContent = 'Link not created. Shorten the ticket to 2,000 characters or fewer.';
     return;
   }
-  writeTicketToLocation(dom.input.value);
+  writeTicketToLocation(text);
+  if (readTicketFromLocation(window.location) !== text) {
+    shareHint.textContent = 'Could not create a link in this browser.';
+    return;
+  }
   const url = window.location.href;
-  const done = () => flashShare('Link copied — it contains the ticket text.');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(done);
-  } else {
-    done();
+  const copied = await copyText(url, null, 'Ticket link');
+  if (revision !== shareRevision) return;
+  shareHint.textContent = copied
+    ? 'Link copied. Anyone with the link can read the ticket.'
+    : 'Copy the link below manually. Anyone with the link can read the ticket.';
+  if (!copied) {
+    shareUrl.value = url;
+    shareUrl.hidden = false;
+    shareUrl.focus();
+    shareUrl.select();
   }
-}
-
-let shareTimer = null;
-function flashShare(message) {
-  const hint = document.getElementById('share-hint');
-  if (!hint) return;
-  hint.textContent = message;
-  clearTimeout(shareTimer);
-  shareTimer = setTimeout(() => {
-    hint.textContent =
-      'The share link contains ticket text in the URL fragment — fragments are not sent to the server; do not use it for sensitive tickets.';
-  }, 3000);
 }
 
 /** Inline nudge: urgency/blocked wording without a support signal. */
@@ -175,7 +246,14 @@ function updateRelevanceHint() {
 function loadExampleById(id) {
   const example = exampleById(id);
   if (!example) return;
+  dom.exampleSelect.selectedIndex = 0;
+  if (
+    dom.input.value.trim() &&
+    !window.confirm('Replace this ticket and its assessment with an example?')
+  )
+    return;
   dom.input.value = example.text;
+  ticketChanged(true);
   dom.exampleNote.textContent = example.note;
   if (dom.exampleNoteWrap) dom.exampleNoteWrap.hidden = false;
   dom.input.focus();
@@ -270,10 +348,36 @@ function init() {
 
   dom.analyseBtn.addEventListener('click', analyseFresh);
   dom.shareBtn.addEventListener('click', shareLink);
+  const handoff = /** @type {HTMLButtonElement} */ (document.getElementById('share-handoff'));
+  handoff.addEventListener('click', async () => {
+    const result = state.result;
+    if (!result) return;
+    if (
+      !(await copyText(buildHandoffText(result), handoff, 'Handoff')) &&
+      result === state.result
+    ) {
+      const box = document.querySelector('#handoff .handoff-box');
+      const range = document.createRange();
+      range.selectNodeContents(box);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      box.scrollIntoView({ block: 'center' });
+    }
+  });
   dom.clearBtn.addEventListener('click', clearAll);
-  dom.input.addEventListener('input', updateRelevanceHint);
+  dom.input.addEventListener('input', () => {
+    ticketChanged();
+    updateRelevanceHint();
+  });
+  document.getElementById('review-result').addEventListener('click', showVerdict);
   dom.exampleSelect.addEventListener('change', () => loadExampleById(dom.exampleSelect.value));
   dom.refineReset.addEventListener('click', () => {
+    if (
+      refine.isRefined() &&
+      !window.confirm('Discard your refinements and restore the automatic assessment?')
+    )
+      return;
     refine.sync(analyse(state.text));
     reanalyse();
   });

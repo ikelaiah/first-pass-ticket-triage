@@ -8,16 +8,44 @@
 import { el } from '../dom.js';
 import { copyButton } from '../clipboard.js';
 
-function askQuestions(result) {
-  const list = [];
-  const push = (q) => {
-    const text = String(q || '').trim();
-    if (text && !list.includes(text)) list.push(text);
-  };
-  const metaBy = new Map((result.followUpQuestionMeta || []).map((m) => [m.text, m.kind]));
-  for (const q of result.followUpQuestions || []) push(q);
-  for (const q of result.nextAction?.clarificationQuestions || []) push(q);
-  return list.map((text) => ({ text, kind: metaBy.get(text) || 'confidence' }));
+import { askQuestions } from '../questions.js';
+
+function goTo(id, prompt = null) {
+  if (id.startsWith('refine-')) {
+    const details = /** @type {HTMLDetailsElement} */ (document.getElementById('refine-details'));
+    details.open = true;
+  }
+  let target =
+    id === 'refine-details'
+      ? document.querySelector('#refine-details summary')
+      : document.getElementById(id);
+  if (target instanceof HTMLDetailsElement) {
+    target.open = true;
+    target = target.querySelector('summary');
+  }
+  if (!(target instanceof HTMLElement)) return;
+  if (prompt && target instanceof HTMLSelectElement) {
+    document.getElementById('prompt-' + prompt.fact).textContent =
+      prompt.text +
+      (prompt.fact === 'consequence'
+        ? ' Identify the blocked business process behind the symptom.'
+        : '');
+  }
+  if (!target.matches('select,button,summary')) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  if (target instanceof HTMLTextAreaElement)
+    target.setSelectionRange(target.value.length, target.value.length);
+  target.scrollIntoView({
+    block: id.startsWith('refine-') || id === 'ticket-input' ? 'center' : 'start'
+  });
+}
+
+function jumpButton(id, label, prompt = null) {
+  return el(
+    'button',
+    { type: 'button', class: 'link-button', onClick: () => goTo(id, prompt) },
+    label
+  );
 }
 
 function kindLabel(kind) {
@@ -37,14 +65,33 @@ export function askSection(result) {
     el(
       'p',
       { class: 'hint muted' },
-      'The unknowns that could change this priority. Send them as they are, or answer ' +
-        'them in Refine assessment below.'
+      'Refine known facts or add missing details to the ticket. Editing the text clears refinements.'
     ),
     el(
       'ol',
       { class: 'ask-list' },
       questions.map((q) =>
-        el('li', {}, [el('span', { class: 'q-tag q-tag--' + q.kind }, kindLabel(q.kind)), q.text])
+        el('li', {}, [
+          el('span', { class: 'q-tag q-tag--' + q.kind }, kindLabel(q.kind)),
+          q.text,
+          q.fact === 'consequence'
+            ? el(
+                'small',
+                { class: 'analyst-tip' },
+                'Analyst tip: identify the blocked business process behind the symptom.'
+              )
+            : null,
+          q.fact && document.getElementById('refine-' + q.fact)
+            ? jumpButton(
+                'refine-' + q.fact,
+                'Refine ' +
+                  document
+                    .querySelector('label[for="refine-' + q.fact + '"]')
+                    .textContent.toLowerCase(),
+                q
+              )
+            : jumpButton('ticket-input', 'Add detail to ticket')
+        ])
       )
     ),
     el('div', { class: 'actions' }, [
@@ -58,19 +105,33 @@ export function askSection(result) {
 
 /** A sticky, keyboard-friendly index of the result panels. */
 export function jumpNav(result) {
-  const links = [
+  const sections = [
     ['verdict', 'Verdict'],
-    ...(askQuestions(result).length ? [['ask', 'Ask the requester']] : []),
-    ['next-action', 'Next action'],
+    ...(result.nextAction ? [['next-action', 'Next action']] : []),
+    ...(result.suggestedPriority ? [['why', 'Why this priority']] : []),
     ['eight', '8 Questions'],
-    ['why', 'Why this priority'],
-    ['handoff', 'Handoff'],
     ['reply', 'Reply'],
     ['details', 'Details']
   ];
-  return el(
-    'nav',
-    { class: 'jump-nav', 'aria-label': 'Jump to result section' },
-    links.map(([id, label]) => el('a', { href: '#' + id }, label))
+  const more = el(
+    'select',
+    {
+      'aria-label': 'More result sections',
+      onChange: (event) => {
+        const id = event.target.value;
+        event.target.selectedIndex = 0;
+        if (id) goTo(id);
+      }
+    },
+    [
+      el('option', { value: '' }, 'More'),
+      ...sections.map(([id, label]) => el('option', { value: id }, label))
+    ]
   );
+  return el('nav', { class: 'jump-nav', 'aria-label': 'Jump to result section' }, [
+    askQuestions(result).length ? jumpButton('ask', 'Ask') : jumpButton('verdict', 'Verdict'),
+    jumpButton('refine-details', 'Refine'),
+    jumpButton('handoff', 'Handoff'),
+    more
+  ]);
 }
