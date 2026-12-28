@@ -47,7 +47,7 @@ export function nextActionEvidence(context) {
       authority: harmAuthority,
       temporal: 'current'
     });
-  if (risks.safety && harmTiming.timing === 'active')
+  if (risks.safety && !modifiers.safetyContextOnly && harmTiming.timing === 'active')
     events.push({ kind: 'safety-consequence', authority: harmAuthority, temporal: 'current' });
   if (modifiers.unpaidRisk && harmTiming.timing === 'active')
     events.push({

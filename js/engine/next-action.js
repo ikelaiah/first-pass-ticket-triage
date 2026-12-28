@@ -107,12 +107,20 @@ export function recommendNextAction(input = {}) {
     'material-financial-consequence'
   ]);
 
+  const safeguarding = event(input, ['safeguarding-consequence']);
+  if (input.temporalState === 'current' && current(safeguarding) && risk(input, 'safeguarding')) {
+    return result(
+      'escalate',
+      'NA-ESCALATE-SAFEGUARDING',
+      'Notify the designated safeguarding lead immediately and follow local child protection procedures.',
+      [safeguarding]
+    );
+  }
   // Established non-immediate work does not need incident facts before it can
   // be planned. This deliberately precedes the incident uncertainty gates.
   if (
-    input.workType === 'feature' ||
-    input.workType === 'documentation' ||
-    input.canWait === true
+    !consequentialEvent &&
+    (input.workType === 'feature' || input.workType === 'documentation' || input.canWait === true)
   ) {
     return result(
       'plan',
@@ -210,7 +218,6 @@ export function recommendNextAction(input = {}) {
     );
   }
 
-  const safeguarding = event(input, ['safeguarding-consequence']);
   const safety = event(input, ['safety-consequence']);
   const seriousSecurity = event(input, ['serious-security-consequence']);
   const seriousCompliance = event(input, ['serious-compliance-consequence']);

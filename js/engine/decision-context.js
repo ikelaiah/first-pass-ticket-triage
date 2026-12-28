@@ -9,11 +9,11 @@
 import { deploymentProfile } from '../deployment.js';
 import { detectSystems } from '../data/systems.js';
 import { symptomHits } from './symptom.js';
-import { exposureHits } from './risks.js';
+import { exposureHits, safeguardingHits } from './risks.js';
 
 const RESOLVED_RE =
   // "is/was/has been (since/already/now) fixed|resolved|restored|recovered|sorted|solved"
-  /\b(?:is|was|has been|have been|now|since)\s+(?:since\s+|already\s+|just\s+|been\s+|now\s+)?(?:fixed|resolved|restored|recovered|sorted|solved)\b|\b(?:fixed|resolved|restored|recovered|sorted|solved)\s+(?:now|again|itself)\b|\b(?:problem|issue|matter)\s+(?:(?:is|was|has been)\s+)?(?:solved|sorted|fixed|resolved|restored)\b|\b(?:it|that|this)\s+(?:is|was|has been)\s+(?:solved|sorted|fixed|resolved|restored)\b|\bworking again\b|\bback (?:online|up|to normal)\b|\bup and running\b|\ball good now\b|\bback to normal\b|\bno action (?:is )?required\b|\baccess (?:has|had|was) (?:been )?(?:removed|revoked)\b|\bissue (?:is|was) contained\b/;
+  /\b(?:is|was|has been|have been|now|since)\s+(?:since\s+|already\s+|just\s+|been\s+|now\s+)?(?:fixed|resolved|restored|recovered|sorted|solved)\b|\b(?:fixed|resolved|restored|recovered|sorted|solved)\s+(?:now|again|itself)\b|\b(?:problem|issue|matter)\s+(?:(?:is|was|has been)\s+)?(?:solved|sorted|fixed|resolved|restored)\b|\b(?:it|that|this)\s+(?:is|was|has been)\s+(?:solved|sorted|fixed|resolved|restored)\b|\b(?:everyone|all users) (?:is|are) back in[, ]+(?:please )?close (?:this|the) ticket\b|\bworking again\b|\bback (?:online|up|to normal)\b|\bup and running\b|\ball good now\b|\bback to normal\b|\bno action (?:is )?required\b|\baccess (?:has|had|was) (?:been )?(?:removed|revoked)\b|\bissue (?:is|was) contained\b/;
 const REOPENED_RE =
   /\b(?:not (?:fixed|resolved|restored|recovered|sorted|solved)|never (?:fixed|resolved|restored)|still (?:down|failing|failed|broken|blocked|unavailable|not working)|(?:down|failed|failing|broken|blocked|unavailable|stopped|recurred|resurfaced) again|\brecurred\b|\bresurfaced\b|continues? to (?:fail|be)|remains? (?:down|broken|unavailable|unresolved))\b/;
 
@@ -41,7 +41,7 @@ export default detectDecisionContext;
 // Keep offsets stable for the evidence ledger. A conditional outage must not
 // lend its system, symptom, scope or deadline to a separate current fault.
 const CONDITIONAL_FAILURE =
-  /^(?:what (?:happens )?if|if|suppose|imagine|in case)\s+(?!possible\b|you can\b)[^,;.!?]{0,90}\b(?:anyone (?:with (?:a|the) link )?can (?:download|read|view|access|open|see)|go(?:es)? (?:down|offline)|is down|fail(?:s)?|stop(?:s)? working|becomes? unavailable|(?:are|is|become) publicly (?:visible|accessible|available))\b/;
+  /^(?:what (?:(?:would |could |will )?happens? )?if|if|suppose|imagine|in case)\s+(?!possible\b|you can\b)[^,;.!?]{0,90}\b(?:anyone (?:with (?:a|the) link )?can (?:download|read|view|access|open|see)|(?:go(?:es)?|went) (?:down|offline)|is down|fail(?:s)?|stop(?:s)? working|becomes? unavailable|(?:are|is|become) publicly (?:visible|accessible|available))\b/;
 const PAST_FAILURE = /\b(?:was|were) (?:down|unavailable|offline|broken)\b/;
 const PAST_TIME = /\b(?:yesterday|last (?:night|week|month|term))\b/;
 
@@ -69,11 +69,18 @@ function examples(text) {
   for (const m of text.matchAll(/"[^"]{1,600}"/g)) {
     const before = text.slice(Math.max(0, m.index - 90), m.index);
     if (
+      /\b(?:example|sample) (?:error|message|text|scenario)\s*:\s*$/.test(before) ||
       /\b(?:example|sample|scenario|training (?:guide|manual)|handbook) (?:reads|says|states|shows|is)\s*:?\s*$/.test(
         before
       )
-    )
-      spans.push({ start: m.index, end: m.index + m[0].length, temporal: 'hypothetical' });
+    ) {
+      const label = before.match(/\b(?:example|sample) (?:error|message|text|scenario)\s*:\s*$/);
+      spans.push({
+        start: m.index - (label?.[0].length || 0),
+        end: m.index + m[0].length,
+        temporal: 'hypothetical'
+      });
+    }
   }
   // An unquoted exercise must have an explicit end marker. Do not consume
   // the real request that follows the exercise.
@@ -116,11 +123,13 @@ function background(doc) {
   return spans;
 }
 
+const SAFEGUARDING = /\b(?:safeguarding|child protection|pickup restriction)\b/;
 const PRIVACY = /\b(?:privacy|exposure|breach|access (?:has been |was )?(?:revoked|removed))\b/;
 const TOPICS = [
   /\b(?:printers?|printing|print|photocopier|copier)\b/,
   /\b(?:wi-?fi|internet|network)\b/,
   PRIVACY,
+  SAFEGUARDING,
   /\b(?:payroll|payslips?)\b/
 ];
 
@@ -130,7 +139,7 @@ function subject(text) {
   const named = text
     .trim()
     .match(
-      /^(?:(?:the|our|my) )?([a-z-]+)(?: issue)? (?:is|was|has been) (?:now )?(?:down|broken|offline|unavailable|fixed|resolved|restored|working again|back online)\b/
+      /^(?:(?:the|our|my) )?((?:[a-z-]+ ){0,2}?[a-z-]+)(?: issue)? (?:is|was|has been) (?:now )?(?:down|broken|offline|unavailable|fixed|resolved|restored|working again|back online)\b/
     );
   if (!named || /^(?:it|this|that|issue|problem|service|system|matter)$/.test(named[1]))
     return undefined;
@@ -143,9 +152,11 @@ function independentRecoveries(doc, original, profile) {
   if (!RESOLVED_RE.test(doc.text)) return [];
   const mentions = detectSystems(original, profile).mentions;
   const disclosures = exposureHits(doc);
+  const safeguarding = safeguardingHits(doc);
   const signals = [
     ...symptomHits(doc, mentions).filter((h) => h.entry.severity > 0),
-    ...disclosures
+    ...disclosures,
+    ...safeguarding
   ];
   /** @type {Array<{clause:{start:number,end:number,text:string},topic:string|RegExp|undefined,active:boolean,resolved:boolean}>} */
   const reports = [];
@@ -160,11 +171,13 @@ function independentRecoveries(doc, original, profile) {
       const end = start + text.length;
       offset = end;
       const within = (hit) => hit.start >= start && hit.start < end;
-      const topic = disclosures.some(within)
-        ? PRIVACY
-        : mentions.find(within)?.id ||
-          TOPICS.find((re) => re.test(original.text.slice(start, end))) ||
-          subject(text);
+      const topic = safeguarding.some(within)
+        ? SAFEGUARDING
+        : disclosures.some(within)
+          ? PRIVACY
+          : mentions.find(within)?.id ||
+            TOPICS.find((re) => re.test(original.text.slice(start, end))) ||
+            subject(text);
       reports.push({
         clause: { start, end, text },
         topic,
@@ -177,9 +190,16 @@ function independentRecoveries(doc, original, profile) {
   for (const [i, report] of reports.entries()) {
     if (!report.resolved) continue;
     closed.add(report);
+    // A service returning online does not establish that access was revoked.
+    // Only an explicit privacy resolution can close a disclosure.
     const topic = report.topic || reports[i - 1]?.topic;
     for (let j = i - 1; j >= 0; j--) {
       const previous = reports[j];
+      if (
+        (previous.topic === PRIVACY || previous.topic === SAFEGUARDING) &&
+        report.topic !== previous.topic
+      )
+        continue;
       if (topic && previous.topic === topic) closed.add(previous);
       else if (!topic && previous.active) {
         closed.add(previous);

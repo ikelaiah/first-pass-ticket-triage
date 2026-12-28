@@ -45,7 +45,36 @@ export function extractWorkaroundEvidence(doc, ledger = createEvidenceLedger(doc
 
   for (const hit of scan(doc, WORKAROUND_PHRASES)) {
     if (isUncertainClaim(doc, hit)) continue;
-    const value = hit.negated ? flip(hit.entry.v) : hit.entry.v;
+    // Reading existing material is not an alternative to publishing new work.
+    if (
+      /^can still/.test(hit.quote) &&
+      /^can still (?:open|read|view|access) (?:the )?(?:existing|old|previous)\b/.test(
+        doc.text.slice(hit.start)
+      ) &&
+      /\bcan not (?:upload|publish|update|save)\b/.test(doc.text)
+    )
+      continue;
+    if (
+      /^can still/.test(hit.quote) &&
+      /^can still (?:download|read|access|view|see)\b/.test(doc.text.slice(hit.start)) &&
+      /\b(?:another (?:student|family|child)'s|someone else's|publicly accessible)\b/.test(doc.text)
+    )
+      continue;
+    // The exposed link remaining accessible is evidence of persistence.
+    if (
+      /^still (?:works|working)$/.test(hit.quote) &&
+      /\b(?:link|url) (?:is )?$/.test(doc.text.slice(0, hit.start)) &&
+      /\b(?:logged out|without signing in|publicly accessible)\b/.test(doc.text)
+    )
+      continue;
+    // Negation can govern both verbs in "cannot repeat it or record by hand".
+    const before = doc.text.slice(doc.clauses[hit.clauseIndex].start, hit.start);
+    const coordinated =
+      hit.entry.v === 'yes' &&
+      /\b(?:can not|not able to|unable to)\b[^,;.!?]{0,70}\bor (?:record|process|enter|submit|capture|collect|do|use)(?: [a-z]+){0,3} $/.test(
+        before
+      );
+    const value = hit.negated || coordinated ? flip(hit.entry.v) : hit.entry.v;
     if (!LABELS[value]) continue;
     // The normalized value is an affirmative claim about availability (or its
     // absence), even where the surface phrase used a negation.
@@ -53,6 +82,9 @@ export function extractWorkaroundEvidence(doc, ledger = createEvidenceLedger(doc
       type: 'workaround',
       value,
       hit,
+      ...(coordinated
+        ? { start: doc.clauses[hit.clauseIndex].start, quote: before + hit.quote }
+        : {}),
       polarity: 'positive',
       role: value === 'no' ? 'primary' : 'alternative-path'
     });

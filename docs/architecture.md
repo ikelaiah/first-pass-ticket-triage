@@ -24,6 +24,18 @@ in the ledger and are excluded from scoring. Standalone recoveries retain
 the existing resolved policy. Pronouns and multiple faults affecting the
 same service can still require human review.
 
+## Auditable calculations
+
+The explanation uses the same contribution lists as the engine. Each axis
+in `result.chain` includes `drivers`, `rawScore`, `score`, `baseLabel` and
+the final `label`. The ordered `modifiers` include policy decisions and
+direct analyst changes. [Calculation examples](framework.md) are covered
+by the acceptance suite. The tests also sum both lists for every stress case.
+
+The stress fixtures in `tests/stress.mjs` are synthetic. They check both
+profiles and include evidence assertions on selected cases. Treat them as
+regression coverage. Use independently reviewed tickets for validation.
+
 ## Pipeline
 
 ```text

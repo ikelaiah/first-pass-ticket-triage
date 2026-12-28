@@ -10,6 +10,7 @@
  *   - the hard safety invariants hold;
  *   - the advisory projections (next action, handoff, reply) never change P.
  */
+import { stressCases } from './stress.mjs';
 import { createDocument } from '../js/engine/negation.js';
 import { priorityFor, MATRIX, IMPACT_ORDER, URGENCY_ORDER } from '../js/engine/priority-matrix.js';
 import { analyse } from '../js/engine/analyzer.js';
@@ -946,6 +947,135 @@ test('A working alternative keeps a local Moodle fault local', () => {
   const r = university('Moodle is offline in one faculty. We have a workaround.');
   eq(r.scopeLabel, 'One Faculty');
   eq(r.suggestedPriority, 'P3');
+});
+
+group('Education stress tests — priorities and supporting evidence');
+for (const { id, priority, ticket, why } of stressCases) {
+  const profile = id.startsWith('T') ? tertiaryProfile : deploymentProfile;
+  const n = Number(id.slice(1));
+  test(id + ' ' + ticket, () => {
+    const r = analyse(ticket, {}, profile);
+    eq(r.suggestedPriority, priority, why);
+    if (!priority) eq(r.assessmentStatus, 'unassessed');
+    if (n <= 4 || id === 'T33') {
+      ok(r.riskModifiers.exposureActive);
+      eq(r.decisionContext.status, 'active-or-unspecified');
+      ok(r.nextAction.action !== 'plan');
+    }
+    if (n === 9) {
+      eq(r.scope, 'cohort');
+      eq(r.workaround, 'no');
+      eq(r.symptom, 'action-blocked');
+    }
+    if (n === 10) eq(r.workaround, 'no');
+    if ([11, 12, 13].includes(n) || ['T34', 'T35'].includes(id)) eq(r.workaround, 'yes');
+    if ((n >= 15 && n <= 21) || (n >= 36 && n <= 38)) eq(r.scope, 'individual');
+    if (n === 22 || n === 23) eq(r.decisionContext.status, 'resolved');
+    if (id === 'S31') {
+      ok(r.riskModifiers.immediateSafeguarding);
+      eq(r.nextAction.action, 'escalate');
+    }
+    if (id === 'T31') {
+      eq(r.workaround, 'no');
+      eq(r.recoverability, 'unrecoverable');
+      ok(r.nextAction.action !== 'plan');
+    }
+  });
+  if (n === 2) {
+    const portal = 'The ' + (id[0] === 'S' ? 'school' : 'university') + ' portal is working again.';
+    const recovery = 'The privacy issue is resolved. Access has been revoked.';
+    for (const text of [
+      ticket,
+      ticket + ' The printer is fixed.',
+      ticket + ' The portal is working again.',
+      ticket + ' ' + portal,
+      portal + ' ' + ticket,
+      ticket + ' ' + portal + ' I can still download the file right now.',
+      ticket + ' The main office printer is working again.',
+      ticket + ' ' + recovery
+    ]) {
+      test('Recovery probe ' + id + ' ' + text, () => {
+        const r = analyse(text, {}, profile);
+        const closed = text.endsWith(recovery);
+        eq(r.suggestedPriority, closed ? 'P4' : 'P1');
+        eq(r.decisionContext.status, closed ? 'resolved' : 'active-or-unspecified');
+        if (!closed) ok(r.riskModifiers.exposureActive);
+      });
+    }
+  }
+}
+
+group('Safety controls and calculation audit');
+
+test('A working service or available backup cannot close an imminent handover', () => {
+  const text = stressCases.find((x) => x.id === 'S31').ticket;
+  const r = P(text + ' The school portal is working again. A backup exists.');
+  eq(r.suggestedPriority, 'P1');
+  eq(r.nextAction.action, 'escalate');
+  const cancelled = P(text.replace('are about to release', 'are not about to release'));
+  eq(cancelled.riskModifiers.immediateSafeguarding, false);
+});
+test('A backup does not undo an active privacy exposure', () => {
+  const r = P('I can download another student’s counselling notes. A backup exists.');
+  eq(r.suggestedPriority, 'P1');
+  eq(r.recoverability, 'recoverable');
+  ok(r.riskModifiers.exposureActive);
+});
+test('A quoted example cannot hide a separate live failure', () => {
+  eq(P('Example error: "Canvas is down." Edumate is offline.').suggestedPriority, 'P1');
+});
+test('A working alternative must complete the affected task', () => {
+  eq(university(stressCases.find((x) => x.id === 'T36').ticket).workaround, 'unknown');
+  eq(university(stressCases.find((x) => x.id === 'T33').ticket).workaround, 'unknown');
+  eq(P('We cannot print. The office can print them for us.').workaround, 'yes');
+});
+test('A separate hazard still matters when printing trip paperwork', () => {
+  const r = P(
+    'I cannot print the excursion permission slips. Student allergy information is missing today.'
+  );
+  eq(r.suggestedPriority, 'P1');
+});
+test('Analyst adjustments are visible after the automatic calculation', () => {
+  const r = P('Edumate is offline.', { impact: 'low', urgency: 'medium' });
+  eq(r.suggestedPriority, 'P3');
+  eq(r.chain.modifiers.filter((m) => m.direction === 'manual').length, 2);
+});
+for (const { text, impact, urgency, expected } of [
+  { text: 'Edumate is offline.', impact: 2, urgency: 1, expected: 'P1' },
+  {
+    text: 'Canvas is down across all 19 schools. We have a workaround.',
+    impact: 5,
+    urgency: 0.75,
+    expected: 'P2'
+  },
+  { text: 'One teacher cannot print.', impact: 0.75, urgency: 1, expected: 'P3' },
+  {
+    text: 'Please correct a typo in the Canvas help page. No deadline.',
+    impact: 0,
+    urgency: -2.75,
+    expected: 'P4'
+  },
+  {
+    text: 'I can download another student’s counselling notes.',
+    impact: 2.5,
+    urgency: 0,
+    expected: 'P1'
+  }
+]) {
+  test('Documented calculation — ' + text, () => {
+    const r = P(text);
+    eq(r.suggestedPriority, expected);
+    eq(r.chain.impact.score, impact);
+    eq(r.chain.urgency.score, urgency);
+  });
+}
+test('All displayed contributions reconcile to raw totals across both profiles', () => {
+  for (const { id, ticket } of stressCases) {
+    const r = id[0] === 'T' ? university(ticket) : P(ticket);
+    for (const axis of [r.chain.impact, r.chain.urgency]) {
+      eq(Math.round(axis.drivers.reduce((n, d) => n + d.value, 0) * 100) / 100, axis.rawScore, id);
+    }
+  }
 });
 
 group('Reviewed assessments');

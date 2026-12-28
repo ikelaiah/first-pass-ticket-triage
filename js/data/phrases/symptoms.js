@@ -2,7 +2,7 @@
  * Technical symptoms and their severity bands.
  */
 
-import { EMPTY_VIEW } from './shared.js';
+import { EMPTY_VIEW, SUBMISSION_LOOP, IRREPLACEABLE_LOSS } from './shared.js';
 
 /* --------------------------------------------------------------- symptom -- */
 
@@ -123,6 +123,7 @@ export const SYMPTOMS = [
       /\bcan not connect to (?:the )?(?:wi-?fi|eduroam|wireless|network|vpn)\b/,
       'can not create',
       'can not raise',
+      SUBMISSION_LOOP,
       'can not submit',
       'can not save',
       'can not open',
@@ -564,6 +565,7 @@ export const SYMPTOMS = [
     severity: 3,
     m: [
       'deleted',
+      IRREPLACEABLE_LOSS,
       'has been deleted',
       'were deleted',
       'was deleted',

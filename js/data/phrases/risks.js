@@ -417,6 +417,8 @@ export const PAYROLL_FAILURE_PHRASES = [
 // Each pattern requires both access and evidence of an unintended audience.
 // A sensitive noun, a public link or a parent login alone is insufficient.
 const DISCLOSURES = [
+  /\b(?:download|document|file|report|pdf) (?:has|shows|displays) (?:someone else's|another (?:person|student|pupil)'s) name\b[^.;!?]{0,35}[.,] i can (?:still )?(?:read|view|see|download) their (?:academic transcript|counselling notes|medical records|grades|results)\b/,
+  /\b(?:while logged out|without (?:signing|logging) in)[.,] i can (?:still )?(?:see|view|download|read) [^.;!?]{0,50}\b(?:participants?|patients?|students?)'?s? (?:names?|addresses?|details)\b[^.;!?]{0,50}\b(?:diagnoses|phone numbers?|medical records?|birth dates?)\b/,
   /\b(?:parents?|guardians?|students?|i) can (?:still )?(?:download|read|view|open|see) (?:another|a different) (?:student|pupil|child)'s (?:counselling notes|academic transcript|medical records|grades|results)\b/,
   /\b(?:student|parent|family) portal (?:shows|displays|is showing) (?:me )?(?:another|a different) (?:student|child|pupil)'s (?:academic transcript|grades|results|counselling notes|medical records)\b/,
   /\banyone (?:with (?:the|a) link )?can (?:download|view|read|open|access|see) (?:the |a |our )?(?:entire |full )?(?:student |staff |pupil )?(?:medical|health|financial|confidential|payroll) (?:research participant )?(?:register|records?|files?|data|details|information)\b/,

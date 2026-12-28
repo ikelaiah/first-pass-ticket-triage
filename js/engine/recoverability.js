@@ -4,7 +4,9 @@
  * This is intentionally a small evidence adapter, not a general language
  * model: only explicit recovery/no-recovery statements are trusted.
  */
+import { IRREPLACEABLE_LOSS } from '../data/phrases/shared.js';
 const UNRECOVERABLE = [
+  IRREPLACEABLE_LOSS,
   /\bpermanently\s+(?:deleted|lost|wiped)\b/i,
   /\b(?:can not|cannot|will not|won't)\s+be\s+recovered\b/i,
   /\bno\s+(?:usable\s+)?(?:backup|restore point)\b/i,

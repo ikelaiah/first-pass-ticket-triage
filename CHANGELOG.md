@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.21.0] - 2026-12-28 — Education evidence and decision calculations
+
+- Show every weighted contribution, limits, starting levels, thresholds and
+  policy or analyst adjustments in the priority explanation.
+- Protect active disclosures and imminent safeguarding risks from unrelated
+  recovery updates. A usable backup can reduce recoverable loss without
+  cancelling independent safety rules. Recommend escalation for an imminent
+  prohibited collection.
+- Recognise indirect submission failures, research loss and exposure,
+  coordinated negation and exhausted alternatives. Separate actual users from
+  message recipients, affiliations, unaffected peers and substitute staff.
+- Add 80 education stress cases, 16 recovery probes and 12 controls and
+  calculation tests. Document the decision algorithm and verified examples.
+
 ## [0.20.0] - 2026-12-28 — Secondary and tertiary education
 
 - Add a selectable university profile with eight faculties, a shared Moodle

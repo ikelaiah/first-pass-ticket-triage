@@ -10,6 +10,9 @@ export const WORKAROUND_PHRASES = [
     m: [
       'work around',
       'work-around',
+      /\b(?:using|switched to) (?:printed (?:packs|materials)|paper forms) instead[. ,]+(?:teaching|classes|lessons) (?:continue|continues|are running) (?:as normal|normally|as usual)\b/,
+      /\b(?:successfully switched to|can still use) (?:direct (?:publisher|vendor) access|a backup service|an alternative login)\b/,
+      /\b(?:office|team|colleague) can (?:print|submit|process|enter) (?:it |them )?for (?:him|her|me|us|them)\b/,
       'manual workaround',
       /\b(?:switched|moved|reverted) to (?:printed (?:packs|materials|copies)|paper (?:packs|forms|copies)|manual processing)\b[^.;!?]{0,30}[. ,]+(?:lessons|classes|operations|work|teaching) (?:are |is )?(?:running|continuing|proceeding) (?:normally|as usual)\b/,
       'temporary workaround',
@@ -129,6 +132,7 @@ export const WORKAROUND_PHRASES = [
   },
   {
     m: [
+      /\b(?:fallback|workaround|printed packs|paper forms) (?:have |has )?(?:run out|stopped working|failed|is no longer available)\b/,
       'no workaround',
       'without a workaround',
       'do not have a workaround',

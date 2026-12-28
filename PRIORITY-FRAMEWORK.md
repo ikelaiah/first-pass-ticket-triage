@@ -1,17 +1,13 @@
 # Priority Framework
 
-**Release:** v0.12.0 — Core Simplification
+**Release:** v0.21.0 — Education evidence and decision calculations
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
-This is the one document that defines everything the priority is calculated
-from: the eight decision questions, the two matrix inputs they project onto,
-and the 3x3 matrix. Nothing else may name a priority.
-
-> The tool is deliberately small. It reads what the ticket states for the eight
-> questions and, where a question is unanswered, asks. It does not infer a
-> deadline, a business consequence, an upstream system or a platform category
-> from configuration or from prose the requester did not write.
+For a short explanation and reproducible arithmetic, start with the
+[calculation guide](docs/framework.md). The evidence rules are deterministic.
+The selected profile supplies institutional facts, including shared systems.
+Review inferred answers and confirm local policy before acting.
 
 ---
 
@@ -79,6 +75,34 @@ support. This is not a P4 — it is "no valid triage case was established yet."
 - High urgency alone never produces P1. A blocked individual is still P3.
 - High impact alone never produces P1. A broad outage with no deadline is P2.
 - P1 requires **both**, or a safety calibration that legitimately raises both.
+
+---
+
+### Calculation order
+
+1. Normalise the ticket, identify clauses, and separate recognised historical,
+   hypothetical and independently resolved incidents. Keep the original spans
+   for review. Match technical symptoms, system aliases and consequences.
+2. Select relevant scope, primary symptom and other evidence. Apply analyst
+   changes to evidence before scoring. Eight questions organise the evidence.
+   They do not each receive an equal vote.
+3. Compute `I = min(6, max(0, sum(impact contributions)))` and
+   `U = min(6, max(-4, sum(urgency contributions)))`. The signed weights
+   are rule settings, not learned probabilities. The displayed totals use
+   two decimal places at most.
+4. For Impact, Medium starts at 1.75 and High at 3.5. For Urgency, Medium
+   starts at 0.75 and High at 2.5. A score below the Medium boundary is Low.
+5. Apply [policy rules](js/engine/policy.js) to levels. A minimum can raise a
+   level or leave it unchanged. It does not add points. Explicit analyst
+   choices for Impact or Urgency then take precedence.
+6. Look up `MATRIX[urgency][impact]`. Withhold the suggested priority when
+   evidence fails the assessment gate. Confidence and advice are downstream.
+
+**Example.** For “Canvas is down across all 19 schools. We have a workaround.”
+Impact is 4 + 0.75 + 0.25 = 5 (High). Urgency is 1 + 1 − 1.25 = 0.75
+(Medium). The working alternative prevents the sole-instance urgency bonus.
+The final cell is P2. See [Impact](js/engine/impact.js) and
+[Urgency](js/engine/urgency.js) for the full contribution rules.
 
 ---
 
@@ -184,7 +208,7 @@ a system, not from the ticket wording. These live in the deployment profile,
 `js/deployment.js` ([docs/deployment.md](docs/deployment.md)):
 
 - **Shared instance.** When every tenant shares one instance of a platform (for
-  example 18 schools on one Canvas), a confirmed failure reported for a single
+  example 19 schools on one Canvas or eight faculties on one Moodle), a confirmed failure reported for a single
   tenant means the shared instance is down for all of them. The affected scope
   widens to all tenants. A stated workaround, a resolved incident, or a problem
   scoped to one or two people does not widen.
@@ -255,6 +279,29 @@ before the matrix. Every rule that fires is listed on the result card.
   recovery path removes the permanent-loss dimension but not the time pressure.
 - **Compromised account / lost device / unapproved consent** — each escalates on
   the active harm already done.
+
+---
+
+### Incident boundaries and exceptions
+
+A service returning online does not prove that unauthorised access has
+stopped. Explicit access revocation can close the reported exposure.
+Restorable data can reduce High Impact to Medium for a data-loss symptom
+when no independent raising rule applies. An available backup cannot
+reverse an active disclosure or a separate critical service failure.
+
+Printing consent forms is administrative work. The trip can contribute
+safety context without automatically activating the safety minimum. A
+separate hazard still qualifies. A collection restriction paired with an
+imminent prohibited handover triggers the safeguarding rule and prompts
+escalation under local procedures.
+
+When comparing people or services, look for the affected action. A class
+able to read existing slides does not give a lecturer a path to upload new
+slides. “Cannot repeat the experiment or record by hand” rules out manual
+recording. A stalled Submit loop with zero scripts received is evidence of
+a failed action. A blocked cohort during a live assessment adds one Impact
+point. These pattern rules can miss ambiguous or unfamiliar wording.
 
 ---
 

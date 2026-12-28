@@ -72,13 +72,29 @@ export function symptomHits(doc, mentions = []) {
   const hits = scan(doc, SYMPTOMS);
   return hits.filter((h) => {
     if (h.negated) return false;
+    // A performance stopping or a panel rejecting a proposal is not a
+    // failed process in the software used to organise it.
+    const before = doc.text.slice(Math.max(0, h.start - 64), h.start);
+    const after = doc.text.slice(h.end, h.end + 60);
+    if (
+      h.entry.id === 'stopped' &&
+      /\b(?:band|choir|orchestra|team)\s*$/.test(before) &&
+      /^\s+(?:playing|singing|performing)\b/.test(after)
+    )
+      return false;
+    if (
+      h.entry.id === 'rejected' &&
+      /\b(?:grant application|proposal|appeal|submission)(?: was| has been)?\s*$/.test(before) &&
+      /^(?:\s+by)? (?:the )?(?:panel|committee|reviewers?)\b/.test(after)
+    )
+      return false;
     // Falling headcounts and rates are not service outages.
     if (
       h.quote === 'is down' &&
       (/^\s+to (?:one|a single|\d+) (?:singer|player|member|pupil|student|person)s?\b/.test(
         doc.text.slice(h.end)
       ) ||
-        (/\b(?:attendance|enrolment|participation|turnout)(?: rate)?\s*$/.test(
+        (/\b(?:attendance|enrolment|participation|turnout)(?: rate| figure| numbers?)?\s*$/.test(
           doc.text.slice(0, h.start)
         ) &&
           /^[^.;!?]{0,65}\b(?:because of|due to|by \d+|compared with|from \d+)\b/.test(
