@@ -25,6 +25,11 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.19.0 — **Mixed incidents and everyday language.** A printer recovery no
+longer clears an unrelated outage or active disclosure. First Pass recognises
+more descriptions of unintended access, copied recipients, training examples
+and working alternatives such as lessons continuing with printed packs.
+
 v0.18.0 — **Context-aware evidence detection.** When all 19 schools hear
 about one teacher's broken printer, the suggested scope is one person.
 Past and hypothetical outages can prompt a question about current impact.

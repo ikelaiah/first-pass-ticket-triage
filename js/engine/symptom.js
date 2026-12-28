@@ -32,22 +32,7 @@ export function symptomLabel(id) {
  * }}
  */
 export function detectSymptom(doc, mentions = []) {
-  const hits = scan(doc, SYMPTOMS);
-  const positive = hits.filter((h) => {
-    if (h.negated) return false;
-    // A missing object alone does not establish missing digital data.
-    if (h.entry.id === 'missing-data' && h.quote === 'missing') {
-      const clause = doc.clauses[h.clauseIndex];
-      return (
-        mentions.some((m) => m.start >= clause.start && m.start < clause.end) ||
-        /\b(?:assignments?|documents?|columns?|rows?|folders?|messages?|files?|records?|reports?|emails?|data|accounts?|fields?|entries|permissions?|invoices?|forms?|results?|marks?|grades?|attachments?|payments?|alerts?|transactions?|sync|system|portal|database|application)\b/.test(
-          clause.text
-        )
-      );
-    }
-    return true;
-  });
-
+  const positive = symptomHits(doc, mentions);
   const seen = new Map();
   for (const hit of positive) {
     const id = hit.entry.id;
@@ -80,4 +65,37 @@ export function detectSymptom(doc, mentions = []) {
       source: 'symptom'
     }))
   };
+}
+
+// Keep repeated symptoms at their original positions when matching recoveries.
+export function symptomHits(doc, mentions = []) {
+  const hits = scan(doc, SYMPTOMS);
+  return hits.filter((h) => {
+    if (h.negated) return false;
+    // Falling headcounts and rates are not service outages.
+    if (
+      h.quote === 'is down' &&
+      (/^\s+to (?:one|a single|\d+) (?:singer|player|member|pupil|student|person)s?\b/.test(
+        doc.text.slice(h.end)
+      ) ||
+        (/\b(?:attendance|enrolment|participation|turnout)(?: rate)?\s*$/.test(
+          doc.text.slice(0, h.start)
+        ) &&
+          /^[^.;!?]{0,65}\b(?:because of|due to|by \d+|compared with|from \d+)\b/.test(
+            doc.text.slice(h.end)
+          )))
+    )
+      return false;
+    // A missing object alone does not establish missing digital data.
+    if (h.entry.id === 'missing-data' && h.quote === 'missing') {
+      const clause = doc.clauses[h.clauseIndex];
+      return (
+        mentions.some((m) => m.start >= clause.start && m.start < clause.end) ||
+        /\b(?:assignments?|documents?|columns?|rows?|folders?|messages?|files?|records?|reports?|emails?|data|accounts?|fields?|entries|permissions?|invoices?|forms?|results?|marks?|grades?|attachments?|payments?|alerts?|transactions?|sync|system|portal|database|application)\b/.test(
+          clause.text
+        )
+      );
+    }
+    return true;
+  });
 }

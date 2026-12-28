@@ -11,6 +11,7 @@ export const WORKAROUND_PHRASES = [
       'work around',
       'work-around',
       'manual workaround',
+      /\b(?:switched|moved|reverted) to (?:printed (?:packs|materials|copies)|paper (?:packs|forms|copies)|manual processing)\b[^.;!?]{0,30}[. ,]+(?:lessons|classes|operations|work|teaching) (?:are |is )?(?:running|continuing|proceeding) (?:normally|as usual)\b/,
       'temporary workaround',
       'manual process',
       'manually process',

@@ -18,6 +18,18 @@ any sensitive records are visible to the wrong people. A message sent to
 every school can still describe a single broken printer. One exposed medical
 record can be urgent even when everyone can work.
 
+### When a ticket mentions several incidents
+
+“The printer is working again. Edumate is down” still warrants P1. Name the
+service when reporting a recovery so the reviewer can tell which fault is
+closed. If a parent can download another family's invoice, describe who has
+access without pasting any personal details.
+
+For a workaround, explain whether work can continue. “Teachers switched to
+printed packs. Lessons are running normally” gives stronger evidence than
+“printed packs are available”. Review the result if several faults remain
+open. First Pass gives one suggestion for the whole ticket.
+
 ## The workflow
 
 1. **Paste the ticket** exactly as it arrived — email chain, signature blocks and

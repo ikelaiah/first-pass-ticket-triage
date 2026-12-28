@@ -414,6 +414,17 @@ export const PAYROLL_FAILURE_PHRASES = [
  */
 
 /** Modifier patterns evaluated against the whole document. */
+// Each pattern requires both access and evidence of an unintended audience.
+// A sensitive noun, a public link or a parent login alone is insufficient.
+const DISCLOSURES = [
+  /\banyone (?:with (?:the|a) link )?can (?:download|view|read|open|access|see) (?:the |a |our )?(?:entire |full )?(?:student |staff |pupil )?(?:medical|health|financial|confidential|payroll) (?:register|records?|files?|data|details|information)\b/,
+  /\b(?:without (?:signing|logging) in|without authentication|while logged out)[,. ]{1,3}(?:it|the (?:page|link|site)) (?:shows|displays|reveals) [^.;!?]{0,55}\b(?:asthma plan|medical notes?|home address|health records?)\b/,
+  /\b(?:medical|financial|health|confidential) records? (?:are|is) (?:not|no longer) publicly (?:accessible|visible|available)[^.;!?]{0,55}[.,] (?:but )?(?:they are|it is) (?:still )?publicly (?:accessible|visible|available)\b/,
+  /\b(?:invoice|statement|record|report) (?:on my screen|in my (?:account|portal|inbox)|i (?:received|downloaded)) belongs to (?:another (?:family|person|student)|a (?:family|person|student) i (?:have never met|do not know))\b/,
+  /\b(?:parent|family) portal\b[^.;!?]{0,65}[. ]{1,2}[^.;!?]{0,40}\b(?:pdf|report|printout|download) (?:contains|shows|lists) (?:every|another|a different) (?:child|student|pupil)'s (?:medical|health|financial|confidential) (?:notes|records|details|information)\b/,
+  /\b(?:parent|family) portal (?:is showing me|shows me|displays) [^.;!?]{0,65}\b(?:dob|home address|date of birth)\b[^.;!?]{0,40}\. i (?:have no connection to|do not know)\b/
+];
+
 export const RISK_MODIFIERS = {
   unpaidRisk: [
     /\b(?:will not|would not|may not|might not|can not) be paid\b/,
@@ -435,6 +446,7 @@ export const RISK_MODIFIERS = {
    * This is an exposure, so it also asserts the privacy risk on its own.
    */
   crossPersonVisibility: [
+    ...DISCLOSURES,
     /\b(?:can|could|are able to|is able to) (?:see|view|access|open|download|read) (?:another|other|others|someone else's|a different|the wrong)\b/,
     /\b(?:shows?|displays?|reveals?)\b[^.;!?]{0,40}\bto (?:the )?(?:wrong|another|other)\s+(?:household|households|family|families|parent|parents|carer|carers|student|students|department|team)\b/,
     /\b(?:another|other|a different) (?:family|families|student|students|parent|parents|carer|carers|household|households)['’]?s? (?:details|information|data|(?:fee )?balance|(?:fee )?balances|record|records|account|accounts|address|addresses|fees)\b/,
@@ -458,6 +470,7 @@ export const RISK_MODIFIERS = {
   ],
 
   exposureActive: [
+    ...DISCLOSURES,
     /\b(?:medical|health|personal|confidential|private|student|financial) (?:records?|information|data|files?|details) (?:is|are) (?:currently |still )?publicly (?:accessible|visible|available)\b/,
     /\b(?:visible|available|accessible|shown|displayed) to (?:the )?(?:wrong|another|other|an unauthorised|incorrect)\b/,
     /\b(?:shows?|displays?|reveals?)\b[^.;!?]{0,40}\bto (?:the )?(?:wrong|another|other)\s+(?:household|households|family|families|parent|parents|carer|carers|student|students|department|team)\b/,

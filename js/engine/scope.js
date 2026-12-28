@@ -209,15 +209,21 @@ function isUnaffectedComparison(doc, end) {
 // Apply this to both dictionary hits and overlapping counts ("all 19 schools").
 function populationRole(doc, start, end) {
   const after = doc.text.slice(end, end + 128);
+  if (
+    /^\s+except (?:me|the (?:principal|teacher|requester)) can (?:log in|sign in|access|print|work)\b/.test(
+      after
+    )
+  )
+    return 'comparator';
   const before = doc.text.slice(Math.max(0, start - 60), start);
   if (
-    /\b(?:notified|informed|emailed|told|sent (?:an? )?(?:email|notice|announcement) to)\s*$/.test(
+    /\b(?:notified|informed|emailed|told|(?:forwarded|sent|copied) (?:this|it|the (?:message|email|notice)) to|sent (?:an? )?(?:email|notice|announcement) to)\s*$/.test(
       before
     )
   )
     return 'observation';
   if (
-    /^\s+(?:(?:at|in|across) (?:our |the )?(?:school|campus|office|organisation|finance|payroll|hr|accounts|administration|it) )?(?:knows?\b|heard\b|(?:is|are|was|were|has been|have been) (?:notified|informed|told|aware|sad|upset|worried|happy|concerned)\b|(?:has |have )?received (?:the |an? )?(?:announcement|message|email|notice|notification)\b)/.test(
+    /^\s+(?:(?:at|in|across) (?:our |the )?(?:school|campus|office|organisation|finance|payroll|hr|accounts|administration|it) )?(?:knows?\b|heard\b|(?:is|are|was|were|has been|have been) (?:notified|informed|told|copied on|cced on|included on|aware|sad|upset|worried|happy|concerned)\b|(?:has |have )?received (?:the |an? )?(?:announcement|message|email|notice|notification)\b)/.test(
       after
     )
   )

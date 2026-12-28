@@ -6,6 +6,10 @@
  * refine panel.
  */
 
+import { detectSystems } from '../data/systems.js';
+import { symptomHits } from './symptom.js';
+import { exposureHits } from './risks.js';
+
 const RESOLVED_RE =
   // "is/was/has been (since/already/now) fixed|resolved|restored|recovered|sorted|solved"
   /\b(?:is|was|has been|have been|now|since)\s+(?:since\s+|already\s+|just\s+|been\s+|now\s+)?(?:fixed|resolved|restored|recovered|sorted|solved)\b|\b(?:fixed|resolved|restored|recovered|sorted|solved)\s+(?:now|again|itself)\b|\b(?:problem|issue|matter)\s+(?:(?:is|was|has been)\s+)?(?:solved|sorted|fixed|resolved|restored)\b|\b(?:it|that|this)\s+(?:is|was|has been)\s+(?:solved|sorted|fixed|resolved|restored)\b|\bworking again\b|\bback (?:online|up|to normal)\b|\bup and running\b|\ball good now\b|\bback to normal\b|\bno action (?:is )?required\b|\baccess (?:has|had|was) (?:been )?(?:removed|revoked)\b|\bissue (?:is|was) contained\b/;
@@ -36,42 +40,162 @@ export default detectDecisionContext;
 // Keep offsets stable for the evidence ledger. A conditional outage must not
 // lend its system, symptom, scope or deadline to a separate current fault.
 const CONDITIONAL_FAILURE =
-  /^(?:what (?:happens )?if|if|suppose|imagine|in case)\s+(?!possible\b|you can\b)[^,;.!?]{0,90}\b(?:go(?:es)? down|is down|fail(?:s)?|stop(?:s)? working|becomes? unavailable|(?:are|is|become) publicly (?:visible|accessible|available))\b/;
+  /^(?:what (?:happens )?if|if|suppose|imagine|in case)\s+(?!possible\b|you can\b)[^,;.!?]{0,90}\b(?:anyone (?:with (?:a|the) link )?can (?:download|read|view|access|open|see)|go(?:es)? (?:down|offline)|is down|fail(?:s)?|stop(?:s)? working|becomes? unavailable|(?:are|is|become) publicly (?:visible|accessible|available))\b/;
 const PAST_FAILURE = /\b(?:was|were) (?:down|unavailable|offline|broken)\b/;
 const PAST_TIME = /\b(?:yesterday|last (?:night|week|month|term))\b/;
 
-export function isolateCurrentEvidence(doc) {
-  const excluded = [];
-  const clauses = doc.clauses.map((clause, clauseIndex) => {
-    const hypothetical = CONDITIONAL_FAILURE.test(clause.text.trim());
-    // Keep an independent report after a past incident, even without a full stop.
-    const text = hypothetical ? clause.text : clause.text.split(/,\s+|\s+and\s+/, 1)[0];
-    const historical = PAST_FAILURE.test(text) && PAST_TIME.test(text);
-    if (!hypothetical && !historical) return clause;
-    const next = doc.clauses[clauseIndex + 1]?.text.trim() || '';
-    if (historical && /^(?:it |this )?(?:is )?(?:still |remains? |continues? )/.test(next))
-      return clause;
-    if (/\b(?:now|currently|still|since|ongoing)\b/.test(text) || REOPENED_RE.test(text))
-      return clause;
-    excluded.push({
-      start: clause.start,
-      end: clause.start + text.length,
-      text,
-      clauseIndex,
-      temporal: hypothetical ? 'hypothetical' : 'historical'
-    });
-    return { ...clause, text: ' '.repeat(text.length) + clause.text.slice(text.length) };
-  });
-  if (!excluded.length) return { doc, excluded };
+// Preserve both the quoted text for the ledger and the original offsets for
+// every downstream detector. Only mask examples with an explicit scenario cue.
+function mask(doc, spans, excluded) {
+  if (!spans.length) return doc;
   let offset = 0;
   const parts = [];
-  for (const item of excluded) {
-    parts.push(doc.text.slice(offset, item.start), ' '.repeat(item.text.length));
-    offset = item.end;
+  for (const { start, end, temporal } of spans.sort((a, b) => a.start - b.start)) {
+    if (start < offset) continue;
+    const text = doc.text.slice(start, end);
+    const clauseIndex = doc.clauses.findIndex((c) => c.start <= start && c.end > start);
+    excluded.push({ start, end, text, temporal, clauseIndex });
+    parts.push(doc.text.slice(offset, start), ' '.repeat(end - start));
+    offset = end;
   }
   const text = parts.join('') + doc.text.slice(offset);
-  return {
-    doc: { ...doc, clauses, text, wordCount: text.match(/\b\w+\b/g)?.length || 0 },
-    excluded
-  };
+  const clauses = doc.clauses.map((c) => ({ ...c, text: text.slice(c.start, c.end) }));
+  return { ...doc, text, clauses, wordCount: text.match(/\b\w+\b/g)?.length || 0 };
+}
+
+function examples(text) {
+  const spans = [];
+  for (const m of text.matchAll(/"[^"]{1,600}"/g)) {
+    const before = text.slice(Math.max(0, m.index - 90), m.index);
+    if (
+      /\b(?:example|sample|scenario|training (?:guide|manual)|handbook) (?:reads|says|states|shows|is)\s*:?\s*$/.test(
+        before
+      )
+    )
+      spans.push({ start: m.index, end: m.index + m[0].length, temporal: 'hypothetical' });
+  }
+  // An unquoted exercise must have an explicit end marker. Do not consume
+  // the real request that follows the exercise.
+  for (const m of text.matchAll(
+    /\b(?:tabletop exercise|simulation|fictional scenario)\b[^.!?:]{0,120}:([^:]{1,400}?)\b(?:no live incident|end of (?:exercise|scenario))\b/g
+  )) {
+    spans.push({
+      start: m.index + m[0].indexOf(':') + 1,
+      end: m.index + m[0].length,
+      temporal: 'hypothetical'
+    });
+  }
+  return spans;
+}
+
+function background(doc) {
+  const spans = [];
+  for (const [index, clause] of doc.clauses.entries()) {
+    const hypothetical = CONDITIONAL_FAILURE.test(clause.text.trim());
+    // Stop a hypothetical at a new present-tense fault, while keeping
+    // consequences like "nobody will be able to teach" in the scenario.
+    const text = hypothetical
+      ? clause.text.split(
+          /(?:,\s+|\s+and\s+)(?=[^,]{0,60}\b(?:is down|can not|are publicly|is failing|is broken)\b)/,
+          1
+        )[0]
+      : clause.text.split(/,\s+|\s+and\s+/, 1)[0];
+    const historical = PAST_FAILURE.test(text) && PAST_TIME.test(text);
+    if (!hypothetical && !historical) continue;
+    const next = doc.clauses[index + 1]?.text.trim() || '';
+    if (historical && /^(?:it |this )?(?:is )?(?:still |remains? |continues? )/.test(next))
+      continue;
+    if (/\b(?:now|currently|still|since|ongoing)\b/.test(text) || REOPENED_RE.test(text)) continue;
+    spans.push({
+      start: clause.start,
+      end: clause.start + text.length,
+      temporal: hypothetical ? 'hypothetical' : 'historical'
+    });
+  }
+  return spans;
+}
+
+const PRIVACY = /\b(?:privacy|exposure|breach|access (?:has been |was )?(?:revoked|removed))\b/;
+const TOPICS = [
+  /\b(?:printers?|printing|print|photocopier|copier)\b/,
+  /\b(?:wi-?fi|internet|network)\b/,
+  PRIVACY,
+  /\b(?:payroll|payslips?)\b/
+];
+
+// Preserve a named device even when it is outside the deployment catalogue.
+// Generic references ("it", "the issue") can refer back to a prior incident.
+function subject(text) {
+  const named = text
+    .trim()
+    .match(
+      /^(?:(?:the|our|my) )?([a-z-]+)(?: issue)? (?:is|was|has been) (?:now )?(?:down|broken|offline|unavailable|fixed|resolved|restored|working again|back online)\b/
+    );
+  if (!named || /^(?:it|this|that|issue|problem|service|system|matter)$/.test(named[1]))
+    return undefined;
+  return named[1];
+}
+
+// Attach a recovery to its named subject or the preceding incident. Keep a
+// standalone resolution intact so that it can still receive a resolved verdict.
+function independentRecoveries(doc, original) {
+  if (!RESOLVED_RE.test(doc.text)) return [];
+  const mentions = detectSystems(original).mentions;
+  const disclosures = exposureHits(doc);
+  const signals = [
+    ...symptomHits(doc, mentions).filter((h) => h.entry.severity > 0),
+    ...disclosures
+  ];
+  /** @type {Array<{clause:{start:number,end:number,text:string},topic:string|RegExp|undefined,active:boolean,resolved:boolean}>} */
+  const reports = [];
+  for (const clause of doc.clauses) {
+    // Commas and "and" can join unrelated status updates on one line.
+    const segments = RESOLVED_RE.test(clause.text)
+      ? clause.text.split(/,\s+|\s+and\s+(?!running\b)/)
+      : [clause.text];
+    let offset = clause.start;
+    for (const text of segments) {
+      const start = doc.text.indexOf(text, offset);
+      const end = start + text.length;
+      offset = end;
+      const within = (hit) => hit.start >= start && hit.start < end;
+      const topic = disclosures.some(within)
+        ? PRIVACY
+        : mentions.find(within)?.id ||
+          TOPICS.find((re) => re.test(original.text.slice(start, end))) ||
+          subject(text);
+      reports.push({
+        clause: { start, end, text },
+        topic,
+        active: signals.some(within),
+        resolved: RESOLVED_RE.test(text) && !REOPENED_RE.test(text)
+      });
+    }
+  }
+  const closed = new Set();
+  for (const [i, report] of reports.entries()) {
+    if (!report.resolved) continue;
+    closed.add(report);
+    const topic = report.topic || reports[i - 1]?.topic;
+    for (let j = i - 1; j >= 0; j--) {
+      const previous = reports[j];
+      if (topic && previous.topic === topic) closed.add(previous);
+      else if (!topic && previous.active) {
+        closed.add(previous);
+        break;
+      }
+    }
+  }
+  if (!reports.some((r) => r.active && !closed.has(r))) return [];
+  return [...closed]
+    .filter((r) => r.clause.text.trim())
+    .map((r) => ({ ...r.clause, temporal: 'resolved' }));
+}
+
+export function isolateCurrentEvidence(original) {
+  const excluded = [];
+  let doc = mask(original, examples(original.text), excluded);
+  doc = mask(doc, background(doc), excluded);
+  doc = mask(doc, independentRecoveries(doc, original), excluded);
+  return { doc, excluded };
 }
