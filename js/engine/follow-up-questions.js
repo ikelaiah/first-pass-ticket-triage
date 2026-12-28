@@ -9,7 +9,7 @@
 import { has } from './negation.js';
 import { deploymentProfile } from '../deployment.js';
 import { SEVERITY } from './symptom.js';
-import { priorityFor } from './priority-matrix.js';
+
 import { CONTEXT_ELSEWHERE_PHRASES } from '../data/phrases.js';
 
 /** @returns {{ missing: string[], questions: string[], meta: object[], summary: string }} */
@@ -33,8 +33,7 @@ export function buildMissingInformation(context) {
     harmTiming,
     blockedProcess,
     simulate,
-    currentPriority,
-    currentImpact
+    currentPriority
   } = context;
 
   const missing = [];
@@ -43,7 +42,7 @@ export function buildMissingInformation(context) {
   const pq = (tests) =>
     simulate && tests.some((t) => simulate(t) !== currentPriority) ? 'priority' : 'confidence';
   const addQuestion = (q, kind = 'confidence', fact = '') => {
-    if (questions.includes(q)) return;
+    if (questions.includes(q) || (fact && meta.some((m) => m.fact === fact))) return;
     questions.push(q);
     meta.push({ text: q, kind, fact });
   };
@@ -53,7 +52,7 @@ export function buildMissingInformation(context) {
     return {
       missing: ['Current service status'],
       questions: [text],
-      meta: [{ text, kind: 'priority' }],
+      meta: [{ text, kind: 'diagnostic', fact: 'current' }],
       summary:
         'No current failure was established. Confirm the present impact before assigning priority.'
     };
@@ -62,10 +61,10 @@ export function buildMissingInformation(context) {
   if (!inScope) {
     addQuestion(
       'What IT system, application, device, or service needs support?',
-      'priority',
+      'diagnostic',
       'system'
     );
-    if (workaroundResult.costPerDay)
+    if (workaroundResult.costPerDay && workaroundResult.workaround !== 'no')
       addQuestion('How long can you sustain this workaround?', 'diagnostic');
     return {
       missing: ['Whether this describes an IT or application-support request'],
@@ -78,22 +77,25 @@ export function buildMissingInformation(context) {
   }
 
   if (isQuestion) {
+    if (!blockedProcess || blockedProcess.level === 'unknown')
+      addQuestion(
+        'Is anything currently blocked while waiting for the answer?',
+        'diagnostic',
+        'consequence'
+      );
+    if (deadlineResult.deadline === 'unknown')
+      addQuestion(
+        'When do you need the answer, and what depends on it?',
+        pq([{ deadline: 'today' }]),
+        'deadline'
+      );
     return {
-      missing: ['Whether the answer is needed for something with a deadline'],
-      questions: [
-        'Is this general information, or is it needed for something with a deadline?',
-        'Is anything currently blocked while waiting for the answer?'
-      ],
-      meta: [
-        {
-          text: 'Is this general information, or is it needed for something with a deadline?',
-          kind: 'priority'
-        },
-        { text: 'Is anything currently blocked while waiting for the answer?', kind: 'confidence' }
-      ],
-      summary:
-        'This reads as a question rather than a fault, so the usual incident facts ' +
-        '(scope, workaround, outage) do not decide it.'
+      missing: meta.map((m) =>
+        m.fact === 'deadline' ? 'When the answer is needed' : 'Whether work is blocked'
+      ),
+      questions,
+      meta,
+      summary: questions.length ? 'Confirm whether this question affects work in progress.' : ''
     };
   }
 
@@ -104,13 +106,18 @@ export function buildMissingInformation(context) {
       'diagnostic'
     );
   }
-  if (!blockedProcess && symptom.severity >= SEVERITY.FAILURE) {
+  if (
+    (!blockedProcess || blockedProcess.level === 'unknown') &&
+    symptom.severity >= SEVERITY.FAILURE
+  ) {
     addQuestion('What could you do before that you cannot do now?', 'diagnostic', 'consequence');
   }
   if (!scopeResult.explicit) {
     missing.push('How many users, teams or ' + profile.units + ' are affected');
     addQuestion(
-      'Is this affecting one person, one ' +
+      (profile.unit === 'faculty'
+        ? 'Who is affected — one person, a course, one '
+        : 'Who is affected — one person, a class, one ') +
         profile.unit +
         ', several ' +
         profile.units +
@@ -124,22 +131,29 @@ export function buildMissingInformation(context) {
     );
   }
   if (deadlineResult.deadline === 'unknown') {
-    missing.push('When the work is required by');
+    missing.push(
+      risks.payroll || risks.financial
+        ? 'The next payroll or payment cutoff'
+        : 'When the work is required by'
+    );
     addQuestion(
-      'When is this required by?',
+      risks.payroll || risks.financial
+        ? 'Is a payroll or payment cutoff affected, and when is it?'
+        : 'What is the latest date and time this needs to be working?',
       pq([{ deadline: 'today' }, { deadline: 'days-2-5' }]),
       'deadline'
     );
-    addQuestion(
-      'What happens if this is not resolved today?',
-      pq([{ deadline: 'today' }]),
-      'delay-cost'
-    );
+    if (!blockedProcess || blockedProcess.level === 'unknown')
+      addQuestion(
+        'What would be delayed if this is still unresolved tomorrow?',
+        'confidence',
+        'delay-cost'
+      );
   }
   if (workaroundResult.workaround === 'unknown') {
     missing.push('Whether a workaround or manual process exists');
     addQuestion(
-      'Can you finish the work another way, such as manually?',
+      'Can you finish the task another way, even temporarily?',
       pq([{ workaround: 'no' }, { workaround: 'yes' }]),
       'workaround'
     );
@@ -148,37 +162,37 @@ export function buildMissingInformation(context) {
     missing.push('Which system or application is affected');
     addQuestion('Which system or application is affected?', 'confidence', 'system');
   }
-  if (urgencyResult.claimedOnly) {
+  if (
+    urgencyResult.claimedOnly &&
+    deadlineResult.deadline !== 'unknown' &&
+    (!blockedProcess || blockedProcess.level === 'unknown')
+  ) {
     missing.push('The business consequence behind the stated urgency');
     addQuestion(
-      'What is the business consequence if this waits until tomorrow?',
-      pq([{ deadline: 'today' }]),
+      'What would be delayed if this is still unresolved tomorrow?',
+      'confidence',
       'delay-cost'
     );
   }
   if (symptom.isDataIssue && !modifiers.propagating) {
-    addQuestion(
-      'Is incorrect information visible to users, or being used for decisions?',
-      pq([{ exposureActive: true }])
-    );
+    if (!modifiers.decisionRisk)
+      addQuestion(
+        'Is incorrect information visible to users, or being used for decisions?',
+        pq([{ decisionRisk: true }]),
+        'decision-risk'
+      );
     addQuestion('Is the issue still occurring, or has it stopped?');
   }
-  if ((risks.payroll || risks.financial) && deadlineResult.deadline === 'unknown') {
-    missing.push('The next payroll or payment cutoff');
-    addQuestion(
-      'Is a payroll or payment cutoff affected, and when is it?',
-      pq([{ deadline: 'today' }])
-    );
-  }
   if ((risks.privacy || risks.security) && !modifiers.exposureActive) {
-    missing.push('Whether anyone has actually accessed the information');
+    missing.push('Whether unintended users can access the information now');
     addQuestion(
-      'Has anyone outside the intended audience actually seen the information?',
+      'Can anyone outside the intended audience access the information now? Please omit names and record contents.',
       pq([{ exposureActive: true }])
     );
   }
   if (symptom.isDegraded) {
-    addQuestion('Can you still complete your work?');
+    if (!blockedProcess || blockedProcess.level === 'unknown')
+      addQuestion('Can you still complete your work?', 'diagnostic', 'consequence');
   }
   if (
     driver &&
@@ -188,13 +202,11 @@ export function buildMissingInformation(context) {
   ) {
     addQuestion(
       'Is your deadline required by law or operations, or is it your preferred date?',
-      urgencyResult.floorApplied && priorityFor(currentImpact, 'low') !== currentPriority
-        ? 'priority'
-        : 'confidence',
+      'confidence',
       'driver'
     );
   }
-  if (workaroundResult.costPerDay) {
+  if (workaroundResult.costPerDay && workaroundResult.workaround !== 'no') {
     addQuestion('How long can you sustain this workaround?', 'diagnostic');
   }
   if (workaroundResult.workaround === 'yes' && !workaroundResult.costPerDay) {
@@ -203,6 +215,7 @@ export function buildMissingInformation(context) {
     );
   }
   if (
+    !modifiers.exposureActive &&
     harmTiming &&
     harmTiming.timing === 'unknown' &&
     (risks.privacy || risks.security || symptom.severity >= SEVERITY.DATA)
@@ -231,8 +244,7 @@ export function buildMissingInformation(context) {
     const impactKnown = impactResult.impact !== 'low' || scopeResult.explicit;
     summary =
       impactKnown && deadlineResult.deadline === 'unknown'
-        ? 'The impact can be estimated, but urgency cannot be determined confidently because no ' +
-          'deadline or business consequence was provided.'
+        ? 'The impact can be estimated. Confirm timing because no ' + 'deadline was identified.'
         : 'Some information needed for a confident assessment is missing. The suggestion is based ' +
           'on what the request actually states.';
   }

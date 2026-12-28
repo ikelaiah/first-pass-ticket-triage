@@ -16,7 +16,7 @@ import {
 import { deploymentProfile } from '../deployment.js';
 import { panel } from './render/panel.js';
 import { askQuestions } from './questions.js';
-import { askSection, jumpNav } from './render/ask.js';
+import { askSection, jumpNav, jumpButton } from './render/ask.js';
 import { miniMatrix, heroLevels, factChips, refinedLine } from './render/banner.js';
 import {
   chainSection,
@@ -51,9 +51,9 @@ export function statusSentence(result) {
     ' urgency. ' +
     'Assessment confidence: ' +
     result.confidenceLabel +
-    '. Evidence completeness: ' +
+    '. Evidence score: ' +
     result.confidence +
-    '% (heuristic).' +
+    ' out of 100 (heuristic).' +
     followUps
   );
 }
@@ -179,13 +179,14 @@ export function renderResult(container, result, options = {}) {
           : null,
         assessed ? heroLevels(result) : null,
         assessed
-          ? el(
-              'p',
-              { class: 'confidence-note' },
-              'Confidence reflects how strongly the evidence supports this priority. ' +
-                unknown +
-                ' of 8 checks remain unknown. Follow the next step before acting.'
-            )
+          ? el('p', { class: 'confidence-note' }, [
+              el('strong', {}, 'Evidence quality · '),
+              result.conflicts[0] ||
+                result.confidenceFactors.find((f) => f.points < 0)?.reason ||
+                'The main evidence checks are complete',
+              ' · ' + unknown + ' of 8 checks unknown. ',
+              jumpButton('confidence', 'How confidence was calculated')
+            ])
           : null,
         refinedLine(result)
       ]),
@@ -226,7 +227,14 @@ export function renderResult(container, result, options = {}) {
         el('div', { class: 'result-grid' }, [
           el('div', { class: 'result-col' }, [
             panel('Classification', factChips(result), 'panel-facts'),
-            assessed ? panel('Assessment confidence', confidenceSection(result)) : null,
+            assessed
+              ? panel(
+                  'Assessment confidence',
+                  confidenceSection(result),
+                  'panel-confidence',
+                  'confidence'
+                )
+              : null,
             panel('Risk flags', riskSection(result))
           ]),
           el('div', { class: 'result-col' }, [

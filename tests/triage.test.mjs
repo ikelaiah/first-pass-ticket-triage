@@ -10,6 +10,7 @@
  *   - the hard safety invariants hold;
  *   - the advisory projections (next action, handoff, reply) never change P.
  */
+import { bandFor } from '../js/engine/confidence.js';
 import { languageCases } from './language.mjs';
 import { stressCases } from './stress.mjs';
 import { createDocument } from '../js/engine/negation.js';
@@ -1201,6 +1202,144 @@ test('handoff reports a confirmed blocked process and missing workaround once', 
   }
 });
 
+group('Evidence confidence and clarification');
+
+test('Confidence bands have inclusive thresholds', () => {
+  for (const [points, band] of [
+    [49, 'low'],
+    [50, 'medium'],
+    [74, 'medium'],
+    [75, 'high']
+  ])
+    eq(bandFor(points).id, band);
+});
+test('A sparse critical report keeps P1 even with low confidence', () => {
+  const r = P('Edumate is down.');
+  eq(r.suggestedPriority, 'P1');
+  eq(r.confidence, 38);
+  eq(r.confidenceBand, 'low');
+  eq(
+    r.confidenceFactors.reduce((sum, f) => sum + f.points, 0),
+    38
+  );
+  ok(buildMarkdown(r).includes('-8 Scope was not stated'));
+  ok(buildHandoffText(r).includes('38/100'));
+  ok(statusSentence(r).includes('38 out of 100'));
+});
+test('Both score limits can be reproduced from the signed factors', () => {
+  const low = P('Payroll is broken. Urgent!');
+  const high = analyse('Canvas is down.', {
+    workaround: 'no',
+    consequence: 'blocked',
+    scope: 'one-school',
+    deadline: 'today'
+  });
+  ok(low.confidenceRaw < 20 && high.confidenceRaw > 95);
+  eq(low.confidence, 20);
+  eq(high.confidence, 95);
+  for (const r of [low, high])
+    eq(
+      r.confidenceFactors.reduce((sum, f) => sum + f.points, 0),
+      r.confidenceRaw
+    );
+});
+test('An unknown answer or manual matrix choice earns no evidence bonus', () => {
+  const t = 'Edumate is down.';
+  for (const ov of [{ scope: 'unknown' }, { impact: 'medium', urgency: 'medium' }])
+    eq(analyse(t, ov).confidence, P(t).confidence);
+  ok(
+    !askQuestions(analyse(t, { impact: 'medium', urgency: 'medium' })).some(
+      (q) => q.kind === 'priority'
+    )
+  );
+});
+test('An unassessed request has no published score', () => {
+  const r = P('The school cat is sleeping.');
+  eq(r.suggestedPriority, null);
+  eq(r.confidenceFactors.length, 0);
+  ok(![buildMarkdown(r), buildHandoffText(r), statusSentence(r)].join(' ').includes('/100'));
+});
+test('Shared service evidence is attributed to the profile', () => {
+  ok(
+    P('Canvas is down.').confidenceFactors.some((f) => f.reason.includes('shared service profile'))
+  );
+});
+test('High confidence can coexist with an unanswered operational question', () => {
+  const r = P('One teacher cannot log in to Canvas. No workaround.');
+  eq(r.confidenceBand, 'high');
+  eq(askQuestions(r)[0].fact, 'consequence');
+  ok(buildReply(r).includes(askQuestions(r)[0].text));
+  ok(!buildReply(r).includes('no blocking questions'));
+});
+test('Tertiary refinements replace the first question and remove answered facts', () => {
+  const t = 'Moodle is offline.';
+  const r = university(t);
+  const first = askQuestions(r)[0];
+  eq(first.fact, 'consequence');
+  const changed = university(t, {
+    consequence: 'blocked',
+    deadline: 'today',
+    scope: 'one-school',
+    workaround: 'no'
+  });
+  ok(changed.confidence > r.confidence);
+  ok(
+    !askQuestions(changed).some((q) =>
+      ['scope', 'deadline', 'consequence', 'workaround'].includes(q.fact)
+    )
+  );
+  for (const text of [buildReply(changed), buildHandoffText(changed), buildMarkdown(changed)])
+    ok(!text.includes(first.text));
+});
+test('Pay cutoff replaces the generic deadline and urgency is asked once', () => {
+  const qs = askQuestions(P('Payroll is broken. Urgent!'));
+  eq(qs.filter((q) => q.fact === 'deadline').length, 1);
+  ok(qs.some((q) => q.text.includes('payment cutoff')));
+  eq(qs.filter((q) => q.fact === 'delay-cost').length, 1);
+});
+test('Scope prompts use class or course according to the education profile', () => {
+  ok(askQuestions(P('The library proxy is slow.')).some((q) => q.text.includes('a class')));
+  ok(
+    askQuestions(university('The library proxy is slow.')).some((q) => q.text.includes('a course'))
+  );
+});
+test('A distinct next-action blocker takes the first of six places across exports', () => {
+  const r = P('Edumate is down.');
+  const text = 'Do both reports describe the same incident?';
+  const sample = {
+    ...r,
+    nextAction: {
+      ...r.nextAction,
+      ruleId: 'NA-CLARIFY-COMPOSITION',
+      clarificationQuestions: [text]
+    }
+  };
+  const qs = askQuestions(sample);
+  eq(qs.length, 6);
+  eq(qs[0].text, text);
+  for (const output of [buildReply(sample), buildHandoffText(sample), buildMarkdown(sample)])
+    ok(output.includes(text));
+});
+test('All language cases keep clarification facts unique and confidence reproducible', () => {
+  for (const row of languageCases) {
+    const r = row.profile === 'tertiary' ? university(row.ticket) : P(row.ticket);
+    const qs = askQuestions(r);
+    ok(qs.length <= 6);
+    eq(new Set(qs.map((q) => q.fact || q.text)).size, qs.length);
+    if (r.suggestedPriority)
+      eq(
+        r.confidenceRaw,
+        r.confidenceFactors.reduce((n, f) => n + f.points, 0)
+      );
+  }
+});
+
+test('A working alternative alone does not contradict a same-day deadline', () => {
+  const t = 'Canvas is down. We have a workaround. I need it today.';
+  eq(P(t).conflicts.length, 0);
+  const conflicting = P(t + ' This can wait.');
+  ok(conflicting.conflicts.some((c) => c.includes('Confirm the deadline')));
+});
 group('Requester questions');
 
 test('Canvas asks once about the blocked process and links it to consequence', () => {

@@ -1,6 +1,6 @@
 # First Pass: Ticket Triage
 
-> Local-first, explainable P1–P4 suggestions for IT and application support.
+> Explainable P1–P4 ticket triage for application support staff and IT specialists in secondary and tertiary education.
 
 [![CI](https://github.com/ikelaiah/first-pass-ticket-triage/actions/workflows/test.yml/badge.svg)](https://github.com/ikelaiah/first-pass-ticket-triage/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/ikelaiah/first-pass-ticket-triage)](https://github.com/ikelaiah/first-pass-ticket-triage/releases/latest)
@@ -8,7 +8,12 @@
 
 **Live demo:** <https://ikelaiah.github.io/first-pass-ticket-triage/>
 
-Paste a messy ticket, email or work request. Get a suggested priority, the
+First Pass helps teams at secondary schools, colleges and universities triage
+application and IT issues that affect teaching, learning and administration.
+The school group and university profiles are examples. Check the service
+assumptions against your institution before relying on a suggestion.
+
+Paste a ticket, email or support request. Get a suggested priority, the
 evidence behind it, the facts that are missing, and the questions worth asking
 next. Everything runs in your browser — no AI provider, no server, no tracking.
 
@@ -24,6 +29,11 @@ runtime dependencies.
 3. Select **Analyse Priority**.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
+
+v0.23.0 — **Confidence and clarification.** Select **How confidence was
+calculated** to see each signed contribution to the evidence score. Start
+with **Ask first** to resolve the most important open question. A low score
+can accompany a critical outage. Follow local escalation policy immediately.
 
 v0.22.0 — **Everyday ticket language.** First Pass recognises common
 misspellings and missing apostrophes in reports such as “I cant conect to

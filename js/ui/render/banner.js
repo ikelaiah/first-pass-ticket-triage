@@ -50,7 +50,11 @@ export function heroLevels(result) {
   const items = [
     ['Impact', result.impactLabel, 'level-' + result.impact],
     ['Urgency', result.urgencyLabel, 'level-' + result.urgency],
-    ['Assessment confidence', result.confidenceLabel, 'level-conf band-' + result.confidenceBand]
+    [
+      'Assessment confidence',
+      result.confidenceLabel + ' · ' + result.confidence + '/100',
+      'level-conf band-' + result.confidenceBand
+    ]
   ];
   return el(
     'ul',

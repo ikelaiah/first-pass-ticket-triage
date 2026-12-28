@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": {
     "name": "First Pass: Ticket Triage",
-    "description": "Local-first, explainable P1-P4 suggestions for IT and application support.",
+    "description": "Explainable P1–P4 ticket triage for application support staff and IT specialists in secondary and tertiary education.",
     "repository_url": "https://github.com/ikelaiah/first-pass-ticket-triage"
   },
   "theme": {

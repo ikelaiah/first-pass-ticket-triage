@@ -75,7 +75,9 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
     });
   }
   const applied = normaliseOverrides(overrides);
-  const overridesApplied = Object.keys(applied).length > 0;
+  const confirmedEvidence = Object.entries(applied).some(
+    ([key, value]) => !['impact', 'urgency'].includes(key) && value !== 'unknown'
+  );
 
   // --- evidence ---------------------------------------------------------
   const decisionContext = detectDecisionContext(doc);
@@ -381,34 +383,39 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
   const impactBase = impactResult.impact;
   const urgencyBase = urgencyResult.urgency;
 
-  // A single rejected login alone does not establish a platform failure.
-  const loginOnly =
-    scopeResult.scope === 'individual' &&
-    symptom.all.every((hit) => hit.id === 'authentication-failed');
-  const failureFloor = loginOnly ? null : failingFloor(systemResult, symptom);
-  const modified = applyTriagePolicy({
-    impact: impactBase,
-    urgency: urgencyBase,
-    evidence: policyEvidence({
-      risks,
-      modifiers,
-      symptom,
-      deadlineResult,
-      scopeResult,
-      workaroundResult,
-      activeIncident,
-      decisionContext,
-      inScope,
-      driver,
-      harmTiming,
-      recoverability,
-      containment,
-      urgencyResult,
-      blockedProcess,
-      systemResult,
-      failureFloor
-    })
-  });
+  // Apply the same policy and analyst choices to the verdict and hypothetical answers.
+  const policyContext = {
+    risks,
+    modifiers,
+    symptom,
+    deadlineResult,
+    scopeResult,
+    workaroundResult,
+    activeIncident,
+    decisionContext,
+    inScope,
+    driver,
+    harmTiming,
+    recoverability,
+    containment,
+    blockedProcess,
+    systemResult
+  };
+  function applyPolicy(impact, urgencyResult, context) {
+    const loginOnly =
+      context.scopeResult.scope === 'individual' &&
+      symptom.all.every((hit) => hit.id === 'authentication-failed');
+    return applyTriagePolicy({
+      impact,
+      urgency: urgencyResult.urgency,
+      evidence: policyEvidence({
+        ...context,
+        urgencyResult,
+        failureFloor: loginOnly ? null : failingFloor(systemResult, symptom)
+      })
+    });
+  }
+  const modified = applyPolicy(impactBase, urgencyResult, policyContext);
   urgencyResult = {
     ...urgencyResult,
     urgency: modified.urgency,
@@ -454,6 +461,13 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
         modifiers.decisionRisk || (ov.decisionRisk && (symptom.isDataIssue || risks.dataIntegrity))
       )
     };
+    const process = ov.consequence ? { level: ov.consequence, source: 'manual' } : blockedProcess;
+    const timing =
+      ov.exposureActive && mods.exposureActive ? { ...harmTiming, timing: 'active' } : harmTiming;
+    const extent =
+      ov.propagating && mods.propagating
+        ? { ...containment, propagating: true, contained: false }
+        : containment;
     const riskSim = { ...effectiveRisk, modifiers: mods };
     const imp = assessImpact(doc, {
       scopeResult: scopeR,
@@ -461,8 +475,8 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
       riskResult: riskSim,
       deadlineResult: deadlineR,
       systemResult,
-      consequence: blockedProcess,
-      harmTiming
+      consequence: process,
+      harmTiming: timing
     });
     const urg = assessUrgency(doc, {
       deadlineResult: deadlineR,
@@ -471,12 +485,22 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
       scopeResult: scopeR,
       riskResult: riskSim,
       driver,
-      harmTiming,
-      consequence: blockedProcess,
+      harmTiming: timing,
+      consequence: process,
       systemResult,
       decisionContext
     });
-    return priorityFor(imp.impact, urg.urgency);
+    const adjusted = applyPolicy(imp.impact, urg, {
+      ...policyContext,
+      scopeResult: scopeR,
+      deadlineResult: deadlineR,
+      workaroundResult: workaroundR,
+      modifiers: mods,
+      blockedProcess: process,
+      harmTiming: timing,
+      containment: extent
+    });
+    return priorityFor(applied.impact || adjusted.impact, applied.urgency || adjusted.urgency);
   };
 
   const keyFacets = [];
@@ -516,7 +540,8 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
     systemResult,
     impactResult,
     urgencyResult,
-    overridesApplied,
+    overridesApplied: confirmedEvidence,
+    manualScope: Boolean(applied.scope),
     isQuestion,
     inScope,
     consequence: blockedProcess
@@ -549,14 +574,13 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
     impactResult,
     doc,
     isQuestion,
-    inScope,
+    inScope: !insufficientInformation,
     containment,
     driver,
     harmTiming,
     blockedProcess,
     simulate,
-    currentPriority: priority,
-    currentImpact: impact
+    currentPriority: priority
   });
 
   // Advisory-only: downstream of the scoring path.
@@ -706,6 +730,8 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
     confidence: confidenceResult.confidence,
     confidenceBand: confidenceResult.band,
     confidenceLabel: confidenceResult.label,
+    confidenceFactors: insufficientInformation ? [] : confidenceResult.factors,
+    confidenceRaw: confidenceResult.rawScore,
     conflicts: confidenceResult.conflicts,
 
     isQuestion,

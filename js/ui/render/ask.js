@@ -11,6 +11,8 @@ import { copyButton } from '../clipboard.js';
 import { askQuestions } from '../questions.js';
 
 function goTo(id, prompt = null) {
+  if (id === 'confidence')
+    /** @type {HTMLDetailsElement} */ (document.getElementById('details')).open = true;
   if (id.startsWith('refine-')) {
     const details = /** @type {HTMLDetailsElement} */ (document.getElementById('refine-details'));
     details.open = true;
@@ -40,7 +42,7 @@ function goTo(id, prompt = null) {
   });
 }
 
-function jumpButton(id, label, prompt = null) {
+export function jumpButton(id, label, prompt = null) {
   return el(
     'button',
     { type: 'button', class: 'link-button', onClick: () => goTo(id, prompt) },
@@ -52,8 +54,8 @@ function kindLabel(kind) {
   return kind === 'diagnostic'
     ? 'changes what to do next'
     : kind === 'priority'
-      ? 'would change priority'
-      : 'raises confidence';
+      ? 'could change priority'
+      : 'adds context';
 }
 
 export function askSection(result) {
@@ -70,9 +72,13 @@ export function askSection(result) {
     el(
       'ol',
       { class: 'ask-list' },
-      questions.map((q) =>
+      questions.map((q, i) =>
         el('li', {}, [
-          el('span', { class: 'q-tag q-tag--' + q.kind }, kindLabel(q.kind)),
+          el(
+            'span',
+            { class: 'q-tag q-tag--' + q.kind },
+            (i === 0 ? 'Ask first · ' : '') + kindLabel(q.kind)
+          ),
           q.text,
           q.fact === 'consequence'
             ? el(
