@@ -25,6 +25,9 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.16.2: **Local documentation styles.** Choose Classic, Paper, E-ink or
+Glassmorphic in the documentation header. On phones, open **Display** first.
+
 v0.16.1: **Browser privacy controls.** The Content Security Policy blocks
 outgoing connections and form submissions. See [Privacy](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
 
