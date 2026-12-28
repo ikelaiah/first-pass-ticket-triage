@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.22.0] - 2026-12-28 — Everyday ticket language
+
+- Recognise selected typing errors, omitted apostrophes, sign-in variants and
+  regional spellings. Preserve negation when reading outage and privacy claims.
+- Recognise financial records tied to people as sensitive. Distinguish a
+  healthy system mentioned beside an unrelated failure.
+- Separate recipients and school descriptions from people who need help.
+- Add 200 synthetic education tickets with priority and evidence checks,
+  plus eight controls for coverage, ambiguity and negation. The P1–P4
+  matrix, scoring thresholds and deployment profiles are unchanged.
+
 ## [0.21.0] - 2026-12-28 — Education evidence and decision calculations
 
 - Show every weighted contribution, limits, starting levels, thresholds and

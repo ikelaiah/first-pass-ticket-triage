@@ -130,13 +130,24 @@ const EVIDENCE_NEGATION = /\bno (?:evidence|indication)\b[^.;!?]{0,42}$/i;
 
 /** Contractions expanded so dictionaries only need one spelling. @type {[RegExp, string][]} */
 const CONTRACTIONS = [
-  [/\bcannot\b/g, 'can not'],
+  [/\b(?:cannot|canot|cannnot)\b/g, 'can not'],
+  // "Cant" is also a noun. Only expand the contraction before a verb.
+  [
+    /\bcant(?=\s+(?:log|login|logon|sign|connect|access|upload|submit|print|open|view|read|download|see|save|send|receive|use|enter|work|teach|mark|pay|record|load|get|find|change|reset|edit|update|run|process)\b)/g,
+    'can not'
+  ],
+  [/\bwont(?=\s+(?:load|open|print|connect|start|work|save|submit|let|accept)\b)/g, 'will not'],
+  [/\bdont(?=\s+(?:have|see|know|need|want|receive)\b)/g, 'do not'],
   [/\bcan[’']t\b/g, 'can not'],
   [/\bwon[’']t\b/g, 'will not'],
   [/\bshan[’']t\b/g, 'shall not'],
   [/\bdon[’']t\b/g, 'do not'],
   [/\bdoesn[’']t\b/g, 'does not'],
   [/\bdidn[’']t\b/g, 'did not'],
+  [
+    /\bisnt(?=\s+(?:down|dwn|working|offline|ofline|available|accessible|visible|visable|publicly|publically)\b)/g,
+    'is not'
+  ],
   [/\bisn[’']t\b/g, 'is not'],
   [/\baren[’']t\b/g, 'are not'],
   [/\bwasn[’']t\b/g, 'was not'],
@@ -158,7 +169,7 @@ const CONTRACTIONS = [
   [/\bthere[’']s\b/g, 'there is']
 ];
 
-/** US -> AU/UK spelling for the handful of stems this domain actually uses. @type {[RegExp, string][]} */
+/** Regional variants and a bounded list of common support-ticket misspellings. @type {[RegExp, string][]} */
 const SPELLING = [
   [
     /\b(synchroni|organi|prioriti|authori|recogni|categori|normali|minimi|maximi|utili|analy|apologi|summari|standardi)z/g,
@@ -166,7 +177,17 @@ const SPELLING = [
   ],
   [/\benrollments\b/g, 'enrolments'],
   [/\benrollment\b/g, 'enrolment'],
-  [/\blicense\b/g, 'licence']
+  [/\blicense\b/g, 'licence'],
+  [/\bcounseling\b/g, 'counselling'],
+  [/\b(?:ofline|off-line|offlline)\b/g, 'offline'],
+  [/\b(?:unavaliable|unavailble|unavaiable|unavailabel)\b/g, 'unavailable'],
+  [/\b(is|isnt|isn't|are|was|were|went|still|goes) dwn\b/g, '$1 down'],
+  [/\b(?:workarond|workaroud|workarund)\b/g, 'workaround'],
+  [/\bpublically\b/g, 'publicly'],
+  [/\bvisable\b/g, 'visible'],
+  [/\bacess\b/g, 'access'],
+  [/\buplod\b/g, 'upload'],
+  [/\bconect\b/g, 'connect']
 ];
 
 /** Lowercase, de-smarten quotes, expand contractions, unify spelling. */
@@ -177,8 +198,9 @@ export function normalise(text) {
     .replace(/[“”]/g, '"')
     .replace(/[–—]/g, '-')
     .replace(/ /g, ' ');
-  for (const [re, to] of CONTRACTIONS) out = out.replace(re, to);
+  // Correct the verb before checking for a missing apostrophe ("cant conect").
   for (const [re, to] of SPELLING) out = out.replace(re, to);
+  for (const [re, to] of CONTRACTIONS) out = out.replace(re, to);
   return out.replace(/[ \t]+/g, ' ').trim();
 }
 

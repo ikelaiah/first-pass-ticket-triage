@@ -84,6 +84,7 @@ export const RISK_DEFINITIONS = [
     label: 'Privacy',
     m: [
       'medical records',
+      /\b(?:student|staff|pupil|family|parent|employee) financial (?:records?|data|details|information)\b/,
       'pii',
       'personal information',
       'private information',

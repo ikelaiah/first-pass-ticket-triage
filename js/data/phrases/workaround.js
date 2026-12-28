@@ -66,6 +66,7 @@ export const WORKAROUND_PHRASES = [
       'service restored',
       'workaround exists',
       'workaround is available',
+      'workaround available',
       'workaround in place',
       'paper copy',
       'paper rolls',

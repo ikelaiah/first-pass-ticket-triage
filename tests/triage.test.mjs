@@ -10,6 +10,7 @@
  *   - the hard safety invariants hold;
  *   - the advisory projections (next action, handoff, reply) never change P.
  */
+import { languageCases } from './language.mjs';
 import { stressCases } from './stress.mjs';
 import { createDocument } from '../js/engine/negation.js';
 import { priorityFor, MATRIX, IMPACT_ORDER, URGENCY_ORDER } from '../js/engine/priority-matrix.js';
@@ -1076,6 +1077,104 @@ test('All displayed contributions reconcile to raw totals across both profiles',
       eq(Math.round(axis.drivers.reduce((n, d) => n + d.value, 0) * 100) / 100, axis.rawScore, id);
     }
   }
+});
+
+group('Everyday language — school and university reports');
+test('100 distinct language reports per profile', () => {
+  for (const profile of ['secondary', 'tertiary'])
+    eq(languageCases.filter((c) => c.profile === profile).length, 100);
+  eq(new Set(languageCases.map((c) => c.ticket.toLowerCase())).size, 200);
+});
+
+for (const { profile, ticket, priority, evidence } of languageCases) {
+  test(profile + ' — ' + ticket, () => {
+    const r = profile === 'tertiary' ? university(ticket) : P(ticket);
+    eq(r.suggestedPriority, priority);
+    switch (evidence) {
+      case 'outage':
+        eq(r.symptom, 'unavailable');
+        break;
+      case 'exposure':
+        ok(r.riskModifiers.exposureActive);
+        ok(r.risks.privacy);
+        break;
+      case 'exam':
+        eq(r.scope, 'cohort');
+        eq(r.symptom, 'action-blocked');
+        break;
+      case 'no':
+      case 'yes':
+        eq(r.workaround, evidence);
+        break;
+      case 'gateway':
+        eq(r.system, 'Payment gateway');
+        break;
+      case 'individual':
+        eq(r.scope, 'individual');
+        ok(r.detail.symptom.hasFailure);
+        break;
+      case 'cosmetic':
+        eq(r.symptom, 'cosmetic');
+        break;
+      case 'resolved':
+        eq(r.decisionContext.status, 'resolved');
+        break;
+      case 'clarify':
+        eq(r.nextAction.action, 'clarify');
+        eq(r.assessmentStatus, 'unassessed');
+        break;
+      default:
+        throw Error('Missing evidence check for ' + evidence);
+    }
+  });
+}
+
+group('Language controls — negation and ambiguous words');
+test('Negated visibility does not establish an exposure', () => {
+  for (const text of [
+    'Student financial records are not publically visable.',
+    'I cant see another student’s counseling notes.'
+  ]) {
+    const r = P(text);
+    eq(r.riskModifiers.exposureActive, false);
+    ok(r.suggestedPriority !== 'P1');
+  }
+});
+test('A hypothetical misspelt outage stays unassessed', () => {
+  eq(P('If the SIS goes ofline tomorrow, call us.').suggestedPriority, null);
+});
+test('A healthy SIS beside a printing fault cannot lend its criticality', () => {
+  const r = P('Edumate isnt down. One teacher cant print.');
+  eq(r.system, null);
+  eq(r.suggestedPriority, 'P3');
+});
+test('No workaround remains negative after spelling correction', () => {
+  for (const text of ['No workarond available.', 'We dont have a workaround.']) {
+    const r = P('Canvas is dwn across all schools. ' + text);
+    eq(r.workaround, 'no');
+    eq(r.suggestedPriority, 'P1');
+  }
+});
+test('Only whole words and recognised verb contexts are normalised', () => {
+  eq(
+    createDocument('Cant language. Wont. Account dwn42.').text,
+    'cant language. wont. account dwn42.'
+  );
+  eq(createDocument('I cant conect to WiFi.').text, 'i can not connect to wifi.');
+});
+test('Missing apostrophes preserve isolated device and login faults', () => {
+  for (const text of [
+    'One teacher says the printer wont print.',
+    'My phone wont connect to wifi.',
+    'The portal wont let me log in.'
+  ]) {
+    const r = P(text);
+    eq(r.scope, 'individual');
+    eq(r.suggestedPriority, 'P3');
+  }
+});
+test('An actual school outage still counts as one school', () => {
+  eq(P('Our school is offline. No workaround.').scope, 'one-school');
 });
 
 group('Reviewed assessments');

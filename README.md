@@ -25,6 +25,12 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.22.0 — **Everyday ticket language.** First Pass recognises common
+misspellings and missing apostrophes in reports such as “I cant conect to
+wifi”. It also distinguishes an affected person from people who were told
+about the problem. See the [language tests](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/tests/language.mjs) for 100
+school and 100 university reports.
+
 v0.21.0 — **Audit a priority decision.** Choose **More → Why this priority**
 to review the points, starting levels, policy adjustments and final matrix
 cell. The [calculation guide](docs/framework.md) walks through five examples
