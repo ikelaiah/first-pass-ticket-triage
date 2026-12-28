@@ -22,7 +22,7 @@ export function bandFor(score) {
 /**
  * @param {any} doc
  * @param {Record<string, any>} ctx  detector results plus impact/urgency assessments
- * @returns {{ confidence, band, label, positives, negatives, conflicts }}
+ * @returns {{ confidence, band, label, positives, negatives, conflicts, factors, rawScore }}
  */
 export function assessConfidence(doc, ctx) {
   const {
@@ -43,6 +43,8 @@ export function assessConfidence(doc, ctx) {
     const band = bandFor(20);
     return {
       confidence: 20,
+      rawScore: 20,
+      factors: [],
       band: band.id,
       label: band.label,
       positives: [],
@@ -51,13 +53,13 @@ export function assessConfidence(doc, ctx) {
     };
   }
 
-  let score = 55;
+  const factors = [{ points: 55, reason: 'Starting score' }];
   const positives = [];
   const negatives = [];
   const conflicts = [];
 
   const credit = (value, message) => {
-    score += value;
+    factors.push({ points: value, reason: message });
     (value >= 0 ? positives : negatives).push(message);
   };
 
@@ -65,18 +67,17 @@ export function assessConfidence(doc, ctx) {
   // failure behind it does not depend on them, so their absence is not
   // uncertainty - and "this is a question, so it is P4" is a confident call.
   if (isQuestion) {
-    credit(
-      20,
-      'A question with no stated consequence does not depend on scope, ' + 'deadline or workaround'
-    );
+    credit(20, 'An information request was identified without a reported failure');
   } else {
-    if (scopeResult.explicit) credit(12, 'Scope is stated (' + scopeResult.label + ')');
+    if (scopeResult.sharedInstanceEscalated && !ctx.manualScope)
+      credit(12, 'Scope follows from the shared service profile (' + scopeResult.label + ')');
+    else if (scopeResult.explicit) credit(12, 'Scope is stated (' + scopeResult.label + ')');
     else if (scopeResult.allUsers)
       credit(4, 'Wording implies all users of the system are affected');
     else credit(-8, 'Scope was not stated');
 
-    if (deadlineResult.deadline === 'unknown')
-      credit(-8, 'No deadline or business consequence was given');
+    if (deadlineResult.deadline === 'unknown') credit(-8, 'No deadline was identified');
+    else if (deadlineResult.deadline === 'none') credit(14, 'No deadline applies');
     else if (deadlineResult.committed) credit(14, 'A business deadline is stated');
     else credit(7, 'A time reference was found, but not stated as a deadline');
 
@@ -96,7 +97,7 @@ export function assessConfidence(doc, ctx) {
     credit(6, 'The business consequence is described');
   }
 
-  if (urgencyResult.claimedOnly) {
+  if (urgencyResult.claimedOnly && (!consequence || consequence.level === 'unknown')) {
     credit(-14, 'Urgency was asserted without a stated consequence');
   }
 
@@ -116,26 +117,31 @@ export function assessConfidence(doc, ctx) {
   if (urgencyResult.claimed && workaroundResult.workaround === 'yes') {
     conflicts.push('Urgency was asserted, but a workaround was also described.');
   }
-  if (impactResult.impact === 'high' && deadlineResult.deadline === 'unknown') {
+  if (
+    impactResult.impact === 'high' &&
+    deadlineResult.deadline === 'unknown' &&
+    (!consequence || consequence.level === 'unknown')
+  ) {
     conflicts.push('The impact appears significant, but no deadline or consequence was given.');
   }
-  if (
-    urgencyResult.contributions.some((c) => c.value <= -1) &&
-    ['now', 'today'].includes(deadlineResult.deadline)
-  ) {
-    conflicts.push('The request contains both "this can wait" and "needed today" wording.');
+  if (urgencyResult.lowUrgencySignal && ['now', 'today'].includes(deadlineResult.deadline)) {
+    conflicts.push(
+      'A low-urgency signal conflicts with the immediate timing. Confirm the deadline.'
+    );
   }
   if (!scopeResult.explicit && symptom.severity === 0 && !isQuestion) {
     conflicts.push('Neither the scope nor a technical symptom could be identified.');
   }
-  score -= conflicts.length * 8;
-  for (const conflict of conflicts) negatives.push(conflict);
+  for (const conflict of conflicts) credit(-8, conflict);
+  const score = factors.reduce((total, factor) => total + factor.points, 0);
 
   const confidence = Math.max(20, Math.min(95, Math.round(score)));
   const band = bandFor(confidence);
 
   return {
     confidence,
+    factors,
+    rawScore: score,
     band: band.id,
     label: band.label,
     positives,

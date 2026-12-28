@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.23.0] - 2026-12-28 — Confidence and clarification
+
+- Clarify the audience as application support staff and IT specialists in
+  secondary and tertiary education.
+- Show the evidence score, its band and signed factors. Direct priority
+  overrides and unknown answers no longer earn confirmation credit.
+- Put the next-action blocker first, merge duplicate questions and account
+  for policy and manual overrides when testing possible priority changes.
+- Align draft replies, handoffs and exports with the ranked questions.
+  The P1–P4 matrix and escalation rules are unchanged.
+
 ## [0.22.0] - 2026-12-28 — Everyday ticket language
 
 - Recognise selected typing errors, omitted apostrophes, sign-in variants and

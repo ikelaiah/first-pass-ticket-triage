@@ -1,7 +1,8 @@
 # User guide
 
-First Pass turns a messy ticket into a suggested P1–P4 priority, the evidence
-behind it, and the questions worth asking next.
+First Pass helps application support staff and IT specialists in secondary
+schools, colleges and universities prioritise IT tickets. It suggests a
+P1–P4 priority and explains the evidence behind it.
 
 Everything runs in your browser. Nothing is uploaded, stored or sent anywhere.
 See [PRIVACY.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
@@ -62,7 +63,7 @@ needs clarification before assigning a priority.
 2. **Select _Analyse Priority_** (or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
 3. **Read the verdict**, then the **8 Questions** panel, then the **follow-up
    questions**.
-4. **Ask the requester** the follow-up questions that would change the priority.
+4. **Ask the requester** the question marked **Ask first** if it is still open.
 5. If you already know an answer, **refine it** and the priority recalculates.
 
 ## Explain the priority in a meeting
@@ -90,7 +91,7 @@ Use **More** to open supporting evidence and the eight checks.
 - **Suggested priority** — P1–P4, or _Unassessed_ when nothing recognisable was
   stated.
 - **Impact** and **Urgency** — the two inputs the matrix uses.
-- **Ask the requester** — the ranked unknowns that could change the priority,
+- **Ask the requester** — questions ranked by next action, priority and context,
   with **Copy all questions**. The handoff includes up to three questions.
 - **Safe Next Action** — a suggestion of what to do next (Clarify, Verify,
   Investigate, Contain, Escalate, Plan). It is advisory and never changes the
@@ -123,9 +124,21 @@ The full definitions are in [PRIORITY-FRAMEWORK.md](https://github.com/ikelaiah/
 
 ## Ask, don't guess
 
-When a question is **Unknown**, the tool does not invent an answer. It lowers
-confidence and lists the questions that would actually change the priority. Ask
-the requester, then refine the answer if needed.
+Select **How confidence was calculated** for the signed points. Low means
+below 50, Medium means 50–74 and High starts at 75. A score of 38/100 on
+“Edumate is down.” measures sparse evidence. The school profile still
+suggests P1. Follow local incident procedures while gathering details.
+
+**Ask first** highlights the first of up to six questions. A blocker for
+the next action takes precedence. Other labels distinguish questions that
+could change priority from those that add context. For example, clarify
+whether a login problem affects one person, a class or a whole school.
+For a university, check the course and faculty affected.
+
+Confirm known answers in **Refine**. The score and questions update together.
+The draft reply includes up to two diagnostic or priority questions. The
+handoff includes the first three questions, including context if space allows.
+Review both before sharing.
 
 If the ticket states no system, symptom or risk at all, the result is
 **unassessed** — the tool asks which IT system, application, device or service

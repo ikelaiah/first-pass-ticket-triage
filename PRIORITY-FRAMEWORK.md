@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.22.0 — Everyday ticket language
+**Release:** v0.23.0 — Confidence and clarification
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
@@ -121,8 +121,8 @@ The final cell is P2. See [Impact](js/engine/impact.js) and
 ## 4. The eight Decision Questions
 
 Priority is judged from eight analyst-facing questions. The result card surfaces
-all eight and the follow-up questions are limited to the unknowns that would
-actually change the priority.
+all eight. Follow-up questions focus on safe action, possible priority changes
+and missing context.
 
 | #      | Question                                                              | What it captures                                                                                                                      | Where it is read                                                                                                          |
 | ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -137,7 +137,7 @@ actually change the priority.
 
 Each question reports a state: **✓ Answered** (explicit wording), **○ Inferred**
 (derived from symptom/risk), or **? Unknown** (no evidence — the follow-up
-question that would change the priority). Unknown lowers confidence.
+question may affect priority). Missing evidence can lower confidence.
 
 The eight questions are projections over evidence, not eight raw detectors.
 Recoverability belongs to I3. Context and gating (input relevance, an explicit
@@ -335,21 +335,43 @@ forms are handled, and neither crosses a clause boundary:
 
 ## 12. Assessment confidence and missing information
 
-Confidence is a qualitative description of how much decision-relevant
-information the ticket contains, backed by a heuristic completeness percentage.
-It is **not** a probability or a correctness guarantee. It falls when scope,
-deadline, workaround, system or symptom are missing, when urgency is asserted
-with no consequence, when the request is very short, and when signals conflict.
+Confidence describes the evidence available to application support staff and
+IT specialists. It never enters the P1–P4 calculation. Unassessed tickets
+display no score. For assessed tickets, start at **55** and add the following
+points once per applicable rule.
 
-When the ticket does not contain enough to decide, the tool says so and offers
-only the questions that matter, ranked:
+| Evidence                               | Points                                                                     |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| Incident scope                         | +12 explicit or shared by profile, +4 implied all users, −8 missing        |
+| Incident timing                        | +14 committed or explicitly no deadline, +7 other timing, −8 unknown       |
+| Incident workaround                    | +10 availability known, −5 unknown                                         |
+| Information question without a failure | +20 instead of the three incident rows                                     |
+| Technical symptom                      | +8 identified, −5 missing on an incident                                   |
+| System                                 | +6 recognised, −4 unknown                                                  |
+| Consequence                            | +6 if identified                                                           |
+| Urgency asserted without a consequence | −14                                                                        |
+| Background elsewhere                   | −10                                                                        |
+| One to seven words                     | −10                                                                        |
+| Analyst confirms evidence              | +10 once, excluding unknown answers and direct impact or urgency overrides |
+| Conflicting signals                    | −8 each                                                                    |
 
-1. **Diagnostic** — changes what to do next.
-2. **Priority** — answering could move the matrix cell (verified by re-running
-   the scoring with each hypothetical answer).
-3. **Confidence** — narrows the assessment but keeps the cell.
+Conflict checks cover urgency alongside a working alternative, high impact
+without timing or consequence, opposing timing signals, and an incident with
+neither explicit scope nor a symptom. The result is limited to **20–95**.
+**Low** is below 50, **Medium** is 50–74 and **High** starts at 75.
+These are heuristic bands. They do not estimate the probability of a correct
+decision. The count of unknown checks is separate from this weighted score.
 
-Follow-up questions are capped at six.
+For **“Edumate is down.”** in the default school profile, the score is
+55 − 8 scope − 8 timing − 5 workaround + 8 symptom + 6 system − 10 brevity
+= **38/100 (Low)**. The failure policy still gives **P1**.
+
+The requester list contains up to six questions. A clarification needed for
+the next action comes first, followed by other diagnostic questions, possible
+priority changes and context. For priority questions, the engine tries
+alternative answers through scoring, policy and analyst overrides. Only
+a different resulting matrix cell with a different priority earns that label.
+A question about missing context may still matter for investigation.
 
 ---
 
@@ -374,7 +396,7 @@ Follow-up questions are capped at six.
 The analyst can confirm scope, workaround, business consequence, deadline,
 containment, deadline driver, harm timing, critical risks, and override Impact
 or Urgency. Decision-relevant answers recalculate the priority immediately, the
-card is marked _manually refined_, and confidence rises. Only controls that were
+card is marked _manually refined_, and confidence is recalculated. Only controls that were
 actually changed are treated as overrides. An Impact or Urgency override wins
 over every automatic rule.
 

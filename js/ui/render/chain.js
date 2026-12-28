@@ -151,32 +151,36 @@ export function confidenceSection(result) {
       el('strong', {}, 'Assessment confidence: ' + result.confidenceLabel)
     ]),
     el('p', { class: 'muted' }, [
-      'Evidence completeness: ' +
+      'Evidence score: ' +
         result.confidence +
-        '% — a heuristic for how much decision-relevant information the ticket contained, not a probability.'
+        '/100. This measures the available evidence. It cannot predict correctness or change priority.'
     ]),
     el(
       'div',
       {
         class: 'meter',
         role: 'img',
-        'aria-label':
-          'Evidence completeness ' +
-          result.confidence +
-          ' percent; heuristic score, not a probability'
+        'aria-label': 'Evidence score ' + result.confidence + ' out of 100'
       },
       el('span', { class: 'meter-fill', style: { width: result.confidence + '%' } })
     )
   ];
-  if (result.conflicts.length) {
-    nodes.push(
-      el(
-        'ul',
-        { class: 'conflicts' },
-        result.conflicts.map((c) => el('li', {}, c))
+  nodes.push(
+    el(
+      'ul',
+      { class: 'drivers confidence-factors' },
+      result.confidenceFactors.map(({ points, reason }) =>
+        el('li', {}, [el('strong', {}, (points > 0 ? '+' : '') + points), el('span', {}, reason)])
       )
-    );
-  }
+    ),
+    el(
+      'p',
+      { class: 'muted' },
+      'Total ' +
+        result.confidenceRaw +
+        ' points. Scores are limited to 20–95. Low is below 50, Medium is 50–74 and High starts at 75.'
+    )
+  );
   if (result.dismissedRisks && result.dismissedRisks.length) {
     nodes.push(
       el(

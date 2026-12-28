@@ -43,10 +43,10 @@ export function buildReply(result) {
     understood.push('what is blocked (' + f.i2Blocked.blockedProcess.label + ')');
   }
 
-  const priorityQs = (result.followUpQuestionMeta || [])
-    .filter((m) => m.kind === 'priority')
+  const prompts = askQuestions(result)
+    .filter((q) => q.kind !== 'confidence')
     .slice(0, 2)
-    .map((m) => m.text);
+    .map((q) => q.text);
 
   const lines = [
     'Thanks for raising this — here is where it stands.',
@@ -59,9 +59,9 @@ export function buildReply(result) {
       ' impact, ' +
       result.urgencyLabel +
       ' urgency).',
-    priorityQs.length
-      ? 'To confirm or change this, we still need: ' + priorityQs.join(' ')
-      : 'The information provided is enough to proceed; no blocking questions remain.',
+    prompts.length
+      ? 'To confirm or change this, we still need: ' + prompts.join(' ')
+      : 'We will review the details and follow up if needed.',
     '',
     FOOTER
   ];
@@ -92,7 +92,10 @@ export function buildMarkdown(result) {
     out.push('- Impact: ' + result.impactLabel);
     out.push('- Urgency: ' + result.urgencyLabel);
     out.push('- Assessment confidence: ' + result.confidenceLabel + ' (heuristic)');
-    out.push('- Evidence completeness: ' + result.confidence + '% (heuristic; not a probability)');
+    out.push('- Evidence score: ' + result.confidence + '/100 (heuristic)');
+    for (const { points, reason } of result.confidenceFactors)
+      out.push('  - ' + (points > 0 ? '+' : '') + points + ' ' + reason);
+    out.push('  - Total ' + result.confidenceRaw + ' points, limited to 20–95.');
 
     if (result.justification) out.push('- Justification: ' + result.justification);
   }
