@@ -34,7 +34,7 @@ import { priorityFor, priorityDefinition, LEVEL_LABELS } from './priority-matrix
 import { detectContainment } from './containment.js';
 import { detectDriver } from './driver.js';
 import { extractHarmTimingEvidence, projectHarmTiming } from './harm-timing.js';
-import { detectDecisionContext } from './decision-context.js';
+import { detectDecisionContext, isolateCurrentEvidence } from './decision-context.js';
 import { detectBlockedProcess } from './blocked-process.js';
 import { assessInputRelevance } from './input-relevance.js';
 import { policyEvidence } from './policy-evidence.js';
@@ -57,18 +57,28 @@ import {
  * @returns {any} the result model
  */
 export function analyse(rawText, overrides = {}) {
-  const doc = createDocument(rawText);
-  if (!doc.text) {
+  const original = createDocument(rawText);
+  if (!original.text) {
     return { empty: true, priority: null, reasoning: [], evidence: [] };
   }
-  const evidenceLedger = createEvidenceLedger(doc);
+  const { doc, excluded } = isolateCurrentEvidence(original);
+  const evidenceLedger = createEvidenceLedger(original);
+  for (const item of excluded) {
+    evidenceLedger.add({
+      ...item,
+      type: 'incident-context',
+      value: item.temporal,
+      quote: item.text.trim(),
+      role: 'observation'
+    });
+  }
   const applied = normaliseOverrides(overrides);
   const overridesApplied = Object.keys(applied).length > 0;
 
   // --- evidence ---------------------------------------------------------
   const decisionContext = detectDecisionContext(doc);
   const systemResult = detectSystems(doc);
-  const symptom = detectSymptom(doc);
+  const symptom = detectSymptom(doc, systemResult.mentions);
   const recoverability = detectRecoverability(doc);
   // The floor belongs to the system actually failing, not any system mentioned.
   const failureFloor = failingFloor(systemResult, symptom);
@@ -322,7 +332,7 @@ export function analyse(rawText, overrides = {}) {
         allUsers: false,
         evidence: []
       };
-    if (!applied.workaround)
+    if (!applied.workaround && !detectedWorkaround.costPerDay)
       workaroundResult = {
         ...workaroundResult,
         workaround: 'unknown',
@@ -518,6 +528,7 @@ export function analyse(rawText, overrides = {}) {
   const suggestedPriority = insufficientInformation ? null : priority;
 
   const missingInfo = buildMissingInformation({
+    excluded,
     scopeResult,
     deadlineResult,
     workaroundResult,
@@ -540,8 +551,8 @@ export function analyse(rawText, overrides = {}) {
   });
 
   // Advisory-only: downstream of the scoring path.
-  const nextAction = recommendNextAction(
-    nextActionEvidence({
+  const nextAction = recommendNextAction({
+    ...nextActionEvidence({
       assessmentStatus,
       workTypeResult,
       blockedProcess,
@@ -555,8 +566,9 @@ export function analyse(rawText, overrides = {}) {
       urgencyResult,
       applied,
       decisionContext
-    })
-  );
+    }),
+    currentStatusQuestion: !inScope && excluded.length ? missingInfo.questions[0] : undefined
+  });
 
   const rules = modified.rules.slice();
   if (applied.impact)
@@ -741,7 +753,7 @@ export function analyse(rawText, overrides = {}) {
       relevance,
       overridesApplied: applied,
       wordCount: doc.wordCount,
-      normalisedText: doc.text,
+      normalisedText: original.text,
       evidenceFacts: evidenceLedger.all()
     }
   };

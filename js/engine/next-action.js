@@ -73,6 +73,13 @@ function clarify(ruleId, blocker, question, evidence = []) {
  * cannot justify Contain or Escalate.
  */
 export function recommendNextAction(input = {}) {
+  if (input.currentStatusQuestion) {
+    return clarify(
+      'NA-CLARIFY-CURRENT',
+      'A current service failure has not been confirmed.',
+      input.currentStatusQuestion
+    );
+  }
   if (input.assessmentStatus !== 'assessed') {
     return clarify(
       'NA-CLARIFY-UNASSESSED',

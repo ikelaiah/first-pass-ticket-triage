@@ -205,10 +205,48 @@ function isUnaffectedComparison(doc, end) {
   return UNAFFECTED_COMPARISON_SUFFIX.test(doc.text.slice(end, end + 80));
 }
 
+// Evaluate the predicate attached to a population before comparing ranks.
+// Apply this to both dictionary hits and overlapping counts ("all 19 schools").
+function populationRole(doc, start, end) {
+  const after = doc.text.slice(end, end + 128);
+  const before = doc.text.slice(Math.max(0, start - 60), start);
+  if (
+    /\b(?:notified|informed|emailed|told|sent (?:an? )?(?:email|notice|announcement) to)\s*$/.test(
+      before
+    )
+  )
+    return 'observation';
+  if (
+    /^\s+(?:(?:at|in|across) (?:our |the )?(?:school|campus|office|organisation|finance|payroll|hr|accounts|administration|it) )?(?:knows?\b|heard\b|(?:is|are|was|were|has been|have been) (?:notified|informed|told|aware|sad|upset|worried|happy|concerned)\b|(?:has |have )?received (?:the |an? )?(?:announcement|message|email|notice|notification)\b)/.test(
+      after
+    )
+  )
+    return 'observation';
+  if (
+    /^\s+(?:(?:at|in) (?:our |the )?(?:school|campus|office) )?(?:(?:is|are) (?:operating normally|unaffected|working normally)|can (?:log in|sign in|access|print|work)\b[^.;!?]{0,64}\bexcept\b)/.test(
+      after
+    )
+  )
+    return 'comparator';
+  if (
+    /\b(?:requires?|needs?|takes?)\s*$/.test(before) &&
+    /^\s+(?:working|to work|to process|to enter)\b/.test(after)
+  )
+    return 'alternative-path';
+  return 'primary';
+}
+
 /** @returns {any} */
 export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
   const candidates = [];
   const addCandidate = (candidate) => {
+    const role =
+      candidate.role ||
+      populationRole(
+        doc,
+        candidate.hit?.start ?? candidate.start,
+        candidate.hit?.end ?? candidate.end
+      );
     const fact = ledger.addFromHit({
       type: 'scope',
       value: candidate.scope,
@@ -219,7 +257,7 @@ export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
       clauseIndex: candidate.clauseIndex,
       authority: candidate.authority,
       temporal: candidate.temporal,
-      role: candidate.role || 'primary'
+      role
     });
     candidates.push({ ...candidate, fact });
   };
@@ -249,12 +287,21 @@ export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
       continue;
     }
 
+    const atSchool =
+      hit.entry.v === 'corporation-wide' &&
+      /^\s+at (?:the |our )?school\b/.test(doc.text.slice(hit.end));
+    const inTeam =
+      hit.entry.v === 'corporation-wide' &&
+      /^\s+in (?:the )?(?:finance|payroll|hr|accounts|administration|it|[a-z]+ (?:department|team))\b/.test(
+        doc.text.slice(hit.end)
+      );
+    const scope = inTeam ? 'team' : atSchool ? 'one-school' : hit.entry.v;
     addCandidate({
-      scope: hit.entry.v,
-      rank: scopeDefinition(hit.entry.v).rank,
+      scope,
+      rank: scopeDefinition(scope).rank,
       weight: hit.entry.w || 1,
       quote: hit.quote,
-      meaning: hit.entry.label,
+      meaning: atSchool || inTeam ? scopeLabel(scope) : hit.entry.label,
       hit,
       temporal: scopeTemporal(doc, hit.start)
     });
@@ -333,7 +380,15 @@ export function extractScopeEvidence(doc, ledger = createEvidenceLedger(doc)) {
     });
   }
 
-  return { ledger, candidates, allUsersHits: scanPositive(doc, ALL_USERS_PHRASES) };
+  return {
+    ledger,
+    candidates,
+    allUsersHits: scanPositive(doc, ALL_USERS_PHRASES).filter(
+      (h) =>
+        populationRole(doc, h.start, h.end) === 'primary' &&
+        scopeTemporal(doc, h.start) === 'current'
+    )
+  };
 }
 
 /** Project I1 from current, positive, primary clause evidence. */

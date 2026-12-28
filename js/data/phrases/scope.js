@@ -23,6 +23,10 @@ export const SCOPE_PHRASES = [
     m: [
       /\b(?:one|a single|1) (?:user|student|staff member|teacher|person|employee|parent|guardian|coordinator|record|report|account|mailbox|device|analyst|applicant|administrator|librarian|officer|adviser|receptionist)\b/,
       /\b(?:a|one) (?:casual |part[- ]time |full[- ]time |new |relief |temporary |visiting )?(?:staff member|teacher|student|employee|user|parent|guardian|coordinator|contractor|analyst|applicant|administrator)\b/,
+      /\bexcept (?:me|the (?:principal|teacher|requester))\b/,
+      /\b(?:at my (?:house|home)|my home (?:internet|connection))\b/,
+      /\b(?:officer|teacher|principal|employee|user)'s (?:mouse|keyboard|monitor|laptop|computer|printer)\b/,
+      /\b(?:knows?|notified|informed|told) that (?!(?:staff|students|teachers|users|parents|everyone|they|we|people|schools)\b)[a-z]+ (?:can not|is can not) (?:log in|sign in|print|access)\b/,
       'single user',
       'one individual',
       'individual user',
@@ -163,6 +167,7 @@ export const SCOPE_PHRASES = [
   {
     m: [
       'one school',
+      /\bschool (?:is )?can not operate\b/,
       'a single school',
       'our school',
       'the school',

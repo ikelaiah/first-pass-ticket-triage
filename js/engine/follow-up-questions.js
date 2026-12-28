@@ -47,17 +47,29 @@ export function buildMissingInformation(context) {
     meta.push({ text: q, kind, fact });
   };
 
+  if (!inScope && context.excluded?.length) {
+    const text = 'Is a service failing now, or is this a past or possible future incident?';
+    return {
+      missing: ['Current service status'],
+      questions: [text],
+      meta: [{ text, kind: 'priority' }],
+      summary:
+        'No current failure was established. Confirm the present impact before assigning priority.'
+    };
+  }
+
   if (!inScope) {
+    addQuestion(
+      'What IT system, application, device, or service needs support?',
+      'priority',
+      'system'
+    );
+    if (workaroundResult.costPerDay)
+      addQuestion('How long can you sustain this workaround?', 'diagnostic');
     return {
       missing: ['Whether this describes an IT or application-support request'],
-      questions: ['What IT system, application, device, or service needs support?'],
-      meta: [
-        {
-          text: 'What IT system, application, device, or service needs support?',
-          kind: 'priority',
-          fact: 'system'
-        }
-      ],
+      questions,
+      meta,
       summary:
         'No IT system, technical symptom or support topic was recognised. Treat this ' +
         'as unassessed rather than as a valid low-priority ticket.'
@@ -174,6 +186,9 @@ export function buildMissingInformation(context) {
         : 'confidence',
       'driver'
     );
+  }
+  if (workaroundResult.costPerDay) {
+    addQuestion('How long can you sustain this workaround?', 'diagnostic');
   }
   if (workaroundResult.workaround === 'yes' && !workaroundResult.costPerDay) {
     addQuestion(

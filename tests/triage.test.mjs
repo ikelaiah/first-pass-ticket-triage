@@ -495,6 +495,135 @@ test('handoff and reply are strings and do not mutate the result', () => {
   eq(JSON.stringify(r), snapshot, 'projection mutated the result');
 });
 
+group('School support — context and evidence');
+
+const cat = 'The cat is sick everyone at school is sad';
+const login = 'I cannot log in to Canvas today.';
+const attendance =
+  'Nobody can mark attendance at our school. Compass is down. School starts in 10 minutes. No workaround.';
+
+function schoolCase(text, priority, scope = null, check = null) {
+  test(text, () => {
+    const result = P(text);
+    eq(result.suggestedPriority, priority);
+    if (scope) eq(result.scope, scope);
+    if (!priority) {
+      eq(result.assessmentStatus, 'unassessed');
+      eq(result.nextAction.action, 'clarify');
+      ok(result.followUpQuestions.length > 0);
+    }
+    if (check) check(result);
+  });
+}
+
+// The boss's cat: changing the audience must not change the affected group.
+schoolCase(cat, null);
+schoolCase('URGENT! ' + cat, null);
+schoolCase('The cat is missing.', null);
+schoolCase('A support system is broken and the school is unable to operate.', 'P1', 'one-school');
+schoolCase(login, 'P3', 'individual');
+schoolCase(cat + '. ' + login, 'P3', 'individual');
+schoolCase(login + ' ' + cat + '.', 'P3', 'individual');
+schoolCase('Everyone at school received the announcement. ' + login, 'P3', 'individual');
+schoolCase('Everyone at school can log in to Canvas except me.', 'P3', 'individual', (r) =>
+  ok(r.symptomLabel.includes('Authentication'))
+);
+schoolCase(attendance, 'P2', 'one-school');
+schoolCase(cat + '. ' + attendance, 'P2', 'one-school');
+schoolCase(
+  'Canvas is down across all 19 schools. Nobody can access classes today. No workaround.',
+  'P1',
+  'all-schools'
+);
+schoolCase(
+  'Canvas was down across all 19 schools yesterday. It is working again.',
+  'P4',
+  null,
+  (r) => eq(r.decisionContext.status, 'resolved')
+);
+
+schoolCase('Everyone knows that John cannot log in.', 'P3', 'individual');
+schoolCase('Nobody is having trouble except the principal.', null);
+schoolCase('All 19 schools were notified that one teacher cannot print.', 'P3', 'individual');
+schoolCase('If Canvas goes down tomorrow, nobody will be able to teach.', null, null, (r) =>
+  ok(r.followUpQuestions.some((q) => q.includes('now')))
+);
+schoolCase('The principal says this is extremely urgent. Please change my email signature.', 'P4');
+schoolCase(
+  "Payroll is working perfectly. The payroll officer's mouse is broken.",
+  'P3',
+  'individual',
+  (r) => eq(r.risks.payroll, false)
+);
+schoolCase(
+  'The internet is down at my house. All schools are operating normally.',
+  'P3',
+  'individual'
+);
+schoolCase(
+  'We have a workaround, but it requires 40 staff working overnight.',
+  null,
+  'unknown',
+  (r) => {
+    ok(r.eightFacets.u7Workaround.costPerDay?.includes('40 staff'));
+    ok(r.followUpQuestions.some((q) => q.includes('sustain')));
+  }
+);
+schoolCase(
+  "Everything is working, but parents can see other families' financial records.",
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  'Only one student is affected, but their confidential medical records are publicly accessible.',
+  'P1',
+  'individual',
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+
+group('Context controls — separate current impact from background information');
+
+schoolCase('The school cat is missing. URGENT! Everyone is looking for it.', null);
+schoolCase(cat + '. A support system is broken and school unable to operate.', 'P1', 'one-school');
+schoolCase('Edumate is fine. One teacher cannot print.', 'P3', 'individual');
+schoolCase('Canvas is working perfectly. One teacher cannot print.', 'P3', 'individual');
+schoolCase('Canvas was down yesterday. I cannot print today.', 'P3', 'individual', (r) =>
+  ok(
+    r.evidenceFacts.some(
+      (f) => f.temporal === 'historical' && f.quote === 'canvas was down yesterday'
+    )
+  )
+);
+schoolCase('If Canvas is down tomorrow, call us. I cannot print.', 'P3', 'individual', (r) =>
+  ok(r.evidenceFacts.some((f) => f.temporal === 'hypothetical'))
+);
+schoolCase('Canvas was down yesterday.', null, null, (r) =>
+  eq(r.nextAction.ruleId, 'NA-CLARIFY-CURRENT')
+);
+schoolCase('Canvas was down yesterday but is still down.', 'P1', 'all-schools');
+schoolCase('Student medical records are not publicly accessible.', 'P4', null, (r) =>
+  eq(r.riskModifiers.exposureActive, false)
+);
+schoolCase('If medical records are publicly accessible, let me know.', null);
+schoolCase('Canvas was down yesterday, medical records are publicly accessible.', 'P1', null, (r) =>
+  ok(r.riskModifiers.exposureActive)
+);
+schoolCase('My assignment is missing in Canvas.', 'P3', null, (r) =>
+  eq(r.symptomLabel, 'Missing Data')
+);
+schoolCase(
+  'Everyone at school received the announcement. All 19 schools cannot access Canvas.',
+  'P1',
+  'all-schools'
+);
+schoolCase(
+  "Payroll is working perfectly. The payroll officer's mouse is broken. Payroll failed today.",
+  'P1',
+  null,
+  (r) => ok(r.risks.payroll)
+);
+
 group('Reviewed assessments');
 
 test('unassessed output never presents an internal priority as a recommendation', () => {

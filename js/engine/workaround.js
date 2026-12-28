@@ -64,6 +64,16 @@ export function extractWorkaroundEvidence(doc, ledger = createEvidenceLedger(doc
     if (m) {
       const quote = m[0].trim();
       const start = m.index;
+      // Overnight staffing is a cost only when tied to an alternative path.
+      if (/\b(?:working|to work) (?:overnight|all night|all day|overtime)\b/.test(quote)) {
+        const linked = ledger
+          .byType('workaround')
+          .some(
+            (f) =>
+              f.value !== 'no' && f.end <= start && !/[.;!?\n]/.test(doc.text.slice(f.end, start))
+          );
+        if (!linked || /\bnot\s*$/.test(doc.text.slice(0, start))) continue;
+      }
       const fact = ledger.add({
         type: 'workaround',
         value: 'yes',
