@@ -3,6 +3,8 @@
  * evidence → Impact/Urgency → matrix, plus confidence, risks and what is
  * missing. The explanation is the product, not a footnote.
  */
+import { IMPACT_THRESHOLDS } from '../../engine/impact.js';
+import { URGENCY_THRESHOLDS } from '../../engine/urgency.js';
 import { el, quote } from '../dom.js';
 
 function evidenceList(result) {
@@ -49,6 +51,23 @@ function driverList(drivers) {
   );
 }
 
+function scorePanel(name, axis, thresholds) {
+  const score =
+    axis.rawScore === axis.score
+      ? String(axis.score)
+      : axis.rawScore + ' → ' + axis.score + ' after limits';
+  return el('div', {}, [
+    el('h4', {}, name + ' score'),
+    driverList(axis.drivers),
+    el('p', {}, [el('strong', {}, 'Total ' + score + ' → ' + axis.baseLabel)]),
+    el(
+      'p',
+      { class: 'muted' },
+      'Medium starts at ' + thresholds.medium + '. High starts at ' + thresholds.high + '.'
+    )
+  ]);
+}
+
 export function chainSection(result) {
   const chain = result.chain;
   const actionable = result.assessmentStatus === 'assessed' && Boolean(result.suggestedPriority);
@@ -59,18 +78,12 @@ export function chainSection(result) {
     el('div', { class: 'chain-step' }, [el('h4', {}, 'Evidence'), evidenceList(result)]),
     el('div', { class: 'chain-arrow', 'aria-hidden': 'true' }, '↓'),
     el('div', { class: 'chain-step chain-split' }, [
-      el('div', {}, [
-        el('h4', {}, 'Impact: ' + chain.impact.label.toUpperCase()),
-        driverList(chain.impact.drivers)
-      ]),
-      el('div', {}, [
-        el('h4', {}, 'Urgency: ' + chain.urgency.label.toUpperCase()),
-        driverList(chain.urgency.drivers)
-      ])
+      scorePanel('Impact', chain.impact, IMPACT_THRESHOLDS),
+      scorePanel('Urgency', chain.urgency, URGENCY_THRESHOLDS)
     ]),
     chain.modifiers.length
       ? el('div', { class: 'chain-step chain-modifiers' }, [
-          el('h4', {}, 'Critical risk modifiers applied before the matrix'),
+          el('h4', {}, 'Policy and analyst adjustments before the matrix'),
           el(
             'ul',
             {},
@@ -79,7 +92,7 @@ export function chainSection(result) {
                 el(
                   'span',
                   { class: 'pill pill-' + m.direction, 'aria-hidden': 'true' },
-                  m.direction === 'raise' ? '↑' : '↓'
+                  m.direction === 'manual' ? '✎' : m.direction === 'raise' ? '↑' : '↓'
                 ),
                 el('span', {}, m.label)
               ])

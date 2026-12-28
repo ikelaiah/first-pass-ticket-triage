@@ -32,7 +32,7 @@ export function scopeLabel(id, profile = deploymentProfile) {
 
 /** People counts: "35 casual staff" -> team. Also "1847 records affected" -> cohort for batch data validation. */
 const PEOPLE_COUNT =
-  /\b(\d{1,4})\s+(?:casual\s+|part[- ]time\s+|full[- ]time\s+|new\s+|additional\s+|affected\s+)?(staff|users|employees|teachers|lecturers|researchers|tutors|students|people|parents|accounts|administrators|admins|adviser|advisers|registrar|registrars|timesheets|records|mailboxes|girls|boys|children|kids|pupils|applicants|enrolments|families|treaties)\b/g;
+  /\b(\d{1,4})\s+(?:casual\s+|part[- ]time\s+|full[- ]time\s+|new\s+|additional\s+|affected\s+)?(staff|users|employees|teachers|lecturers|researchers|tutors|students|candidates|people|parents|accounts|administrators|admins|adviser|advisers|registrar|registrars|timesheets|records|mailboxes|girls|boys|children|kids|pupils|applicants|enrolments|families|treaties)\b/g;
 
 const WRITTEN_NUMBER_VALUES = new Map([
   ['one', 1],
@@ -60,7 +60,7 @@ const PEOPLE_WORD_COUNT = new RegExp(
   '\\b(' +
     [...WRITTEN_NUMBER_VALUES.keys()].join('|') +
     ')\\s+(?:(?:casual|part[- ]time|full[- ]time|new|additional|affected)\\s+)?' +
-    '(staff|users|employees|teachers|lecturers|researchers|tutors|students|people|parents|accounts|administrators|admins|adviser|advisers|registrar|registrars|timesheets|records|mailboxes|girls|boys|children|kids|pupils|applicants|enrolments|families|treaties)\\b',
+    '(staff|users|employees|teachers|lecturers|researchers|tutors|students|candidates|people|parents|accounts|administrators|admins|adviser|advisers|registrar|registrars|timesheets|records|mailboxes|girls|boys|children|kids|pupils|applicants|enrolments|families|treaties)\\b',
   'g'
 );
 
@@ -186,7 +186,9 @@ function isUnaffectedCount(doc, start, end) {
   const after = doc.text.slice(end, end + 80);
   return (
     /\b(?:other|remaining)\s*$/i.test(before) &&
-    /\b(?:working|works|fine|normal|normally|unaffected|unimpacted)\b/i.test(after)
+    /\b(?:working|works|fine|normal|normally|unaffected|unimpacted|online|connected|submitted successfully)\b/i.test(
+      after
+    )
   );
 }
 
@@ -232,6 +234,20 @@ function populationRole(doc, start, end) {
   )
     return 'comparator';
   const before = doc.text.slice(Math.max(0, start - 60), start);
+  // Distribution lists and affiliations identify audiences, not victims.
+  if (
+    /\b(?:(?:cc|bcc|to):|(?:update|notice|message|email) (?:went|was sent) to|(?:teach|work|study) (?:in|across))\s*(?:all )?$/.test(
+      before
+    ) ||
+    /^\s+(?:needs? to (?:hear|know|be informed)|for (?:information|awareness))\b/.test(after)
+  )
+    return 'observation';
+  if (/^\s+(?:have submitted successfully|can still (?:open|access|view)|are online)\b/.test(after))
+    return 'comparator';
+  if (
+    /^\s+can (?:print|submit|process|enter) (?:it |them )?for (?:him|her|me|us|them)\b/.test(after)
+  )
+    return 'alternative-path';
   // A working comparison may name both a group and its year level.
   if (
     /^\s+else(?: in [^.;!?]{1,32})? can (?:get in|log in|sign in|connect|print|access)\b/.test(
@@ -329,6 +345,12 @@ export function extractScopeEvidence(
       continue;
     }
     if (isIndividualLocationDescriptor(doc, hit)) continue;
+    if (
+      BARE_YEAR.test(hit.quote) &&
+      /\b(?:one|a single|a)\s+$/.test(doc.text.slice(0, hit.start)) &&
+      /^\s+(?:student|pupil)\b/.test(doc.text.slice(hit.end))
+    )
+      continue;
     if (isValueNotPopulation(doc, hit.quote, hit.start, hit.end)) continue;
     if (isDeadlineActorOnly(doc, hit)) {
       ledger.addFromHit({ type: 'scope', value: hit.entry.v, hit, role: 'observation' });

@@ -24,3 +24,8 @@ export const STALE_DISPLAY =
 
 export const IMPORT_OMITTED_RECORDS =
   /\b(?:import|sync|synchroni[sz]ation|job|batch|export|extract|migration)\b[^.;!?]{0,24}\b(?:drops?|dropped|omits?|omitted|leaves out|left out)\b[^.;!?]{0,32}\b(?:records?|rows?|entries|routes?|classes|items?|pupils?|students?|timesheets?|invoices?|documents?|forms?)\b/;
+
+export const SUBMISSION_LOOP =
+  /\b(?:hit|click|press) submit\b[^.;!?]{0,70}\b(?:same page|back to the start|nothing happens)\b[. ,]+(?:zero|no|0) (?:scripts|submissions|answers|papers) (?:were )?received\b/;
+export const IRREPLACEABLE_LOSS =
+  /\b(?:we (?:are losing|lose)|losing) (?:irreplaceable|unrecoverable) (?:data|readings|measurements)\b/;

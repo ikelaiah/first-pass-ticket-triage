@@ -6,6 +6,7 @@
  * the largest single contributor, but it is never the only one: one person
  * about to miss today's pay is not a Low impact ticket.
  */
+import { SUBMISSION_LOOP } from '../data/phrases/shared.js';
 import { scanPositive } from './negation.js';
 import {
   IMPACT_HIGH_PHRASES,
@@ -75,11 +76,18 @@ export function assessImpact(doc, ctx) {
   // threatens the validity of the sitting, beyond ordinary class disruption.
   if (scopeDef.rank >= scopeDefinition('cohort').rank && symptom.hasFailure) {
     const exam = scanPositive(doc, [
-      { m: [/\b(?:exam|examination|assessment) (?:is )?(?:in progress|underway|live)\b/] }
+      {
+        m: [
+          /\b(?:exam|examination|assessment) (?:is )?(?:in progress|underway|live)\b|\bminutes? (?:left|remaining) in [^.;!?]{0,50}\b(?:exam|examination|assessment)\b/
+        ]
+      }
     ])[0];
     const submission = scanPositive(doc, [
       {
-        m: [/\bcan not (?:submit|upload) (?:their |the )?(?:answers|papers|exams?|assessments?)\b/]
+        m: [
+          SUBMISSION_LOOP,
+          /\bcan not (?:submit|upload) (?:their |the )?(?:answers|papers|exams?|assessments?)\b/
+        ]
       }
     ])[0];
     if (exam && submission) add(1, 'A live assessment is blocked for a cohort', submission.quote);

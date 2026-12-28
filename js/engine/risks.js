@@ -46,6 +46,40 @@ export function exposureHits(doc) {
   );
 }
 
+export function safeguardingHits(doc) {
+  const hits = scanPositive(doc, [{ m: RISK_MODIFIERS.immediateSafeguarding }]);
+  // A collection restriction alone is context. Look for a live handover,
+  // excluding a cancelled or hypothetical release.
+  const restrictions = scanPositive(doc, [
+    {
+      m: [
+        /\b(?:court order|parenting order) (?:bars|prohibits|prevents) [^.;!?]{1,60}\b(?:collecting|collect|picking up|contact)\b/
+      ]
+    }
+  ]);
+  if (restrictions.length) {
+    const releases = scanPositive(doc, [
+      { m: [/\b(?:about to (?:release|hand over)|collecting (?:him|her|the child) now)\b/] }
+    ]);
+    for (const release of releases) {
+      const before = doc.text.slice(doc.clauses[release.clauseIndex].start, release.start);
+      if (/\b(?:if|would|might|never|not)\b[^.;!?]{0,50}$/.test(before)) continue;
+      if (
+        restrictions.some(
+          (r) =>
+            r.end <= release.start &&
+            release.start - r.end <= 240 &&
+            /\b(?:still (?:has|lists|shows)[^.;!?]{0,35}approved|at the (?:gate|office|reception) now|still authorised)\b/.test(
+              doc.text.slice(r.end, release.start)
+            )
+        )
+      )
+        hits.push(release);
+    }
+  }
+  return hits;
+}
+
 // The generic negation linker deliberately does not treat "one" as a linker:
 // "no one can work" must not cancel every later phrase in a clause. Modifiers
 // that describe access/exposure need this narrower guard for constructions such
@@ -68,6 +102,7 @@ export function detectRisks(doc, context = {}) {
   const risks = emptyRisks();
   const evidence = [];
   const dismissed = [];
+  let safetyContextOnly = true;
 
   // Scan each family separately. A longest-match pass across every family
   // would allow a long data-integrity phrase to hide an overlapping payroll
@@ -92,6 +127,17 @@ export function detectRisks(doc, context = {}) {
         dismissed.push({ quote: hit.quote, meaning: hit.entry.label + ' explicitly ruled out' });
         continue;
       }
+      // Administrative paperwork can concern a trip without indicating
+      // that safety-critical information is missing. A separate hazard wins.
+      if (
+        definition.key === 'safety' &&
+        !(
+          /^(?:excursion|school camp)$/.test(hit.quote) &&
+          /^\s+(?:permission|consent) (?:slips?|forms?)\b/.test(doc.text.slice(hit.end)) &&
+          /\b(?:print|photocopy) (?:the |our )?$/.test(doc.text.slice(0, hit.start))
+        )
+      )
+        safetyContextOnly = false;
       if (!risks[hit.entry.v]) {
         risks[hit.entry.v] = true;
         evidence.push({
@@ -142,9 +188,10 @@ export function detectRisks(doc, context = {}) {
     }
   }
 
-  const modifiers = {};
+  const modifiers = { safetyContextOnly: Boolean(risks.safety && safetyContextOnly) };
   for (const [key, patterns] of Object.entries(RISK_MODIFIERS)) {
-    const found = matchModifier(doc, patterns);
+    const found =
+      key === 'immediateSafeguarding' ? safeguardingHits(doc)[0] : matchModifier(doc, patterns);
     modifiers[key] = Boolean(found);
     if (found) {
       evidence.push({

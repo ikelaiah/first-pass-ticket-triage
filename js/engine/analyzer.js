@@ -193,6 +193,7 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
   const raw = riskResult.rawModifiers;
   let modifiers = {
     ...riskResult.modifiers,
+    safetyContextOnly: !applied.risks?.safety && riskResult.modifiers.safetyContextOnly,
     unpaidRisk: raw.unpaidRisk && (risks.payroll || risks.financial),
     exposureActive: raw.exposureActive && (risks.privacy || risks.security),
     propagating: raw.propagating && risks.dataIntegrity,
@@ -210,6 +211,8 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
     symptom,
     {
       modifiers,
+      safeguardingQuote: riskResult.evidence.find((item) => item.key === 'immediateSafeguarding')
+        ?.quote,
       blockedProcess,
       workaround: workaroundResult.workaround,
       workaroundCost: workaroundResult.costPerDay
@@ -733,21 +736,19 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
         level: impact,
         label: LEVEL_LABELS[impact],
         score: impactResult.score,
+        rawScore: impactResult.rawScore,
+        baseLabel: LEVEL_LABELS[impactBase],
         drivers: impactResult.contributions
-          .filter((c) => c.value !== 0)
-          .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
-          .slice(0, 4)
       },
       urgency: {
         level: urgency,
         label: LEVEL_LABELS[urgency],
         score: urgencyResult.score,
+        rawScore: urgencyResult.rawScore,
+        baseLabel: LEVEL_LABELS[urgencyBase],
         drivers: urgencyResult.contributions
-          .filter((c) => c.value !== 0)
-          .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
-          .slice(0, 4)
       },
-      modifiers: modified.rules,
+      modifiers: rules,
       priority
     },
 

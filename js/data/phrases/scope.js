@@ -27,6 +27,8 @@ export const SCOPE_PHRASES = [
       /\b(?:at my (?:house|home)|my home (?:internet|connection))\b/,
       /\b(?:officer|teacher|principal|employee|user)'s (?:mouse|keyboard|monitor|laptop|computer|printer)\b/,
       /\b(?:knows?|notified|informed|told) that (?!(?:staff|students|teachers|users|parents|everyone|they|we|people|schools)\b)[a-z]+ (?:can not|is can not) (?:log in|sign in|print|access)\b/,
+      /\b(?:one|a single|a) (?:year \d{1,2} (?:student|pupil)|phd candidate|doctoral student)\b/,
+      /\bi am the only (?:teacher|lecturer|student|user|staff member|person) who\b/,
       'single user',
       'one individual',
       'individual user',

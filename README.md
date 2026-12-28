@@ -25,6 +25,12 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.21.0 — **Audit a priority decision.** Choose **More → Why this priority**
+to review the points, starting levels, policy adjustments and final matrix
+cell. The [calculation guide](docs/framework.md) walks through five examples
+covering P1–P4. New regression cases cover safeguarding, research loss,
+privacy, exam submission failures and misleading audience counts.
+
 v0.20.0 — **Secondary and tertiary education.** Choose **Schools (K–12)**
 or **Tertiary (university)** above the ticket. The university example uses
 eight faculties, shared Moodle and PeopleSoft Campus Solutions. Shared links
@@ -255,7 +261,7 @@ first-pass-triage/
 │   ├── glossary.md             terms (facet, evidence ledger, projection, …)
 │   ├── contributing.md         dev setup, checks and pull requests
 │   ├── extending.md            add wording, a risk, a facet or an example
-│   ├── framework.md            pointer to the priority contract
+│   ├── framework.md            calculation guide and verified examples
 │   ├── pre-k12-teaching-learning-school-operations-platforms-complete.md
 │   │                           the checked-in platform source inventory
 │   └── docsprout.json/layout.json  DocSprout (local preview only)

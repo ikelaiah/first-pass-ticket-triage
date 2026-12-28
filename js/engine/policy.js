@@ -314,7 +314,7 @@ export function applyTriagePolicy(context) {
     );
   }
 
-  if (risks.safety && symptom.severity >= 1.5) {
+  if (risks.safety && !modifiers.safetyContextOnly && symptom.severity >= 1.5) {
     raise('high', null, 'safety.active', 'Safety-critical information or equipment is affected.');
     if (sameDay) raise(null, 'high', 'safety.active', 'The safety consequence arrives today.');
   }
@@ -350,7 +350,14 @@ export function applyTriagePolicy(context) {
   if (evidence.recoverability === 'unrecoverable') {
     raise('high', null, 'loss.unrecoverable', 'Material data loss is not recoverable.');
   }
-  if (evidence.recoverability === 'recoverable' && impact === 'high') {
+  // A backup can mitigate data loss only. It cannot reverse a separate
+  // safety floor, active exposure or an institution-wide service failure.
+  if (
+    evidence.recoverability === 'recoverable' &&
+    impact === 'high' &&
+    symptom.id === 'data-loss' &&
+    !rules.some((rule) => rule.direction === 'raise')
+  ) {
     lower(
       'medium',
       null,

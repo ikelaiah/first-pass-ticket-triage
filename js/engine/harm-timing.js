@@ -2,6 +2,7 @@
  * Harm timing — U8: is harm happening now (expired/active) vs waiting to happen (expiring/pending).
  * Generalises the existing expired vs expiring distinction beyond certificates.
  */
+import { IRREPLACEABLE_LOSS } from '../data/phrases/shared.js';
 import {
   clauseIndexOf,
   scanPositive,
@@ -124,6 +125,7 @@ export function extractHarmTimingEvidence(
     (/\b(?:already(?:\s+been)?|has been|have been|was|were)\s+(?:permanently\s+|accidentally\s+|irretrievably\s+)?(?:deleted|wiped|lost|overwritten|erased|destroyed)\b/i.test(
       doc.text
     ) ||
+      IRREPLACEABLE_LOSS.test(doc.text) ||
       disappearedLoss)
   ) {
     const quote = symptom.evidence[0]?.quote || 'deleted';
@@ -188,6 +190,17 @@ export function extractHarmTimingEvidence(
     });
   }
 
+  if (context.modifiers?.immediateSafeguarding) {
+    const quote = context.safeguardingQuote || 'immediate safeguarding concern';
+    addCandidate(extraction, {
+      timing: 'active',
+      label: 'an immediate safeguarding risk is present',
+      quote,
+      source: 'risk-modifier',
+      temporal: 'current',
+      ...quoteHit(doc, quote)
+    });
+  }
   if (context.modifiers?.exposureActive) {
     const quote = context.blockedProcess?.quote || 'active exposure';
     addCandidate(extraction, {

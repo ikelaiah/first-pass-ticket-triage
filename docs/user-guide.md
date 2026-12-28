@@ -51,6 +51,18 @@ open. First Pass gives one suggestion for the whole ticket.
 4. **Ask the requester** the follow-up questions that would change the priority.
 5. If you already know an answer, **refine it** and the priority recalculates.
 
+## Explain the priority in a meeting
+
+Open **More → Why this priority**. Start with the affected operation, people
+and time pressure. Point to the signed contributions, then read any policy
+or analyst changes before the final matrix lookup. For example, a student
+information system failure can raise both starting levels from Medium to
+High. The result is P1 even though the numeric scores alone imply P3.
+
+The [calculation guide](framework.md) includes the thresholds and five
+reproducible decisions. When a child may be in immediate danger, follow
+local safeguarding procedures without waiting for the software or a reply.
+
 ## Reading the result
 
 Editing text removes the result and share link. Undo the edit to restore your

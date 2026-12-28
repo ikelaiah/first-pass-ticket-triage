@@ -28,6 +28,7 @@ export const DEADLINE_PHRASES = [
       /in \d{1,2} minutes/,
       /\bin (?:one|two|three|four|five|six|ten|fifteen|twenty|thirty|forty|forty-five|fifty|sixty|ninety|\d{1,3}) (?:hours?|minutes?)\b/,
       'in a few minutes',
+      /\b(?:one|two|three|five|ten|fifteen|twenty|thirty|forty-five|sixty|\d{1,2}) minutes? (?:left|remaining)\b/,
       'about to start',
       'starting in',
       'any minute',
