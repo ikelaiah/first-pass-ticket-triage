@@ -41,6 +41,6 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install DocSprout
-        run: python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.3.1.zip"
+        run: python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.21.3.zip"
       - name: Check documentation
         run: docsprout check

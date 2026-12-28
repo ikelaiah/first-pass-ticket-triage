@@ -25,6 +25,9 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.16.1: **Browser privacy controls.** The Content Security Policy blocks
+outgoing connections and form submissions. See [Privacy](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
+
 v0.16.0: **Deployment profile and correctness fixes.** The organisation config is
 now a single, replaceable deployment profile (`js/deployment.js`), shown in the
 UI footer and documented in [docs/deployment.md](docs/deployment.md). Five audit
