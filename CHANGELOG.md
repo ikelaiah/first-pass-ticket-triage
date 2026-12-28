@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.16.1] - 2026-12-28 — Browser privacy controls and documentation
+
+The browser now enforces a Content Security Policy that blocks outgoing
+connections and form submissions. Local documentation previews and CI use
+DocSprout 1.21.3. Documentation stays local.
+
 ## [0.16.0] - 2026-10-04 — Deployment profile and correctness fixes
 
 Makes explicit that the organisation configuration is a single, replaceable
