@@ -38,6 +38,14 @@ function matchModifier(doc, patterns) {
   return hit ? { quote: hit.quote, index: hit.start } : null;
 }
 
+// Keep all potential disclosures, including those described across sentences,
+// so a separate service recovery cannot suppress their assessment.
+export function exposureHits(doc) {
+  return scan(doc, [{ m: RISK_MODIFIERS.exposureActive }]).filter(
+    (hit) => !hit.negated && !accessIsNegated(doc, hit.start)
+  );
+}
+
 // The generic negation linker deliberately does not treat "one" as a linker:
 // "no one can work" must not cancel every later phrase in a clause. Modifiers
 // that describe access/exposure need this narrower guard for constructions such

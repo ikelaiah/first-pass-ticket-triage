@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.19.0] - 2026-12-28 — Mixed incidents and everyday language
+
+- Associate recovery updates with their subject and preserve independent
+  failures and active privacy disclosures.
+- Recognise public downloads, signed-out access and personal information
+  appearing in the wrong family's portal or printout.
+- Distinguish copied recipients and login exceptions from affected groups.
+- Exclude labelled training examples and hypothetical outages. Keep live
+  reports in quotations and independent reports alongside the example.
+- Recognise working paper fallbacks and distinguish falling attendance,
+  headcounts and notices on a platform from technical faults.
+- Add 38 challenge tickets, 24 recovery comparisons and 17 controls.
+
 ## [0.18.0] - 2026-12-28 — Context-aware evidence detection
 
 - Distinguish affected people from recipients, unaffected groups and staff

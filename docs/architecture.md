@@ -16,6 +16,14 @@ These rules match specific phrases and clause boundaries. They can miss
 unusual wording or link unrelated facts in a long sentence. Review mixed
 incidents individually and confirm the current impact with the requester.
 
+Labelled examples, hypothetical failures and recoveries are filtered in
+that order. The recovery check compares configured system names, common
+equipment terms and nearby references with the positions of symptoms and
+possible disclosures. If independent evidence remains, resolved spans stay
+in the ledger and are excluded from scoring. Standalone recoveries retain
+the existing resolved policy. Pronouns and multiple faults affecting the
+same service can still require human review.
+
 ## Pipeline
 
 ```text

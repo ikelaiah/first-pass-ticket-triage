@@ -104,8 +104,15 @@ export function detectSystems(doc, config = deploymentProfile) {
     // A healthy comparison cannot lend a shared instance or a failure floor
     // to the separate device/service that the ticket reports as broken.
     if (
-      /^\s+(?:is|was|remains) (?:fine|healthy|unaffected|working (?:perfectly|normally|fine)|operating normally)\b/.test(
+      /^\s+(?:(?:has )?passed (?:all )?(?:health checks|diagnostics)|(?:is|was|remains) (?:fine|healthy|unaffected|working (?:perfectly|normally|fine)|(?:running|operating) normally))\b/.test(
         doc.text.slice(hit.end, hit.end + 48)
+      )
+    )
+      continue;
+    // A communication channel used to post a notice is not itself affected.
+    if (
+      /\b(?:put|posted|shared|published) (?:a|the|an) (?:notice|message|announcement|update) (?:on|via|in)\s*$/.test(
+        doc.text.slice(Math.max(0, hit.start - 64), hit.start)
       )
     )
       continue;

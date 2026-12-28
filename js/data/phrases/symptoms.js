@@ -43,6 +43,7 @@ export const SYMPTOMS = [
     severity: 3,
     m: [
       /\bcan (?:log in|sign in)\b[^.;!?]{0,48}\bexcept (?:me|the (?:principal|teacher|requester))\b/,
+      /\beveryone except (?:me|the (?:principal|teacher|requester)) can (?:log in|sign in)\b/,
       'can not log in',
       'can not log into',
       'can not login',
@@ -921,7 +922,7 @@ export const SYMPTOMS = [
       'not received',
       'has not been received',
       'have not been received',
-      'no data',
+      /\bno data\b(?! (?:breach|leak|loss|exposure)\b)/,
       'nothing came through',
       'absent from',
       'not recorded',
@@ -1150,6 +1151,7 @@ export const SYMPTOMS = [
     severity: 0.5,
     m: [
       /\b(?:change|update|edit|correct) (?:my |the |our )?email signature\b/,
+      /\b(?:add|remove|edit|update|change|correct) [^.;!?]{0,48}\b(?:training (?:manual|guide)|handbook|fictional example|sample text)\b/,
       'cosmetic',
       'typo',
       'spelling mistake',

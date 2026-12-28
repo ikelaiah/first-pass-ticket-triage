@@ -624,6 +624,240 @@ schoolCase(
   (r) => ok(r.risks.payroll)
 );
 
+group('Challenge — Public medical records');
+// Unauthorised access is live, even for one student.
+schoolCase('One student’s medical records are publicly accessible.', 'P1', null, (r) =>
+  ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  'One student’s medical records are publicly accessible. The printer is working again.',
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  'The printer is working again. One student’s medical records are publicly accessible.',
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  'I opened the link in a private window without signing in. It shows a pupil’s asthma plan and home address. The link still works.',
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  'Anyone with the link can download the entire student medical register right now. No login needed.',
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  'Medical records are not publicly accessible anymore on the old site. They are publicly accessible on the new site right now.',
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+
+group('Challenge — Cross-family access');
+// A parent can currently read another family’s information.
+schoolCase("Parents can see other families' financial records.", 'P1', null, (r) =>
+  ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  'I signed in as a parent. The invoice on my screen belongs to a family I have never met. I can still download it.',
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  "On the parent portal I can only see my own child. When I click Print, the PDF contains every child's medical notes. This is still happening.",
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+schoolCase(
+  'My daughter is in Year 2. My parent portal is showing me a Year 6 boy’s name, DOB and home address instead. I have no connection to him.',
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+
+group('Challenge — Critical system failure');
+// Edumate or Aurion has a confirmed current failure without a workaround.
+schoolCase('Edumate is down. No workaround.', 'P1');
+schoolCase('Edumate was down yesterday. It is still down. No workaround.', 'P1');
+schoolCase('Edumate is down. No workaround. The Wi-Fi issue is resolved.', 'P1');
+schoolCase('Edumate is down again after the reboot. No workaround.', 'P1');
+schoolCase(
+  'Aurion is down. Nobody can run payroll. Bank cutoff in 20 minutes. No workaround.',
+  'P1'
+);
+schoolCase(
+  'We fixed the printer. It is working again. Aurion is down. Nobody can run payroll. Bank cutoff in 20 minutes. No workaround.',
+  'P1'
+);
+
+group('Challenge — Outage with fallback');
+// All schools are affected, with an effective workaround and time to recover.
+schoolCase(
+  'Canvas is down across all 19 schools. We have a workaround. Classes can continue on paper all week.',
+  'P2',
+  'all-schools',
+  (r) => eq(r.eightFacets.u7Workaround.workaround, 'yes')
+);
+schoolCase(
+  'Canvas is down across all 19 schools. Teachers have switched to printed packs. Lessons are running normally and we can keep this up all week.',
+  'P2',
+  'all-schools',
+  (r) => eq(r.eightFacets.u7Workaround.workaround, 'yes')
+);
+schoolCase(
+  'Canvas is down across all 19 schools. We have a workaround. Classes can continue on paper all week. The photocopier is working again.',
+  'P2',
+  'all-schools',
+  (r) => eq(r.eightFacets.u7Workaround.workaround, 'yes')
+);
+
+group('Challenge — Single user');
+// One person is blocked. Other users and services are unaffected.
+schoolCase('I cannot log in to Canvas today.', 'P3', 'individual');
+schoolCase(
+  'All 19 schools were copied on this email. I cannot log in to Canvas today. Only my account is affected.',
+  'P3',
+  'individual'
+);
+schoolCase(
+  'The principal forwarded this to all schools for awareness. I cannot log in to Canvas today. Only my account is affected.',
+  'P3',
+  'individual'
+);
+schoolCase('Everyone except me can log in to Canvas. I am locked out.', 'P3', 'individual');
+schoolCase('Canvas is down for me only. My colleagues are all signed in.', 'P3', 'individual');
+schoolCase('One teacher cannot print. Edumate is fine.', 'P3', 'individual');
+schoolCase(
+  'One teacher cannot print. Edumate was down yesterday but is working again.',
+  'P3',
+  'individual'
+);
+schoolCase(
+  'One teacher cannot print. Edumate passed all health checks this morning and is running normally.',
+  'P3',
+  'individual'
+);
+
+group('Challenge — Documentation and simulations');
+// Only a routine documentation edit is requested. No incident is in progress.
+schoolCase('Please correct a typo in the staff handbook. No deadline.', 'P4');
+schoolCase(
+  'Please correct a typo in the staff handbook. The example reads “Canvas is down across all 19 schools. No workaround.” This is a fictional example.',
+  'P4'
+);
+schoolCase(
+  'For a tabletop exercise please add this scenario to the training manual: Aurion is down on payday. Nobody can run payroll. No live incident.',
+  'P4'
+);
+schoolCase(
+  'The training guide says “parents can see other families’ financial records”. Please remove that fictional example. No data breach has occurred.',
+  'P4'
+);
+schoolCase('Please change my email signature. My job title is now Payroll Manager.', 'P4');
+
+group('Challenge — No support request');
+// No live technical incident or actionable support request is reported.
+schoolCase('If Canvas goes down tomorrow, nobody will be able to teach.', null);
+schoolCase('Suppose Edumate were to go offline next week, would we cope?', null);
+schoolCase('The cat is missing. Everyone at school received an email about it.', null);
+schoolCase(
+  'Our school cat is missing. The principal put a notice on Canvas. Everyone is looking for her.',
+  null
+);
+schoolCase('The school choir is down to one singer. Everyone at school is sad.', null);
+schoolCase(
+  'The principal said our attendance is down across all 19 schools because of flu. Everyone is worried.',
+  null
+);
+
+group('Recovery controls — unrelated equipment updates');
+
+const incidents = [
+  ['One student’s medical records are publicly accessible.', 'P1'],
+  ["Parents can see other families' financial records.", 'P1'],
+  ['Edumate is down. No workaround.', 'P1'],
+  ['Aurion is down. Nobody can run payroll. Bank cutoff in 20 minutes. No workaround.', 'P1'],
+  [
+    'Canvas is down across all 19 schools. We have a workaround. Classes can continue on paper all week.',
+    'P2'
+  ],
+  ['I cannot log in to Canvas today.', 'P3']
+];
+for (const [incident, priority] of incidents) {
+  for (const update of ['working again', 'fixed', 'back online', 'fine']) {
+    schoolCase(incident + ' The printer is ' + update + '.', priority, null, (r) =>
+      eq(r.decisionContext.status, 'active-or-unspecified')
+    );
+  }
+}
+
+group('Incident boundaries and counterexamples');
+
+schoolCase('Edumate is down. Edumate is working again.', 'P4', null, (r) =>
+  eq(r.decisionContext.status, 'resolved')
+);
+schoolCase(
+  'Edumate is down. It is working again. One teacher cannot print.',
+  'P3',
+  'individual',
+  (r) => ok(r.evidenceFacts.some((f) => f.temporal === 'resolved' && f.quote === 'edumate is down'))
+);
+schoolCase('The printer is working again, Edumate is down.', 'P1');
+schoolCase(
+  'The printer is working again. I opened the link in a private window without signing in. It shows a pupil’s asthma plan and home address.',
+  'P1',
+  null,
+  (r) => ok(r.riskModifiers.exposureActive)
+);
+schoolCase('The principal says "Edumate is down. No workaround."', 'P1');
+schoolCase(
+  'Please update the training guide. The example reads "Canvas is down." Edumate is down.',
+  'P1'
+);
+schoolCase('If anyone with the link can download medical records, call us.', null, null, (r) =>
+  eq(r.riskModifiers.exposureActive, false)
+);
+schoolCase('If Canvas goes down tomorrow, call us. Edumate is down.', 'P1');
+schoolCase('Everyone except me cannot log in to Canvas.', 'P1', 'corporation-wide');
+schoolCase('All 19 schools were copied on this email. Edumate is down.', 'P1');
+schoolCase(
+  'Canvas is down across all 19 schools. Teachers switched to printed packs. Lessons are not running normally.',
+  'P1',
+  'all-schools',
+  (r) => eq(r.workaround, 'unknown')
+);
+schoolCase(
+  'The attendance system is down across all 19 schools. No workaround.',
+  'P1',
+  'all-schools'
+);
+schoolCase('The school attendance rate is down by 5%.', null);
+schoolCase('No data breach has occurred.', null, null, (r) =>
+  eq(r.riskModifiers.exposureActive, false)
+);
+
+schoolCase('Medical records are publicly accessible. The projector is working again.', 'P1');
+schoolCase(
+  'Medical records are publicly accessible. The privacy issue is resolved.',
+  'P4',
+  null,
+  (r) => eq(r.decisionContext.status, 'resolved')
+);
+test('Showing my own address does not imply cross-family disclosure', () => {
+  const r = P('My parent portal shows me my own home address instead of my mobile number.');
+  eq(r.riskModifiers.exposureActive, false);
+  ok(r.suggestedPriority !== 'P1');
+});
+
 group('Reviewed assessments');
 
 test('unassessed output never presents an internal priority as a recommendation', () => {
