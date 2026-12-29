@@ -30,6 +30,10 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.28.0 — **Service attribution**
+
+First Pass now separates healthy service mentions from unrelated faults. “Edumate is working. One teacher cannot print.” and “PeopleSoft is online. One lecturer cannot print.” both produce P3 under their respective profiles.
+
 v0.27.0 — **Accessibility and keyboard navigation**
 
 Use Tab at the top of the page to jump to the ticket, institution settings or historical evaluation. The **More** menu now supports keyboard navigation, Escape and direct access to ticket editing and evaluation. Priority labels have stronger contrast.

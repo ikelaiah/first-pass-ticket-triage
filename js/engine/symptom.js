@@ -28,7 +28,7 @@ export function symptomLabel(id) {
 /**
  * @returns {{
  *   symptom, label, severity, all, evidence,
- *   hasFailure, isOutage, isDataIssue, isDegraded
+ *   failureHits, hasFailure, isOutage, isDataIssue, isDegraded
  * }}
  */
 export function detectSymptom(doc, mentions = []) {
@@ -55,6 +55,8 @@ export function detectSymptom(doc, mentions = []) {
     label: primary ? primary.label : 'Not identified',
     severity: primary ? primary.severity : SEVERITY.NONE,
     all,
+    // Keep positions even when identical symptom labels are deduplicated for display.
+    failureHits: positive.filter((hit) => hit.entry.severity >= SEVERITY.FAILURE),
     hasFailure: all.some((s) => s.severity >= SEVERITY.FAILURE),
     isOutage: all.some((s) => s.severity >= SEVERITY.OUTAGE),
     isDataIssue: all.some((s) => s.severity === SEVERITY.DATA),

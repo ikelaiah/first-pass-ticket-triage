@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.28.0] - 2026-12-29 — Service attribution
+
+First Pass now separates healthy service mentions from unrelated faults. “Edumate is working. One teacher cannot print.” and “PeopleSoft is online. One lecturer cannot print.” both produce P3 under their respective profiles.
+
 ## [0.27.0] - 2026-12-29 — Accessibility and keyboard navigation
 
 Use Tab at the top of the page to jump to the ticket, institution settings or historical evaluation. The **More** menu now supports keyboard navigation, Escape and direct access to ticket editing and evaluation. Priority labels have stronger contrast.

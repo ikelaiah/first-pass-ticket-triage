@@ -19,7 +19,7 @@
 import { createDocument, has } from './negation.js';
 import { createEvidenceLedger } from './evidence.js';
 import { deploymentProfile } from '../deployment.js';
-import { detectSystems, failingService } from '../data/systems.js';
+import { detectSystems, failingService, affectedSystems } from '../data/systems.js';
 import { extractScopeEvidence, projectScope, scopeLabel, scopeDefinition } from './scope.js';
 import { extractWorkaroundEvidence, projectWorkaround, workaroundLabel } from './workaround.js';
 import { detectDeadline, deadlineLabel } from './deadline.js';
@@ -81,8 +81,9 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
 
   // --- evidence ---------------------------------------------------------
   const decisionContext = detectDecisionContext(doc);
-  const systemResult = detectSystems(doc, profile);
-  const symptom = detectSymptom(doc, systemResult.mentions);
+  const detectedSystems = detectSystems(doc, profile);
+  const symptom = detectSymptom(doc, detectedSystems.mentions);
+  const systemResult = affectedSystems(doc, detectedSystems, symptom);
   const recoverability = detectRecoverability(doc);
 
   const scopeEvidence = extractScopeEvidence(doc, evidenceLedger, profile);

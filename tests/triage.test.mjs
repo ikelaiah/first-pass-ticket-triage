@@ -1548,6 +1548,50 @@ test('Replay respects historical windows and excludes source details from result
   eq(evaluateRow({ ...sample, level: 'secondary' }, 0, true, config, '2026-03-01').custom, false);
 });
 
+group('Attributing failures to services');
+for (const { name, person, profile } of [
+  { name: 'Edumate', person: 'teacher', profile: deploymentProfile },
+  { name: 'PeopleSoft', person: 'lecturer', profile: tertiaryProfile }
+]) {
+  for (const statement of [
+    name + ' is working.',
+    name + ' is online.',
+    name + ' is up.',
+    'I checked ' + name + '.'
+  ]) {
+    test(statement + ' One ' + person + ' cannot print.', () => {
+      const r = analyse(statement + ' One ' + person + ' cannot print.', {}, profile);
+      eq(r.suggestedPriority, 'P3');
+      eq(r.system, null);
+      eq(r.scope, 'individual');
+      ok(!r.chain.modifiers.some((m) => m.id.startsWith('system.')));
+    });
+  }
+  test(name + ' retains real outages with a separate printer incident', () => {
+    for (const t of [
+      'One ' + person + ' cannot print. ' + name + ' is down.',
+      name + ' is down. My printer is down.',
+      name + '. It is down.'
+    ]) {
+      eq(analyse(t, {}, profile).suggestedPriority, 'P1');
+    }
+  });
+}
+test('A noncritical product competes for the same fault', () => {
+  const r = P('I checked Edumate and the library catalogue is down.');
+  ok(!r.chain.modifiers.some((m) => m.id === 'system.sis-failure'));
+});
+test('Coordinated products and repeated outages keep the strongest applicable minimum', () => {
+  for (const t of ['Edumate and Tyro are down.', 'Tyro is down. Edumate is down.'])
+    eq(P(t).suggestedPriority, 'P1');
+});
+test('Healthy shared instance cannot widen an unrelated device fault', () => {
+  const r = P('Canvas is online. One teacher cannot print.');
+  eq(r.scope, 'individual');
+  eq(r.suggestedPriority, 'P3');
+  eq(r.system, null);
+});
+
 export function runTests() {
   const passed = results.filter((r) => r.pass).length;
   const failed = results.length - passed;

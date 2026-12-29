@@ -112,6 +112,9 @@ export function detectSystems(doc, config = deploymentProfile) {
     // A healthy comparison cannot lend a shared instance or a failure floor
     // to the separate device/service that the ticket reports as broken.
     if (
+      /^\s+(?:itself )?(?:is|was|remains) (?:working|up|online)\b(?=\s*(?:$|[.,;!?\n]|but\b|and\b|while\b|however\b))/.test(
+        doc.text.slice(hit.end)
+      ) ||
       /^\s+(?:itself )?(?:team (?:has been|was) asked for (?:advice|help)|(?:has )?passed (?:all )?(?:health checks|diagnostics)|(?:is|was|remains) (?:not (?:down|offline|unavailable)(?! (?:only|just)\b)|fine|healthy|unaffected|working (?:perfectly|normally|fine)|(?:running|operating) normally))\b/.test(
         doc.text.slice(hit.end, hit.end + 48)
       )
@@ -166,6 +169,10 @@ export function detectSystems(doc, config = deploymentProfile) {
     (a, b) => b.count - a.count || a.firstIndex - b.firstIndex
   );
 
+  return summarise(systems);
+}
+
+function summarise(systems) {
   const mentions = systems.flatMap((s) => s.mentions);
 
   return {
@@ -190,44 +197,76 @@ export function detectSystems(doc, config = deploymentProfile) {
   };
 }
 
-/**
- * The failure floor of the system *actually failing*, not merely mentioned.
- *
- * System matching deliberately ignores negation, so a benign mention
- * ("Edumate is fine, but Tyro payments are failing") must not lend Edumate's
- * P1 floor to a Tyro failure. For each failure/outage symptom, this finds the
- * floored system mention closest to it and attributes that floor. When no
- * floored system is near a failure, there is no floor.
- *
- * @param {any} systemResult  result of detectSystems()
- * @param {any} symptom       result of detectSymptom()
- * @returns {string|null} the floor of the failing system, or null
- */
+/** Associate each fault before applying criticality, shared tenancy or a minimum.
+ * A nearby product with no floor competes on equal terms with a critical service. */
+export function affectedSystems(doc, detected, symptom) {
+  if (!symptom.hasFailure || !detected.mentions.length) return detected;
+  const affected = new Set();
+  for (const hit of symptom.failureHits) {
+    const clause = doc.clauses[hit.clauseIndex];
+    const previous = doc.clauses[hit.clauseIndex - 1];
+    const heading = previous && detected.mentions.some((m) => previous.text.trim() === m.quote);
+    const continuation =
+      heading || /^\s*(?:it|this service|the system|is still|remains)\b/.test(clause.text);
+    let nearest = Infinity;
+    let matches = [];
+    for (const mention of detected.mentions) {
+      const within = mention.start >= clause.start && mention.start < clause.end;
+      if (
+        !within &&
+        !(
+          continuation &&
+          previous &&
+          mention.start >= previous.start &&
+          mention.start < previous.end
+        )
+      )
+        continue;
+      const gap =
+        mention.end <= hit.start
+          ? doc.text.slice(mention.end, hit.start)
+          : doc.text.slice(hit.end, mention.start);
+      if (/\b(?:printer|copier|laptop|projector|scanner)\b/.test(gap)) continue;
+      if (
+        /\b(?:checked|tested|logged into|reviewed)\s*$/.test(doc.text.slice(0, mention.start)) &&
+        /^\s*(?:,|and)\s+\w/.test(gap)
+      )
+        continue;
+      const distance = Math.max(0, hit.start - mention.end, mention.start - hit.end);
+      if (distance < nearest) {
+        matches = [];
+        nearest = distance;
+      }
+      if (distance === nearest) matches.push(mention);
+    }
+    for (const mention of matches) {
+      affected.add(mention);
+      // A coordinated subject shares the plural predicate.
+      if (/^are /.test(hit.quote)) {
+        for (const other of detected.mentions) {
+          if (
+            other.end < mention.start &&
+            /^\s+and\s+$/.test(doc.text.slice(other.end, mention.start))
+          )
+            affected.add(other);
+        }
+      }
+    }
+  }
+  return summarise(
+    detected.systems.filter((system) => system.mentions.some((m) => affected.has(m)))
+  );
+}
+
 export function failingFloor(systemResult, symptom) {
   return failingService(systemResult, symptom)?.failureFloor || null;
 }
 export function failingService(systemResult, symptom) {
-  if (!systemResult || !symptom || !symptom.hasFailure) return null;
-  const failing = (symptom.all || []).filter((s) => s.severity >= 2);
-  if (!failing.length) return null;
-
-  const floored = (systemResult.mentions || []).filter((m) => m.failureFloor);
-  if (!floored.length) return null;
-
-  let best = null;
-  let bestDistance = Infinity;
-  for (const mention of floored) {
-    for (const sym of failing) {
-      // Distance between the system mention and the failure wording. Overlap
-      // (0) is closest; a distant mention is a weaker attribution.
-      const distance = Math.max(0, Math.max(mention.start - sym.index, sym.index - mention.end));
-      if (distance < bestDistance || (distance === bestDistance && mention.failureFloor === 'P1')) {
-        bestDistance = distance;
-        best = mention;
-      }
-    }
-  }
-  return best;
+  if (!symptom?.hasFailure) return null;
+  const mentions = systemResult?.mentions || [];
+  return (
+    mentions.find((m) => m.failureFloor === 'P1') || mentions.find((m) => m.failureFloor) || null
+  );
 }
 
 /** Human-readable list: "Canvas and Edumate". */

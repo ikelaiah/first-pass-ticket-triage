@@ -43,6 +43,14 @@ Use Ctrl+Enter or Command+Enter in the ticket to analyse it. Focus moves to Resu
 
 Service rules are numbered, fields have explicit labels and invalid unit counts or required dates receive focus. The preview announces both priorities. Clearing an evaluation returns focus to its file picker. The layout supports forced colours and narrow screens. Automated keyboard and contrast checks cannot establish full accessibility conformance.
 
+## Service attribution
+
+First Pass now separates healthy service mentions from unrelated faults. “Edumate is working. One teacher cannot print.” and “PeopleSoft is online. One lecturer cannot print.” both produce P3 under their respective profiles.
+
+For failure reports, First Pass checks the nearest named service within the relevant clause before applying shared service rules and minimum priorities. Repeated symptoms keep their positions. Direct continuations such as “It is still down” can refer back to the previous clause. Separate active failures retain the strongest applicable minimum.
+
+Review the identified service before acting. Long email chains and ambiguous references can still need clarification. Separate unrelated incidents into distinct tickets when possible.
+
 ## Choose an education profile
 
 Select **Schools (K–12)** for the default 19-school group or
