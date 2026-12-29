@@ -7,6 +7,16 @@ P1–P4 priority and explains the evidence behind it.
 Everything runs in your browser. Nothing is uploaded, stored or sent anywhere.
 See [PRIVACY.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
 
+## Institution policies
+
+Use **Institution settings** to configure a school group or university without editing code. Compare the current and proposed priority before applying changes. Import or export a JSON file to reuse the settings.
+
+Choose the education profile first. Set the institution name, reporting unit and count. Add a service by name and optional comma-separated aliases. Using a built-in name replaces its critical, shared and minimum settings. Critical services contribute to impact. Shared services can widen the affected population. Standard scoring applies unless you choose a failure minimum of P1 or P2.
+
+For one inclusive examination, enrolment or reporting window per service, enter both dates and a minimum. The stronger minimum applies on the device’s local assessment date. A confirmed failure without a working alternative triggers the rule. Review **Why this priority** for the service and active rule. Preview uses the original ticket without analyst overrides.
+
+Apply clears refinements after confirmation. Settings last until reload, profile switch or **Restore defaults**. Shared links exclude custom rules. Keep a settings export for reuse. Import validates the file and loads a draft for review. It never runs code. Use only public service names and check aliases for ambiguity.
+
 ## Choose an education profile
 
 Select **Schools (K–12)** for the default 19-school group or

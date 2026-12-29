@@ -19,7 +19,7 @@
 import { createDocument, has } from './negation.js';
 import { createEvidenceLedger } from './evidence.js';
 import { deploymentProfile } from '../deployment.js';
-import { detectSystems, failingFloor } from '../data/systems.js';
+import { detectSystems, failingService } from '../data/systems.js';
 import { extractScopeEvidence, projectScope, scopeLabel, scopeDefinition } from './scope.js';
 import { extractWorkaroundEvidence, projectWorkaround, workaroundLabel } from './workaround.js';
 import { detectDeadline, deadlineLabel } from './deadline.js';
@@ -405,13 +405,15 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
     const loginOnly =
       context.scopeResult.scope === 'individual' &&
       symptom.all.every((hit) => hit.id === 'authentication-failed');
+    const service = loginOnly ? null : failingService(systemResult, symptom);
     return applyTriagePolicy({
       impact,
       urgency: urgencyResult.urgency,
       evidence: policyEvidence({
         ...context,
         urgencyResult,
-        failureFloor: loginOnly ? null : failingFloor(systemResult, symptom)
+        failureFloor: service?.failureFloor || null,
+        localRule: service?.localRule
       })
     });
   }

@@ -5,6 +5,8 @@
  * DOM and `analyse()`. There is no network code here or anywhere else: the
  * ticket text never leaves this page.
  */
+import { settings } from './ui/settings.js';
+import { defaults, institution, bases } from './institution.js';
 import { buildHandoffText } from './ui/handoff.js';
 import { copyText } from './ui/clipboard.js';
 import { analyse as assess } from './engine/analyzer.js';
@@ -52,8 +54,13 @@ let profile =
     ? tertiaryProfile
     : deploymentProfile;
 let examples = EXAMPLES;
+let custom = null;
+let editor;
+function activeProfile() {
+  return custom ? institution(custom) : profile;
+}
 function analyse(text, overrides = {}) {
-  return assess(text, overrides, profile);
+  return assess(text, overrides, activeProfile());
 }
 
 const feedback = document.getElementById('input-status');
@@ -152,6 +159,7 @@ let previousReview = null;
 
 // Invalidate every projection together, including links created before analysis.
 function ticketChanged(replaceTicket = false) {
+  editor?.invalidate();
   if (replaceTicket) previousReview = null;
   else if (state.result && refine.isRefined()) {
     previousReview = { text: state.text, overrides: refine.read() };
@@ -219,6 +227,7 @@ async function shareLink() {
   shareHint.textContent = copied
     ? 'Link copied. Anyone with the link can read the ticket.'
     : 'Copy the link below manually. Anyone with the link can read the ticket.';
+  if (custom) shareHint.textContent += ' Custom settings are excluded.';
   if (!copied) {
     shareUrl.value = url;
     shareUrl.hidden = false;
@@ -333,15 +342,21 @@ function initTheme() {
 }
 
 function renderProfile() {
-  const university = profile === tertiaryProfile;
+  const university = profile === tertiaryProfile || profile.level === 'tertiary';
+  document.querySelector('#settings summary').textContent = custom
+    ? 'Institution settings · ' + profile.profileName
+    : 'Institution settings';
   profileSelect.value = university ? 'tertiary' : 'secondary';
   document.getElementById('profile-units').textContent = profile.units;
   dom.input.placeholder = university
     ? 'For example: Moodle is down in the Faculty of Science. No workaround.'
     : schoolPlaceholder;
-  const labels = university
-    ? ['One faculty', 'Multiple faculties', 'All faculties', 'University-wide']
-    : ['One school', 'Multiple schools', 'All schools', 'Corporation-wide'];
+  const labels =
+    profile.unit === 'campus'
+      ? ['One campus', 'Multiple campuses', 'All campuses', 'Institution-wide']
+      : university
+        ? ['One faculty', 'Multiple faculties', 'All faculties', 'University-wide']
+        : ['One school', 'Multiple schools', 'All schools', 'Corporation-wide'];
   ['one-school', 'multiple-schools', 'all-schools', 'corporation-wide'].forEach((key, i) => {
     document.querySelector('#refine-scope option[value="' + key + '"]').textContent = labels[i];
   });
@@ -359,18 +374,19 @@ function renderProfile() {
   }
 }
 
-function switchProfile() {
+function switchProfile(config, level) {
   if (
     (refine.isRefined() || previousReview) &&
     !window.confirm(
       'Switch education profiles? Your ticket text will stay, but the current refinements will be cleared.'
     )
   ) {
-    profileSelect.value = profile === tertiaryProfile ? 'tertiary' : 'secondary';
-    return;
+    profileSelect.value = profile.level || (profile === tertiaryProfile ? 'tertiary' : 'secondary');
+    return false;
   }
   const assessed = Boolean(state.result);
-  profile = profileSelect.value === 'tertiary' ? tertiaryProfile : deploymentProfile;
+  custom = config;
+  profile = custom ? institution(custom) : bases[level];
   ticketChanged(true);
   renderProfile();
   writeTicketToLocation('', profileSelect.value);
@@ -381,12 +397,21 @@ function switchProfile() {
     render(false);
     feedback.textContent = 'Reassessed using the ' + profile.profileName + ' profile.';
   } else updateRelevanceHint();
+  return true;
 }
 
 function init() {
   initTheme();
+  editor = settings(
+    profile === tertiaryProfile ? 'tertiary' : 'secondary',
+    activeProfile,
+    () => dom.input.value,
+    switchProfile
+  );
   renderProfile();
-  profileSelect.addEventListener('change', switchProfile);
+  profileSelect.addEventListener('change', () => {
+    if (switchProfile(null, profileSelect.value)) editor.load(defaults(profileSelect.value));
+  });
   renderDefinitions(dom.definitions);
   refine.reset();
   render(false);
