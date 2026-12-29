@@ -144,11 +144,16 @@ export function initReport(host, settings) {
       field('Local evaluation file', file),
       el('div', { class: 'actions' }, [
         button('Run evaluation', run),
-        button('Clear evaluation', reset)
+        button('Clear evaluation', () => {
+          reset();
+          file.focus();
+          status.textContent = 'Evaluation cleared.';
+        })
       ]),
       status,
       output
     ])
   );
+  host.querySelector('details').id = 'evaluation-panel';
   return reset;
 }

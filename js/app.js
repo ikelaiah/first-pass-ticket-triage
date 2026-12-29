@@ -408,6 +408,16 @@ function switchProfile(config, level) {
 
 function init() {
   initTheme();
+  for (const shortcut of document.querySelectorAll('[data-skip]')) {
+    shortcut.addEventListener('click', () => {
+      const host = document.getElementById(shortcut.getAttribute('data-skip'));
+      const panel = host.querySelector('details');
+      if (panel) {
+        panel.open = true;
+        panel.querySelector('summary').focus();
+      } else host.focus();
+    });
+  }
   editor = settings(
     profile === tertiaryProfile ? 'tertiary' : 'secondary',
     activeProfile,
@@ -471,7 +481,7 @@ function init() {
   dom.privacyToggle.addEventListener('click', togglePrivacy);
 
   dom.input.addEventListener('keydown', (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    if (!event.isComposing && (event.ctrlKey || event.metaKey) && event.key === 'Enter') {
       event.preventDefault();
       analyseFresh();
     }

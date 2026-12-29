@@ -112,29 +112,47 @@ export function askSection(result) {
 /** A sticky, keyboard-friendly index of the result panels. */
 export function jumpNav(result) {
   const sections = [
+    ['ticket-input', 'Edit ticket'],
     ['verdict', 'Verdict'],
     ...(result.nextAction ? [['next-action', 'Next action']] : []),
     ...(result.suggestedPriority ? [['why', 'Why this priority']] : []),
     ['eight', '8 Questions'],
     ['reply', 'Reply'],
     ['reviews-panel', 'Review decision'],
+    ['evaluation-panel', 'Evaluate tickets'],
     ['details', 'Details']
   ];
-  const more = el(
-    'select',
-    {
-      'aria-label': 'More result sections',
-      onChange: (event) => {
-        const id = event.target.value;
-        event.target.selectedIndex = 0;
-        if (id) goTo(id);
-      }
-    },
-    [
-      el('option', { value: '' }, 'More'),
-      ...sections.map(([id, label]) => el('option', { value: id }, label))
-    ]
-  );
+  const trigger = el('summary', { 'aria-label': 'More result sections' }, 'More');
+  const more = el('details', { class: 'more-sections' }, [
+    trigger,
+    el(
+      'div',
+      { class: 'more-choices' },
+      sections.map(([id, label]) =>
+        el(
+          'button',
+          {
+            type: 'button',
+            onClick: () => {
+              more.open = false;
+              goTo(id);
+            }
+          },
+          label
+        )
+      )
+    )
+  ]);
+  more.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && more.open) {
+      event.preventDefault();
+      more.open = false;
+      trigger.focus();
+    }
+  });
+  more.addEventListener('focusout', (event) => {
+    if (!more.contains(event.relatedTarget)) more.open = false;
+  });
   return el('nav', { class: 'jump-nav', 'aria-label': 'Jump to result section' }, [
     askQuestions(result).length ? jumpButton('ask', 'Ask') : jumpButton('verdict', 'Verdict'),
     jumpButton('refine-details', 'Refine'),

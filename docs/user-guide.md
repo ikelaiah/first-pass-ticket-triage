@@ -35,6 +35,14 @@ Record expected decisions independently before replay. Exact agreement divides m
 
 Choose **Clear evaluation** to cancel or discard a run. Changing profiles or applying settings also clears results. The downloaded report omits ticket text. Store the source data separately under your institution’s privacy rules.
 
+## Accessibility and keyboard navigation
+
+Use Tab at the top of the page to jump to the ticket, institution settings or historical evaluation. The **More** menu now supports keyboard navigation, Escape and direct access to ticket editing and evaluation. Priority labels have stronger contrast.
+
+Use Ctrl+Enter or Command+Enter in the ticket to analyse it. Focus moves to Result. Open **More** with Enter, move through the choices with Tab and activate one with Enter. Escape closes the list and returns focus to More.
+
+Service rules are numbered, fields have explicit labels and invalid unit counts or required dates receive focus. The preview announces both priorities. Clearing an evaluation returns focus to its file picker. The layout supports forced colours and narrow screens. Automated keyboard and contrast checks cannot establish full accessibility conformance.
+
 ## Choose an education profile
 
 Select **Schools (K–12)** for the default 19-school group or

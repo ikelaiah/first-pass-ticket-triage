@@ -30,6 +30,10 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.27.0 — **Accessibility and keyboard navigation**
+
+Use Tab at the top of the page to jump to the ticket, institution settings or historical evaluation. The **More** menu now supports keyboard navigation, Escape and direct access to ticket editing and evaluation. Priority labels have stronger contrast.
+
 v0.26.0 — **Historical ticket evaluation**
 
 Open **Evaluate historical tickets** above the priority matrix. Replay anonymised tickets locally or compare exported reviews. Download a sample and a report with exact agreement, missed P1 cases, per-level results, a confusion matrix and row numbers for mismatches.

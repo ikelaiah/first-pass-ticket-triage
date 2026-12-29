@@ -72,3 +72,16 @@ locally.
   page, and `CHANGELOG.md`.
 - Never add a network call, remote asset or ticket persistence to the
   application. The privacy scan will fail, correctly.
+
+## Keyboard and reflow checks
+
+For the optional browser regression suite, install Python Playwright in a
+development environment with `python3 -m pip install playwright` and
+`python3 -m playwright install chromium`. Run `python3 tests/accessibility.py`
+from the project root. Set `CHROMIUM` to an existing Chromium executable
+to use that installation instead. The test starts a temporary loopback server
+and checks the skip controls, keyboard activation, Escape, focus movement,
+validation and horizontal reflow at 320 and 1280 CSS pixels.
+
+Also check the light and dark themes, increased font sizes and the reading
+order with a screen reader. Automated checks cover only part of accessibility.

@@ -85,6 +85,8 @@ export function initReviews(host) {
     const reason = select([['', 'Select reason'], ...reasons.map((v) => [v, v])]);
     reason.disabled = true;
     let saved = null;
+    status.id = 'review-status';
+    reason.setAttribute('aria-describedby', status.id);
     const save = button('Save review', () => {
       try {
         const record = reviewRecord(result, level, choices.value, reason.value);
@@ -97,10 +99,13 @@ export function initReviews(host) {
         status.textContent = 'Saved in this tab. ' + suggested + ' → ' + record.decision + '.';
       } catch (error) {
         status.textContent = error.message;
+        reason.setAttribute('aria-invalid', 'true');
         reason.focus();
       }
     });
+    reason.onchange = () => reason.removeAttribute('aria-invalid');
     choices.onchange = () => {
+      reason.removeAttribute('aria-invalid');
       reason.disabled = choices.value === suggested;
       status.textContent = '';
     };

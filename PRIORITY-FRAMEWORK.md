@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.26.0 — Historical ticket evaluation
+**Release:** v0.27.0 — Accessibility and keyboard navigation
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 

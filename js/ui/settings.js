@@ -8,6 +8,13 @@ export function settings(level, current, text, apply) {
   const name = input(),
     count = input('', 'number'),
     unit = el('select');
+  count.min = '1';
+  count.max = '999';
+  count.required = true;
+  name.required = true;
+  name.minLength = 2;
+  name.maxLength = 80;
+  let sequence = 0;
   const rules = el('div'),
     notice = el('p', { role: 'status' }),
     preview = el('div', { class: 'tool-grid' });
@@ -20,6 +27,9 @@ export function settings(level, current, text, apply) {
   function add(r) {
     const title = input(r?.name),
       aliases = input(r?.aliases.join(', '));
+    title.required = true;
+    title.minLength = 2;
+    title.maxLength = 80;
     const critical = el('input', { type: 'checkbox', checked: r?.critical }),
       shared = el('input', { type: 'checkbox', checked: r?.shared });
     const minimum = select([['', 'Standard scoring'], ...levels], r?.minimum);
@@ -37,8 +47,12 @@ export function settings(level, current, text, apply) {
     ]);
     function visibility() {
       dates.hidden = !period.value;
+      start.disabled = end.disabled = dates.hidden;
+      start.required = end.required = Boolean(period.value);
+      end.min = start.value;
     }
     period.onchange = visibility;
+    start.onchange = visibility;
     visibility();
     const read = () => ({
       name: title.value,
@@ -55,7 +69,7 @@ export function settings(level, current, text, apply) {
       seasonal: seasonal.value
     });
     const row = el('fieldset', {}, [
-      el('legend', {}, 'Service rule'),
+      el('legend', {}, 'Service rule ' + ++sequence),
       el('div', { class: 'tool-grid' }, [
         field('Application name', title),
         field('Aliases, comma separated', aliases),
@@ -90,6 +104,7 @@ export function settings(level, current, text, apply) {
     );
     unit.value = config.unit;
     rows.clear();
+    sequence = 0;
     rules.replaceChildren();
     config.services.forEach(add);
     invalidate();
@@ -104,6 +119,12 @@ export function settings(level, current, text, apply) {
   });
   function run(action) {
     try {
+      const invalid = panel.querySelector(':invalid');
+      if (invalid) {
+        invalid.reportValidity();
+        invalid.focus();
+        return;
+      }
       const draft = read();
       action(draft, institution(draft));
     } catch (error) {
@@ -122,7 +143,12 @@ export function settings(level, current, text, apply) {
         ]);
       })
     );
-    notice.textContent = 'Preview uses the original ticket without manual refinements.';
+    notice.textContent =
+      'Current ' +
+      preview.children[0].querySelector('p').textContent +
+      ', proposed ' +
+      preview.children[1].querySelector('p').textContent +
+      '. Preview excludes manual refinements.';
   }
   file.onchange = async () => {
     try {
