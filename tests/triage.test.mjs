@@ -1461,6 +1461,34 @@ test('Invalid or ambiguous settings cannot be applied', () => {
     ok(rejects(() => institution({ ...config, ...patch })));
 });
 
+import { reviewRecord } from '../js/ui/reviews.js';
+group('Local reviews');
+test('Review excludes source text, profile and identifying evidence', () => {
+  const record = reviewRecord(
+    { ...P('I cannot log in to Canvas.'), profileName: 'Secret' },
+    'secondary',
+    'P1',
+    'Scope'
+  );
+  eq(Object.keys(record).sort().join(','), 'decision,level,reason,suggested');
+  eq(record.reason, 'Scope');
+});
+test('Agreement needs no explanation', () => {
+  const r = university('One lecturer cannot log in to Moodle.');
+  eq(reviewRecord(r, 'tertiary', r.suggestedPriority, '').reason, 'Agreed');
+});
+test('Unassessed is distinct from P4 and review leaves original unchanged', () => {
+  const r = P('Lunch at noon');
+  eq(reviewRecord(r, 'secondary', 'P4', 'Other').suggested, 'Unassessed');
+  eq(r.suggestedPriority, null);
+});
+test('Reject free text or missing correction reasons', () => {
+  const r = P('Edumate is down.');
+  for (const reason of ['', 'Student name'])
+    ok(rejects(() => reviewRecord(r, 'secondary', 'P4', reason)));
+  ok(rejects(() => reviewRecord(r, 'tertiary', 'P5', 'Other')));
+});
+
 export function runTests() {
   const passed = results.filter((r) => r.pass).length;
   const failed = results.length - passed;

@@ -181,3 +181,12 @@ will not record ticket content, because ticket content is never sent to it.
 If you find anything in this repository that contradicts this document — any code path
 that transmits, stores or persists ticket content — treat it as a defect and raise it.
 The privacy position is the point of the tool, not a feature of it.
+
+## Settings and decision reviews
+
+Settings and reviews live in page memory until reload. Exporting writes a
+JSON file to the device. Settings contain institution and service names.
+Review exports contain the education level, displayed suggestion, decision
+and reason category. Neither export includes the ticket. Review records
+survive clearing an individual ticket. Delete them with **Clear reviews**.
+Downloaded copies must be removed separately.

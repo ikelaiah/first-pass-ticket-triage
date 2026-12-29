@@ -1,6 +1,6 @@
 {
   "name": "first-pass-triage",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
   "type": "module",
   "description": "Explainable P1–P4 ticket triage for application support staff and IT specialists in secondary and tertiary education.",

@@ -1,3 +1,4 @@
+import { initReviews } from './ui/reviews.js';
 /**
  * Application wiring.
  *
@@ -106,7 +107,9 @@ function syncRefineSummary() {
   }
 }
 
+const showReviews = initReviews(document.getElementById('reviews'));
 function render(refined) {
+  showReviews(state.result, profileSelect.value);
   dom.shareBtn.textContent = refined ? 'Share original ticket' : 'Share Link';
   document.getElementById('share-scope').hidden = !refined;
   document.getElementById('edit-warning').hidden = !refined;

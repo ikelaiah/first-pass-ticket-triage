@@ -30,6 +30,10 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.25.0 — **Local decision reviews**
+
+Use **More → Review decision** to record agreement or a corrected P1–P4 decision, including Unassessed. Review counts, corrections and a JSON export stay under the analyst’s control.
+
 v0.24.0 — **Institution policies**
 
 Use **Institution settings** to configure a school group or university without editing code. Compare the current and proposed priority before applying changes. Import or export a JSON file to reuse the settings.

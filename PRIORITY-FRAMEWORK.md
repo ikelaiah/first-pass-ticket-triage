@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.24.0 — Institution policies
+**Release:** v0.25.0 — Local decision reviews
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 

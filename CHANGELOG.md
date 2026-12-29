@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.25.0] - 2026-12-29 — Local decision reviews
+
+Use **More → Review decision** to record agreement or a corrected P1–P4 decision, including Unassessed. Review counts, corrections and a JSON export stay under the analyst’s control.
+
 ## [0.24.0] - 2026-12-29 — Institution policies
 
 Use **Institution settings** to configure a school group or university without editing code. Compare the current and proposed priority before applying changes. Import or export a JSON file to reuse the settings.
