@@ -53,13 +53,18 @@ export function safeguardingHits(doc) {
   const restrictions = scanPositive(doc, [
     {
       m: [
+        /\b(?:court order|parenting order) (?:says|states) (?:dad|mum|mom|father|mother|the parent) (?:must not|can not|is not allowed to) (?:collect|pick up)\b/,
         /\b(?:court order|parenting order) (?:bars|prohibits|prevents) [^.;!?]{1,60}\b(?:collecting|collect|picking up|contact)\b/
       ]
     }
   ]);
   if (restrictions.length) {
     const releases = scanPositive(doc, [
-      { m: [/\b(?:about to (?:release|hand over)|collecting (?:him|her|the child) now)\b/] }
+      {
+        m: [
+          /\b(?:about to (?:release|hand over|let (?:him|her|the child) go with (?:him|her|them))|collecting (?:him|her|the child) now)\b/
+        ]
+      }
     ]);
     for (const release of releases) {
       const before = doc.text.slice(doc.clauses[release.clauseIndex].start, release.start);
@@ -69,7 +74,7 @@ export function safeguardingHits(doc) {
           (r) =>
             r.end <= release.start &&
             release.start - r.end <= 240 &&
-            /\b(?:still (?:has|lists|shows)[^.;!?]{0,35}approved|at the (?:gate|office|reception) now|still authorised)\b/.test(
+            /\b(?:still (?:has|lists|shows)[^.;!?]{0,35}approved|at (?:the )?(?:gate|office|reception)(?: now)?|still authorised)\b/.test(
               doc.text.slice(r.end, release.start)
             )
         )

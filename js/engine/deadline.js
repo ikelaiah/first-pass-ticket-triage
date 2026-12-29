@@ -5,6 +5,7 @@
  * appeared this morning" is a timestamp; "must be processed this afternoon"
  * is a deadline. The difference is tracked as `committed`.
  */
+import { COHORT_BLOCKED } from '../data/phrases/shared.js';
 import { createDocument, scanPositive } from './negation.js';
 import {
   DEADLINE_BUCKETS,
@@ -96,6 +97,7 @@ function bucketOfFragment(fragment) {
   const hits = scanPositive(mini, DEADLINE_PHRASES);
   let best = null;
   for (const hit of hits) {
+    if (hit.entry.requiresCohort) continue;
     const def = deadlineDefinition(hit.entry.v);
     if (!best || def.rank > best.def.rank) best = { def, hit };
   }
@@ -128,6 +130,7 @@ export function detectDeadline(doc) {
   }
 
   for (const hit of scanPositive(doc, DEADLINE_PHRASES)) {
+    if (hit.entry.requiresCohort && !scanPositive(doc, [{ m: [COHORT_BLOCKED] }]).length) continue;
     const def = deadlineDefinition(hit.entry.v);
     const clause = doc.clauses[hit.clauseIndex];
     const clauseText = clause ? clause.text : doc.text;

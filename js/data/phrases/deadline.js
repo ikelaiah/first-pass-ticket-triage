@@ -17,6 +17,12 @@ export const DEADLINE_BUCKETS = [
 
 export const DEADLINE_PHRASES = [
   {
+    m: [/\b(?:exam|final|examination) is (?:live|underway|in progress)\b/],
+    v: 'now',
+    label: 'live exam cohort blocked',
+    requiresCohort: true
+  },
+  {
     m: [
       /(?<!\bfor )(?<!\bby )(?<!\buntil )(?<!\bis )(?<!\bare )(?<!\bwas )(?<!\bwere )(?<!\bhas )(?<!\bhave )(?<!\bam )(?<!\bfrom )\bnow\b/,
       'right now',

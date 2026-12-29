@@ -1,4 +1,5 @@
 import {
+  PUBLIC_ACCESS,
   PEER_ACCESS,
   UNSAFE_PICKUP,
   ACCOUNT_INTRUSION,
@@ -72,9 +73,20 @@ function mask(doc, spans, excluded) {
 
 function examples(text) {
   const spans = [];
+  // Mask only the incident term in an instructional question, preserving later live reports.
+  for (const m of text.matchAll(
+    /\bhow (?:do|should|can) (?:i|we) report (?:a |an )?(compromised account|data breach|security incident)\?(?=[^.!?]{0,100}\btraining (?:page|guide|manual|material)\b[^.!?]{0,70}\bno (?:current|live|actual) incident\b)/g
+  )) {
+    const end = m.index + m[0].length - 1;
+    spans.push({ instructional: true, start: end - m[1].length, end, temporal: 'hypothetical' });
+  }
   for (const m of text.matchAll(/"[^"]{1,600}"/g)) {
     const before = text.slice(Math.max(0, m.index - 90), m.index);
     if (
+      (/\bslide (?:reads|says|shows)\s*:?\s*$/.test(before) &&
+        /^[.!]?\s*(?:that is|that's|this is|it is) (?:a |an )?(?:demo|example|simulation)\b/.test(
+          text.slice(m.index + m[0].length)
+        )) ||
       /\b(?:example|sample) (?:error|message|text|scenario)\s*:\s*$/.test(before) ||
       /\b(?:example|sample|scenario|training (?:guide|manual)|handbook) (?:reads|says|states|shows|is)\s*:?\s*$/.test(
         before
@@ -106,7 +118,13 @@ function background(doc) {
   const spans = [];
   for (const [index, clause] of doc.clauses.entries()) {
     // Mask just the conditional claim. An actual incident can follow the comma.
-    for (const pattern of [PEER_ACCESS, UNSAFE_PICKUP, ACCOUNT_INTRUSION, CONNECTION_LOSS]) {
+    for (const pattern of [
+      PUBLIC_ACCESS,
+      PEER_ACCESS,
+      UNSAFE_PICKUP,
+      ACCOUNT_INTRUSION,
+      CONNECTION_LOSS
+    ]) {
       const hit = pattern.exec(clause.text);
       if (!hit) continue;
       // A bare verification question is uncertain. Keep assertions followed
@@ -245,8 +263,10 @@ function independentRecoveries(doc, original, profile) {
 
 export function isolateCurrentEvidence(original, profile = deploymentProfile) {
   const excluded = [];
-  let doc = mask(original, examples(original.text), excluded);
+  const scenarios = examples(original.text);
+  const instructional = scenarios.some((s) => s.instructional);
+  let doc = mask(original, scenarios, excluded);
   doc = mask(doc, background(doc), excluded);
   doc = mask(doc, independentRecoveries(doc, original, profile), excluded);
-  return { doc, excluded };
+  return { doc, excluded, instructional };
 }

@@ -133,6 +133,7 @@ export const ACTIVE_NOW_PHRASES = [
       'still happening',
       'continuing to',
       'in progress',
+      'evacuation underway',
       'happening now',
       'live issue',
       'at the moment'

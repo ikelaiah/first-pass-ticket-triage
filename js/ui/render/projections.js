@@ -28,7 +28,10 @@ export function nextActionSection(result) {
   const next = result.nextAction;
   if (!next) return null;
   const evidence = (next.evidenceUsed || [])
-    .map((item) => item.quote || item.value || item.kind)
+    .map(
+      (item) =>
+        item.quote || (item.value === true ? 'Current failure confirmed' : item.value) || item.kind
+    )
     .filter(Boolean);
   const nodes = [
     el('p', { class: 'next-action-name' }, [

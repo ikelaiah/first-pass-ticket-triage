@@ -4,6 +4,7 @@
 
 import {
   ACCOUNT_INTRUSION,
+  COHORT_BLOCKED,
   CONNECTION_LOSS,
   EMPTY_VIEW,
   SUBMISSION_LOOP,
@@ -138,6 +139,8 @@ export const SYMPTOMS = [
       'can not raise',
       SUBMISSION_LOOP,
       'can not submit',
+      COHORT_BLOCKED,
+      /\b(?:bank rejected (?:the |our )?(?:pay|payroll) file|(?:pay|payroll) file (?:was|has been) rejected)\b/,
       'can not save',
       'can not open',
       'can not run',

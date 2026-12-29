@@ -9,7 +9,7 @@ const UNRECOVERABLE = [
   IRREPLACEABLE_LOSS,
   /\bpermanently\s+(?:deleted|lost|wiped)\b/i,
   /\b(?:can not|cannot|will not|won't)\s+be\s+recovered\b/i,
-  /\bno\s+(?:usable\s+)?(?:backup|restore point)\b/i,
+  /\bno\s+(?:usable\s+)?(?:backup|restore point)\b(?! (?:is )?available\b)/i,
   /\b(?:backup|snapshot|restore point)\b[^.;!?]{0,48}\b(?:unusable|not usable|corrupt|failed)\b/i,
   /\b(?:irretrievable|unrecoverable|lost forever)\b/i,
   /\b(?:can not|cannot|will not)\s+be\s+restored\b/i,
@@ -22,7 +22,7 @@ const RECOVERABLE = [
   /\bcan\s+be\s+restored\b/i,
   /\brecoverable\b/i,
   /\b(?:restore|restored)\b[^.;!?]{0,45}\bbackup\b/i,
-  /\bbackup\s+(?:exists|is available|is usable)\b/i,
+  /(?<!\bno )(?<!\bno usable )\bbackup\s+(?:exists|is available|is usable)\b/i,
   /\bfrom\s+(?:last|a|the)\s+[^.;!?]{0,25}\bbackup\b/i,
   /\b(?:recycle bin|snapshot)\b/i
 ];

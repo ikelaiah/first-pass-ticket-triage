@@ -116,6 +116,21 @@ export function recommendNextAction(input = {}) {
       [safeguarding]
     );
   }
+  const safety = event(input, ['safety-consequence']);
+  if (
+    input.temporalState === 'current' &&
+    current(safety) &&
+    risk(input, 'safety') &&
+    failure.value === true &&
+    supported(failure)
+  ) {
+    return result(
+      'escalate',
+      'NA-ESCALATE-SAFETY',
+      'Notify the responsible safety lead immediately and follow local emergency procedures.',
+      [safety, failure]
+    );
+  }
   // Notify authorised responders while missing operational details are gathered.
   const intrusion = event(input, ['serious-security-consequence']);
   if (input.temporalState === 'current' && current(intrusion) && risk(input, 'security'))
@@ -132,10 +147,25 @@ export function recommendNextAction(input = {}) {
       'Notify the privacy or security team immediately. Do not copy exposed records into the ticket.',
       [exposure]
     );
+  if (
+    input.temporalState === 'current' &&
+    deadline.value === 'now' &&
+    failure.value !== true &&
+    input.workType === 'incident' &&
+    !consequentialEvent &&
+    consequence.value === 'unknown'
+  ) {
+    return clarify(
+      'NA-CLARIFY-IMMEDIATE',
+      'Immediate timing is stated without a clear operational failure.',
+      'What is failing right now and which operation is at risk?'
+    );
+  }
   // Established non-immediate work does not need incident facts before it can
   // be planned. This deliberately precedes the incident uncertainty gates.
   if (
     !consequentialEvent &&
+    failure.value !== true &&
     (input.workType === 'feature' || input.workType === 'documentation' || input.canWait === true)
   ) {
     return result(
@@ -180,6 +210,21 @@ export function recommendNextAction(input = {}) {
     );
   }
 
+  // Start diagnosis while the operator confirms missing business details.
+  if (
+    input.temporalState === 'current' &&
+    failure.value === true &&
+    supported(failure) &&
+    deadline.value === 'now' &&
+    !consequentialEvent
+  ) {
+    return result(
+      'investigate',
+      'NA-INVESTIGATE-IMMEDIATE',
+      'Begin investigating the current failure immediately. Confirm the deadline and fallback options in parallel.',
+      [failure, deadline]
+    );
+  }
   if (consequence.value === 'unknown') {
     return clarify(
       'NA-CLARIFY-CONSEQUENCE',
@@ -234,7 +279,6 @@ export function recommendNextAction(input = {}) {
     );
   }
 
-  const safety = event(input, ['safety-consequence']);
   const seriousSecurity = event(input, ['serious-security-consequence']);
   const seriousCompliance = event(input, ['serious-compliance-consequence']);
   const materialFinancial = event(input, ['material-financial-consequence']);

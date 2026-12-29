@@ -247,6 +247,19 @@ export function affectedSystems(doc, detected, symptom) {
         /^\s*(?:,|and)\s+\w/.test(gap)
       )
         continue;
+      // A healthy comparison or the origin of a printable file is not
+      // the target of the failure. Keep separate outage hits eligible.
+      if (
+        mention.end <= hit.start &&
+        /^\s*(?:checks out (?:ok|fine)|looks (?:good|fine|ok))\s*[,;]/.test(gap)
+      )
+        continue;
+      if (
+        mention.start >= hit.end &&
+        /\bprint\b/.test(hit.quote) &&
+        /\b(?:downloaded|exported|saved|generated) (?:from|by|in)\s*$/.test(gap)
+      )
+        continue;
       const distance = Math.max(0, hit.start - mention.end, mention.start - hit.end);
       if (distance < nearest) {
         matches = [];

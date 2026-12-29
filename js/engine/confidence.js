@@ -132,6 +132,14 @@ export function assessConfidence(doc, ctx) {
   if (!scopeResult.explicit && symptom.severity === 0 && !isQuestion) {
     conflicts.push('Neither the scope nor a technical symptom could be identified.');
   }
+  if (
+    deadlineResult.deadline === 'now' &&
+    !symptom.hasFailure &&
+    !isQuestion &&
+    (!consequence || consequence.level === 'unknown')
+  ) {
+    conflicts.push('Immediate timing is stated without a clear failure or consequence.');
+  }
   for (const conflict of conflicts) credit(-8, conflict);
   const score = factors.reduce((total, factor) => total + factor.points, 0);
 

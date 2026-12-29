@@ -1654,8 +1654,9 @@ for (const profile of [deploymentProfile, tertiaryProfile]) {
 }
 
 import { challenge, exploratory } from './challenge.mjs';
+import { rcChallenges, freshPairs } from './rc-challenges.mjs';
 group('Secondary and tertiary challenge replay');
-for (const sample of [challenge, exploratory]) {
+for (const sample of [challenge, exploratory, rcChallenges]) {
   for (const { ticket, expected, level } of sample) {
     test(level + ' · ' + ticket, () => {
       const result = level === 'secondary' ? P(ticket) : university(ticket);
@@ -1695,6 +1696,46 @@ test('Positive access in a separate report does not trigger a failure minimum', 
 test('Metric guards preserve real outages and an unrelated policy reference', () => {
   eq(P('The internet is down by the library.').symptom, 'unavailable');
   eq(P('We have no internet access. Please send the policy document.').symptom, 'unavailable');
+});
+
+group('RC2 evidence and advisory actions');
+for (const [expected, secondary, tertiary] of freshPairs) {
+  test(secondary, () => eq(P(secondary).suggestedPriority, expected));
+  test(tertiary, () => eq(university(tertiary).suggestedPriority, expected));
+}
+for (const { id, level, ticket, expected } of rcChallenges) {
+  if (expected !== 'P1') continue;
+  test(id + ' · critical incident advice', () => {
+    const r = level === 'secondary' ? P(ticket) : university(ticket);
+    ok(r.nextAction.action !== 'plan');
+    const number = Number(id.slice(1));
+    if (number <= 4) {
+      ok(r.riskModifiers.exposureActive);
+      eq(r.nextAction.ruleId, 'NA-ESCALATE-PRIVACY');
+    }
+    if (id === 'S01') eq(r.workaround, 'unknown');
+    if (number === 5) eq(r.nextAction.ruleId, 'NA-ESCALATE-SAFEGUARDING');
+    if (number === 6 || number === 7) eq(r.nextAction.action, 'investigate');
+    if (number === 10) {
+      eq(r.nextAction.ruleId, 'NA-ESCALATE-SAFETY');
+      ok(!r.chain.modifiers.some((m) => m.id === 'loss.unrecoverable'));
+    }
+  });
+}
+test('Verification does not establish medical disclosure', () => {
+  ok(!P('Please check whether anyone can read the allergy notes.').riskModifiers.exposureActive);
+});
+test('A stopped handover is not a live release', () => {
+  ok(
+    !P(
+      'The court order says dad must not collect her. He is at reception. We are not about to release her.'
+    ).riskModifiers.immediateSafeguarding
+  );
+});
+test('Clarify immediate timing without a failure', () => {
+  const r = P('All schools use Canvas. Something needs attention immediately.');
+  eq(r.nextAction.ruleId, 'NA-CLARIFY-IMMEDIATE');
+  ok(r.conflicts.some((c) => c.includes('Immediate timing')));
 });
 
 export function runTests() {
