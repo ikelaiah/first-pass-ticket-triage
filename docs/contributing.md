@@ -118,3 +118,15 @@ historical tickets** with standard settings. Compare the two reports.
 
 Keep these results separate. A single combined accuracy figure would
 misrepresent the selection process. Both samples now run as regression tests.
+
+## Release candidate browser checks
+
+Run `python3 tests/compatibility.py chromium`, then repeat with `firefox`
+and `webkit` after installing the corresponding Playwright browsers. The
+script starts a temporary server on loopback and uses fictional tickets. It
+checks the browser suite, profile switching, reviews, share links, settings
+round trips, a change of assessment day and historical replay.
+
+Pull requests run the three engines with matching Playwright versions in CI.
+These checks cover browser engines on Linux. They do not certify every device
+or test Windows PowerShell, native Safari or assistive technologies.

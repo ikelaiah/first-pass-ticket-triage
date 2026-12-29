@@ -8,7 +8,7 @@ import { initReviews } from './ui/reviews.js';
  * ticket text never leaves this page.
  */
 import { settings } from './ui/settings.js';
-import { defaults, institution, bases } from './institution.js';
+import { defaults, institution, bases, today } from './institution.js';
 import { buildHandoffText } from './ui/handoff.js';
 import { copyText } from './ui/clipboard.js';
 import { analyse as assess } from './engine/analyzer.js';
@@ -71,7 +71,7 @@ const shareWarning = shareHint.textContent;
 const shareUrl = /** @type {HTMLInputElement} */ (document.getElementById('share-url'));
 const refinement = document.getElementById('refinement');
 const disclosure = /** @type {HTMLDetailsElement} */ (document.getElementById('refine-details'));
-const state = { text: '', result: null };
+const state = { text: '', result: null, assessedOn: '' };
 
 function announce(result) {
   dom.status.textContent = result ? statusSentence(result) : '';
@@ -110,6 +110,7 @@ function syncRefineSummary() {
 
 const showReviews = initReviews(document.getElementById('reviews'));
 function render(refined) {
+  state.assessedOn = state.result ? today() : '';
   showReviews(state.result, profileSelect.value);
   dom.shareBtn.textContent = refined ? 'Share original ticket' : 'Share Link';
   document.getElementById('share-scope').hidden = !refined;
@@ -136,6 +137,8 @@ function analyseFresh() {
   feedback.textContent = '';
   dom.input.removeAttribute('aria-invalid');
   if (state.result && state.text === dom.input.value) {
+    // An academic minimum may have started or ended since the last assessment.
+    if (custom && state.assessedOn !== today()) reanalyse();
     showVerdict();
     return;
   }

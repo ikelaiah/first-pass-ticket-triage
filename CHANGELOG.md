@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0-rc.1] - 2026-12-29 — Release candidate
+
+- Recheck academic periods when reassessing unchanged text on a new day.
+- Restore the Save review action after deleting the current review.
+- Keep result navigation usable when focus leaves More during a pointer click.
+- Add browser workflow checks and put setup and privacy guidance first.
+- Freeze features and retain the v0.30.0 scoring rules and profiles.
+
 ## [0.30.0] - 2026-12-29 — Challenge testing and false positives
 
 First Pass now distinguishes service outages from falling metrics, training scenarios and checks about record visibility. Healthy comparisons in the same sentence have less influence on unrelated faults. A later explicit outage can still override an earlier healthy status.

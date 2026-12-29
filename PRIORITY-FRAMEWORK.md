@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.30.0 — Challenge testing and false positives
+**Release:** v1.0.0-rc.1 — Release candidate
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
