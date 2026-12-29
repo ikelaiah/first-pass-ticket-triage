@@ -51,6 +51,14 @@ For failure reports, First Pass checks the nearest named service within the rele
 
 Review the identified service before acting. Long email chains and ambiguous references can still need clarification. Separate unrelated incidents into distinct tickets when possible.
 
+## Critical education incidents
+
+First Pass recognises campus internet loss, unintended access to other students’ records, active account misuse and urgent unauthorised pickups. Both education profiles now flag peer access to private grades as P1 and a single campus losing internet access during exams without a workaround as P2.
+
+The evidence must describe an actual event. For example, “All students can see each other’s grades in the student portal” indicates exposure. “If students can see each other’s grades, notify IT” describes a conditional situation. The assessor should confirm access and timing without pasting student records into the ticket.
+
+For active disclosures or account misuse, follow the institution’s incident procedure immediately. For immediate danger to a child, contact the designated safeguarding lead and follow emergency procedures without waiting for the assessment. Review unrecognised wording manually.
+
 ## Choose an education profile
 
 Select **Schools (K–12)** for the default 19-school group or

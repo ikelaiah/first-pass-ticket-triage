@@ -1,3 +1,4 @@
+import { PEER_ACCESS, UNSAFE_PICKUP, ACCOUNT_INTRUSION } from './shared.js';
 /**
  * Critical risk definitions and modifiers — I3.
  * Payroll, payments, privacy, security, safety, safeguarding, data integrity,
@@ -124,6 +125,7 @@ export const RISK_DEFINITIONS = [
       'data leak',
       'leaked',
       'wrong recipient',
+      ACCOUNT_INTRUSION,
       'security incident',
       'phishing',
       'malware',
@@ -244,6 +246,7 @@ export const RISK_DEFINITIONS = [
       'safeguarding',
       'child protection',
       'clearance',
+      UNSAFE_PICKUP,
       'unauthorised worker',
       'mandatory reporting',
       'student welfare',
@@ -418,6 +421,7 @@ export const PAYROLL_FAILURE_PHRASES = [
 // Each pattern requires both access and evidence of an unintended audience.
 // A sensitive noun, a public link or a parent login alone is insufficient.
 const DISCLOSURES = [
+  PEER_ACCESS,
   /\b(?:download|document|file|report|pdf) (?:has|shows|displays) (?:someone else's|another (?:person|student|pupil)'s) name\b[^.;!?]{0,35}[.,] i can (?:still )?(?:read|view|see|download) their (?:academic transcript|counselling notes|medical records|grades|results)\b/,
   /\b(?:while logged out|without (?:signing|logging) in)[.,] i can (?:still )?(?:see|view|download|read) [^.;!?]{0,50}\b(?:participants?|patients?|students?)'?s? (?:names?|addresses?|details)\b[^.;!?]{0,50}\b(?:diagnoses|phone numbers?|medical records?|birth dates?)\b/,
   /\b(?:parents?|guardians?|students?|i) can (?:still )?(?:download|read|view|open|see) (?:another|a different) (?:student|pupil|child)'s (?:counselling notes|academic transcript|medical records|grades|results)\b/,
@@ -431,6 +435,7 @@ const DISCLOSURES = [
 ];
 
 export const RISK_MODIFIERS = {
+  activeIntrusion: [ACCOUNT_INTRUSION],
   unpaidRisk: [
     /\b(?:will not|would not|may not|might not|can not) be paid\b/,
     /\bnot be paid\b/,
@@ -536,6 +541,7 @@ export const RISK_MODIFIERS = {
     /\bdecisions? (?:are|is|will be) (?:made|based)\b/
   ],
   immediateSafeguarding: [
+    UNSAFE_PICKUP,
     /\bunauthorised worker\b/,
     /\binvalid clearance\b/,
     /\bexpired (?:wwcc|clearance)\b/,

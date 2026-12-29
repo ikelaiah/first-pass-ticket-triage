@@ -2,7 +2,13 @@
  * Technical symptoms and their severity bands.
  */
 
-import { EMPTY_VIEW, SUBMISSION_LOOP, IRREPLACEABLE_LOSS } from './shared.js';
+import {
+  ACCOUNT_INTRUSION,
+  CONNECTION_LOSS,
+  EMPTY_VIEW,
+  SUBMISSION_LOOP,
+  IRREPLACEABLE_LOSS
+} from './shared.js';
 
 /* --------------------------------------------------------------- symptom -- */
 
@@ -13,6 +19,7 @@ export const SYMPTOMS = [
     label: 'Unavailable',
     severity: 3,
     m: [
+      CONNECTION_LOSS,
       'unavailable',
       /\b(?:(?:have|has) )?lost access to (?:the )?(?:library catalogue|learning platform|student portal|network|internet)\b/,
       'not available',
@@ -736,6 +743,7 @@ export const SYMPTOMS = [
     label: 'Account Compromise',
     severity: 3,
     m: [
+      ACCOUNT_INTRUSION,
       'clicked the link',
       'clicked on the link',
       'entered their password',
