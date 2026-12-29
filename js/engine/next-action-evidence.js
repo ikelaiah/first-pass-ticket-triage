@@ -94,6 +94,9 @@ export function nextActionEvidence(context) {
       harmTiming.timing,
       harmTiming.source === 'manual' ? 'analyst-confirmed' : 'explicit'
     ),
+    widespreadOutage: Boolean(
+      symptom.isOutage && ['all-schools', 'corporation-wide'].includes(context.scopeResult?.scope)
+    ),
     currentFailure: selected(
       Boolean(symptom.hasFailure),
       symptom.hasFailure ? 'explicit' : 'unknown'
@@ -102,6 +105,7 @@ export function nextActionEvidence(context) {
       RISK_KEYS.map((key) => [key, selected(Boolean(risks[key]), riskAuthority(key))])
     ),
     events,
+    repeatedDamage: Boolean(modifiers.repeatedDamage && harmTiming.timing === 'active'),
     verification: null,
     canWait: Boolean(urgencyResult.lowUrgencySignal),
     temporalState: decisionContext.status === 'resolved' ? 'resolved' : 'current'

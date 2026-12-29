@@ -57,9 +57,10 @@ export const TRIAGE_POLICY_DECISIONS = Object.freeze([
   },
   {
     id: 'security.active',
-    impact: 'medium',
+    impact: 'medium-or-high',
     urgency: 'high',
-    rationale: 'A compromised account requires rapid containment.'
+    rationale:
+      'Account misuse requires rapid containment. Active sending to others extends the impact.'
   },
   {
     id: 'safety.active',
@@ -77,7 +78,7 @@ export const TRIAGE_POLICY_DECISIONS = Object.freeze([
     id: 'propagation.active',
     impact: 'high',
     urgency: 'minimum-medium',
-    rationale: 'Increasing consequence needs attention without inventing a P1.'
+    rationale: 'Repeated damage to additional records requires immediate containment.'
   },
   {
     id: 'loss.unrecoverable',
@@ -288,7 +289,7 @@ export function applyTriagePolicy(context) {
   }
   if (symptom.id === 'account-compromise') {
     raise(
-      'medium',
+      modifiers.activeIntrusion && modifiers.externalMisuse && risks.security ? 'high' : 'medium',
       'high',
       'security.active',
       'An account appears to be compromised and the attacker is active.'
@@ -323,8 +324,15 @@ export function applyTriagePolicy(context) {
   }
 
   if (risks.safety && !modifiers.safetyContextOnly && symptom.severity >= 1.5) {
-    raise('high', null, 'safety.active', 'Safety-critical information or equipment is affected.');
-    if (sameDay) raise(null, 'high', 'safety.active', 'The safety consequence arrives today.');
+    const urgent = sameDay || (modifiers.evacuation && evidence.harmTiming === 'active');
+    raise(
+      'high',
+      urgent ? 'high' : null,
+      'safety.active',
+      urgent
+        ? 'The safety consequence is immediate or due today.'
+        : 'Safety-critical information or equipment is affected.'
+    );
   }
   if (modifiers.immediateSafeguarding) {
     raise('high', 'high', 'safeguarding.active', 'An immediate safeguarding risk was described.');
@@ -342,17 +350,21 @@ export function applyTriagePolicy(context) {
   }
 
   if (modifiers.propagating && evidence.scope !== 'individual') {
+    const spreadingNow = modifiers.repeatedDamage && !contained && evidence.harmTiming === 'active';
     raise(
       'high',
-      null,
+      spreadingNow ? 'high' : null,
       'propagation.active',
-      'Incorrect data appears to be actively propagating across systems.'
+      spreadingNow
+        ? 'Repeated processing is damaging additional records now.'
+        : 'Incorrect data appears to be actively propagating across systems.'
     );
-    minimumUrgency(
-      'medium',
-      'propagation.active',
-      'Active propagation requires prompt containment, but does not by itself create High urgency.'
-    );
+    if (!spreadingNow)
+      minimumUrgency(
+        'medium',
+        'propagation.active',
+        'Active propagation requires prompt containment, but does not by itself create High urgency.'
+      );
   }
 
   if (evidence.recoverability === 'unrecoverable') {

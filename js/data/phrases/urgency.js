@@ -1,3 +1,4 @@
+import { REPEATED_DAMAGE, LIVE_EVACUATION } from './shared.js';
 /**
  * Urgency and impact modifiers.
  * Low/can-wait wording, blocked wording, asserted urgency, active-now cues,
@@ -121,6 +122,7 @@ export const CLAIMED_URGENCY_PHRASES = [
 ];
 
 export const ACTIVE_NOW_PHRASES = [
+  { m: [REPEATED_DAMAGE, LIVE_EVACUATION], w: 0.25, label: 'active consequence' },
   {
     m: [
       'currently',
@@ -133,7 +135,6 @@ export const ACTIVE_NOW_PHRASES = [
       'still happening',
       'continuing to',
       'in progress',
-      'evacuation underway',
       'happening now',
       'live issue',
       'at the moment'

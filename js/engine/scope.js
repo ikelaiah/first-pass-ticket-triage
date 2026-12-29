@@ -232,6 +232,21 @@ function isUnaffectedComparison(doc, end) {
 // Apply this to both dictionary hits and overlapping counts ("all 19 schools").
 function populationRole(doc, start, end) {
   const after = doc.text.slice(end, end + 128);
+  if (/^ else can\s*(?:[.!?]|$)/.test(after)) return 'comparator';
+  if (/^ (?:portal|website|app) (?:button|label|footer|heading)\b/.test(after))
+    return 'observation';
+  // Universal quantifiers can be local to one campus.
+  if (
+    /^(?:all staff|all students|everyone|all users)$/.test(doc.text.slice(start, end)) &&
+    /^(?: and (?:staff|students))? (?:at|in|on) (?:one|a single) (?:school|campus)\b/.test(after)
+  )
+    return 'observation';
+  if (
+    /^ else (?:has|have|got|received) (?:a |an )?(?:submission )?(?:receipt|confirmation)\b/.test(
+      after
+    )
+  )
+    return 'comparator';
   if (
     /^\s+except (?:me|the (?:principal|teacher|requester)) can (?:log in|sign in|access|print|work)\b/.test(
       after

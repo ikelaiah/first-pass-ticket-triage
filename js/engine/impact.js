@@ -226,7 +226,19 @@ export function assessImpact(doc, ctx) {
         doc.text.slice(hit.end, hit.end + 24)
       )
   );
-  const seriousConsequence = smallScope && urgentDeadline && serious.length > 0;
+  // A submission already accepted through another channel removes the
+  // imminent exam consequence, while the original technical fault remains.
+  const accepted = scanPositive(doc, [
+    {
+      m: [
+        /\b(?:invigilator|supervisor|examiner|teacher) (?:has )?accepted (?:her|his|their|my|the) (?:answers|submission|script) (?:on paper|by email|in person)\b/
+      ]
+    }
+  ]);
+  const seriousConsequence =
+    smallScope &&
+    urgentDeadline &&
+    serious.some((hit) => !/^exam(?:ination)?s?$/.test(hit.quote) || !accepted.length);
   if (seriousConsequence) {
     add(1.75, 'A serious consequence for the individual is imminent', serious[0].quote);
   }

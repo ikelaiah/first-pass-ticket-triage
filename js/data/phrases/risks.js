@@ -1,17 +1,23 @@
-import { PUBLIC_ACCESS, PEER_ACCESS, UNSAFE_PICKUP, ACCOUNT_INTRUSION } from './shared.js';
-/**
- * Critical risk definitions and modifiers — I3.
- * Payroll, payments, privacy, security, safety, safeguarding, data integrity,
- * and the qualifiers that gate them (exposure, propagation, unpaid).
- */
-
 import {
+  PUBLIC_ACCESS,
+  UNINTENDED_ACCESS,
+  REPEATED_DAMAGE,
+  MAIL_ABUSE,
+  LIVE_EVACUATION,
+  PEER_ACCESS,
+  UNSAFE_PICKUP,
+  ACCOUNT_INTRUSION,
   IMPORT_SKIPPED_RECORDS,
   STILL_BEING_WRITTEN,
   BAD_MAPPING,
   STALE_DISPLAY,
   IMPORT_OMITTED_RECORDS
 } from './shared.js';
+/**
+ * Critical risk definitions and modifiers — I3.
+ * Payroll, payments, privacy, security, safety, safeguarding, data integrity,
+ * and the qualifiers that gate them (exposure, propagation, unpaid).
+ */
 
 /* ----------------------------------------------------------------- risks -- */
 
@@ -126,6 +132,7 @@ export const RISK_DEFINITIONS = [
       'leaked',
       'wrong recipient',
       ACCOUNT_INTRUSION,
+      MAIL_ABUSE,
       'security incident',
       'phishing',
       'malware',
@@ -211,6 +218,7 @@ export const RISK_DEFINITIONS = [
       'eyewash',
       'eyewash station',
       'evacuation',
+      LIVE_EVACUATION,
       'intercom',
       'pa system',
       'public address',
@@ -244,6 +252,8 @@ export const RISK_DEFINITIONS = [
       'wwcc',
       'working with children',
       'safeguarding',
+      'no-contact order',
+      'no contact order',
       'child protection',
       'clearance',
       UNSAFE_PICKUP,
@@ -310,6 +320,7 @@ export const RISK_DEFINITIONS = [
     key: 'dataIntegrity',
     label: 'Data Integrity',
     m: [
+      REPEATED_DAMAGE,
       'incorrect data',
       'wrong data',
       'bad data',
@@ -421,6 +432,7 @@ export const PAYROLL_FAILURE_PHRASES = [
 // Each pattern requires both access and evidence of an unintended audience.
 // A sensitive noun, a public link or a parent login alone is insufficient.
 const DISCLOSURES = [
+  ...UNINTENDED_ACCESS,
   PEER_ACCESS,
   // Link a record to an unintended recipient or a public audience.
   /\b(?:opened|downloaded|received) (?:my |her |his |the |a )?(?:report|transcript|record)\b[^.!?;]{0,55}[.,] (?:it|the (?:report|transcript)) (?:has(?: got)?|is got|shows|contains) (?:someone else's|another student's) (?:name|address|marks|grades)\b/,
@@ -440,7 +452,12 @@ const DISCLOSURES = [
 ];
 
 export const RISK_MODIFIERS = {
-  activeIntrusion: [ACCOUNT_INTRUSION],
+  repeatedDamage: [REPEATED_DAMAGE],
+  evacuation: [LIVE_EVACUATION],
+  activeIntrusion: [MAIL_ABUSE, ACCOUNT_INTRUSION],
+  externalMisuse: [
+    /\b(?:someone(?: else)?|an intruder|an attacker) is (?:still )?sending (?:links|messages|invoices|emails) to (?:parents|suppliers|families|clients|students|staff) from (?:my|our)\b/
+  ],
   unpaidRisk: [
     /\b(?:will not|would not|may not|might not|can not) be paid\b/,
     /\bnot be paid\b/,
@@ -505,6 +522,7 @@ export const RISK_MODIFIERS = {
     /\bbreach is (?:active|ongoing)\b/
   ],
   propagating: [
+    REPEATED_DAMAGE,
     /\bpropagat/,
     /\bspreading\b/,
     /\bcontinuing to (?:write|create|generate|sync|spread|update)\b/,

@@ -4,6 +4,8 @@
 
 import {
   ACCOUNT_INTRUSION,
+  MAIL_ABUSE,
+  REPEATED_DAMAGE,
   COHORT_BLOCKED,
   CONNECTION_LOSS,
   EMPTY_VIEW,
@@ -25,6 +27,7 @@ export const SYMPTOMS = [
       /\b(?:(?:have|has) )?lost access to (?:the )?(?:library catalogue|learning platform|student portal|network|internet)\b/,
       'not available',
       'is down',
+      'is also down',
       'are down',
       'is now down',
       'still down',
@@ -139,6 +142,11 @@ export const SYMPTOMS = [
       'can not raise',
       SUBMISSION_LOOP,
       'can not submit',
+      /\b(?:zero|0|no) (?:receipts|submissions|scripts) (?:out of \d+ (?:attempts|submissions)|through)\b/,
+      /\b(?:every|each) submission (?:comes back|returns) (?:[45]\d\d|an error)\b/,
+      /\bcan not account for (?:the |our )?(?:children|students|pupils)\b/,
+      /\bcan not (?:pair|connect to) (?:a |the )?(?:bluetooth |wireless )?(?:headset|projector|keyboard)\b/,
+      /\b(?:bank says (?:the )?)?(?:aba|payroll|pay) (?:upload|file) (?:bounced|was rejected)\b/,
       COHORT_BLOCKED,
       /\b(?:bank rejected (?:the |our )?(?:pay|payroll) file|(?:pay|payroll) file (?:was|has been) rejected)\b/,
       'can not save',
@@ -747,6 +755,7 @@ export const SYMPTOMS = [
     severity: 3,
     m: [
       ACCOUNT_INTRUSION,
+      MAIL_ABUSE,
       'clicked the link',
       'clicked on the link',
       'entered their password',
@@ -996,6 +1005,7 @@ export const SYMPTOMS = [
     label: 'Incorrect Data',
     severity: 1.5,
     m: [
+      REPEATED_DAMAGE,
       'incorrect',
       'wrong',
       'inaccurate',

@@ -43,3 +43,19 @@ export const PEER_ACCESS =
   /\b(?:students?|pupils?|learners?|parents?|guardians?|i) can (?:still )?(?:see|read|view|open|download|access) (?:each other'?s|one another'?s|other (?:students|pupils|children)'?s?|another (?:student|child|pupil)'s) (?:private |confidential )?(?:grades?|marks?|results?|academic transcripts?|reports?|counselling notes|medical records?|health records?|disability records?|financial records?)\b/;
 export const CONNECTION_LOSS =
   /\b(?:(?:has |have )?lost (?:its |their |our )?|(?:has |have )?no )(?:internet|network|wi-fi|wifi) (?:access|connectivity|connection)\b/;
+
+// Require an access event and a private payload, not a device name alone.
+export const UNINTENDED_ACCESS = [
+  /\b(?:i|we) (?:get|got|see|saw|can see) (?:the )?(?:last|previous|another) (?:user|kid|student|pupil|person)'s (?:counselling notes|health records?|grades|personal details|transcript)\b/,
+  /\b(?:next|another) (?:user|student|pupil|person) (?:hit back and |logged in and )?(?:got|saw|can see|opened) my (?:visa|passport|medical|health|bank|tax|disability) (?:scan|number|records?|details|documents?)\b/,
+  /\b(?:i|we) (?:get|see|can see) (?:the whole of|all of|everyone in) [^.;!?]{1,48}\b(?:home addresses|medical details|birth dates|phone numbers)\b/,
+  /\b(?:tab|page|sheet) \w+ (?:has|shows|lists) (?:the )?(?:marks|grades|results) and (?:student numbers|names|addresses) of (?:all|every) [^.;!?]{1,45}\b(?:my course|my class|my year)\b/
+];
+
+// A repeated process and additional damaged records establish ongoing spread.
+export const REPEATED_DAMAGE =
+  /\b(?:each (?:minute|hour|retry|run)|every (?:minute|hour|time (?:the )?[^.;!?]{0,35}(?:runs|retries|syncs)))[, ]+another (?:\w+ ){0,4}(?:class|students?|pupils?|records?|accounts?) (?:gets?|are|is) (?:marked absent|withdrawn|deleted|overwritten|disabled|corrupted)\b/;
+export const LIVE_EVACUATION =
+  /\b(?:evacuation (?:underway|in progress)|(?:all )?(?:campuses|schools|buildings) evacuated|real fire alarm)\b/;
+export const MAIL_ABUSE =
+  /\b(?:someone(?: else)?|an intruder|an attacker) is (?:still )?sending (?:links|messages|emails|invoices) (?:to [^.;!?]{1,32} )?from (?:my|our) (?:\w+ ){0,2}(?:mailbox|email account)\b/;

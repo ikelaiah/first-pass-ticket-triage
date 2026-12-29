@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/github/v/release/ikelaiah/first-pass-ticket-triage?include_prereleases)](https://github.com/ikelaiah/first-pass-ticket-triage/releases)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/LICENSE)
 
-**v1.0.0-rc.2 · Release candidate** · [Download ZIP](https://github.com/ikelaiah/first-pass-ticket-triage/archive/refs/tags/v1.0.0-rc.2.zip) · [Live demo](https://ikelaiah.github.io/first-pass-ticket-triage/) · [User guide](docs/user-guide.md) · [Changelog](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/CHANGELOG.md)
+**v1.0.0-rc.3 · Release candidate** · [Download ZIP](https://github.com/ikelaiah/first-pass-ticket-triage/archive/refs/tags/v1.0.0-rc.3.zip) · [Live demo](https://ikelaiah.github.io/first-pass-ticket-triage/) · [User guide](docs/user-guide.md) · [Changelog](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/CHANGELOG.md)
 
 First Pass suggests a priority, explains the evidence and identifies what
 to ask next. Analysis runs in your browser with deterministic rules. There
@@ -25,6 +25,11 @@ Try “Edumate is down.” next. The school profile suggests **P1** despite low
 confidence because its student information system has a failure minimum.
 Choose **Tertiary (university)** to try “PeopleSoft is online. One lecturer
 cannot print.” Expect **P3**.
+
+For a case involving a shared device, try “Another student saw my passport
+number on a library computer.” Check for **P1** and immediate privacy
+escalation. Use fictional examples during practice. See the
+[calculation guide](docs/framework.md) for how the evidence affects the decision.
 
 ## Run locally
 

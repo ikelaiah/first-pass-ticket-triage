@@ -1,5 +1,8 @@
 import {
   PUBLIC_ACCESS,
+  UNINTENDED_ACCESS,
+  MAIL_ABUSE,
+  REPEATED_DAMAGE,
   PEER_ACCESS,
   UNSAFE_PICKUP,
   ACCOUNT_INTRUSION,
@@ -73,6 +76,21 @@ function mask(doc, spans, excluded) {
 
 function examples(text) {
   const spans = [];
+  // Ignore missing-message annotations without masking a real fault in the body.
+  for (const m of text.matchAll(
+    /\[(?:attachment missing|forwarded message removed|no attachment)\]/g
+  ))
+    spans.push({ start: m.index, end: m.index + m[0].length, temporal: 'historical' });
+  // Both the environment and planned status must belong to the same report.
+  for (const m of text.matchAll(
+    /\b(?:training sandbox|demo server|test environment|staging server)\b(?:(?!\b(?:but|production|live service)\b)[^.!?;]){0,75}\b(?:down|offline|unavailable) (?:by design|as planned)\b/g
+  ))
+    spans.push({
+      start: m.index,
+      end: m.index + m[0].length,
+      temporal: 'hypothetical',
+      instructional: true
+    });
   // Mask only the incident term in an instructional question, preserving later live reports.
   for (const m of text.matchAll(
     /\bhow (?:do|should|can) (?:i|we) report (?:a |an )?(compromised account|data breach|security incident)\?(?=[^.!?]{0,100}\btraining (?:page|guide|manual|material)\b[^.!?]{0,70}\bno (?:current|live|actual) incident\b)/g
@@ -82,13 +100,31 @@ function examples(text) {
   }
   for (const m of text.matchAll(/"[^"]{1,600}"/g)) {
     const before = text.slice(Math.max(0, m.index - 90), m.index);
+    const after = text.slice(m.index + m[0].length);
+    const oldTitle =
+      /\b(?:ignore (?:the )?(?:stale|old) (?:auto-title|title|subject)|forwarded subject from \w+)\s*:?\s*$/.test(
+        before
+      ) &&
+      (/\bignore\b/.test(before) || /^[. ]*(?:that|it) was (?:closed|resolved)\b/.test(after));
+    const fictional =
+      /\b(?:fictional|dummy|synthetic) data[., ]*$/.test(before) ||
+      /^\s*(?:is|was) (?:a |an )?(?:made-up|fictional|dummy) (?:example|scenario)\b/.test(after);
+    if (oldTitle || fictional) {
+      spans.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        temporal: oldTitle ? 'historical' : 'hypothetical',
+        instructional: fictional && /\b(?:proofread|policy|guide|training|quiz)\b/.test(text)
+      });
+      continue;
+    }
     if (
       (/\bslide (?:reads|says|shows)\s*:?\s*$/.test(before) &&
         /^[.!]?\s*(?:that is|that's|this is|it is) (?:a |an )?(?:demo|example|simulation)\b/.test(
           text.slice(m.index + m[0].length)
         )) ||
       /\b(?:example|sample) (?:error|message|text|scenario)\s*:\s*$/.test(before) ||
-      /\b(?:example|sample|scenario|training (?:guide|manual)|handbook) (?:reads|says|states|shows|is)\s*:?\s*$/.test(
+      /\b(?:example|sample|simulation|scenario|training (?:guide|manual)|handbook) (?:reads|says|states|shows|is)\s*:?\s*$/.test(
         before
       )
     ) {
@@ -120,6 +156,9 @@ function background(doc) {
     // Mask just the conditional claim. An actual incident can follow the comma.
     for (const pattern of [
       PUBLIC_ACCESS,
+      ...UNINTENDED_ACCESS,
+      MAIL_ABUSE,
+      REPEATED_DAMAGE,
       PEER_ACCESS,
       UNSAFE_PICKUP,
       ACCOUNT_INTRUSION,
@@ -137,7 +176,7 @@ function background(doc) {
         ) &&
         /^\s*(?:all )?$/.test(clause.text.slice(0, hit.index));
       const cue =
-        /\b(?:if|whether|suppose|imagine|hypothetically|no evidence that|not true that|(?:can|could|would) you (?:confirm|check)|(?:training|fictional|sample) (?:example|scenario|message))\b[^,;.!?]*$/.exec(
+        /\b(?:if|whether|is it true that|suppose|imagine|hypothetically|no evidence that|not true that|(?:can|could|would) you (?:confirm|check)|(?:training|fictional|sample) (?:example|scenario|message))\b[^,;.!?]*$/.exec(
           clause.text.slice(0, hit.index)
         );
       if (cue || question)
@@ -152,7 +191,7 @@ function background(doc) {
     // consequences like "nobody will be able to teach" in the scenario.
     const text = hypothetical
       ? clause.text.split(
-          /(?:,\s+|\s+and\s+)(?=[^,]{0,60}\b(?:is down|can not|are publicly|is failing|is broken)\b)/,
+          /(?:,\s+|\s+and\s+)(?=(?:which (?:paper )?form|who updates|what is the procedure|where is the guide)\b|[^,]{0,60}\b(?:is down|can not|are publicly|is failing|is broken)\b)/,
           1
         )[0]
       : clause.text.split(/,\s+|\s+and\s+/, 1)[0];
@@ -264,9 +303,18 @@ function independentRecoveries(doc, original, profile) {
 export function isolateCurrentEvidence(original, profile = deploymentProfile) {
   const excluded = [];
   const scenarios = examples(original.text);
-  const instructional = scenarios.some((s) => s.instructional);
+  let instructional = scenarios.some((s) => s.instructional);
   let doc = mask(original, scenarios, excluded);
-  doc = mask(doc, background(doc), excluded);
+  const contextual = background(doc);
+  doc = mask(doc, contextual, excluded);
+  // Retain the service-management request when the outage itself is conditional.
+  if (
+    contextual.some((s) => s.temporal === 'hypothetical') &&
+    /\b(?:which (?:paper )?form|who updates|what is the procedure|where is the guide)\b/.test(
+      doc.text
+    )
+  )
+    instructional = true;
   doc = mask(doc, independentRecoveries(doc, original, profile), excluded);
   return { doc, excluded, instructional };
 }

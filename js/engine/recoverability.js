@@ -9,7 +9,7 @@ const UNRECOVERABLE = [
   IRREPLACEABLE_LOSS,
   /\bpermanently\s+(?:deleted|lost|wiped)\b/i,
   /\b(?:can not|cannot|will not|won't)\s+be\s+recovered\b/i,
-  /\bno\s+(?:usable\s+)?(?:backup|restore point)\b(?! (?:is )?available\b)/i,
+  /\bno\s+(?:usable\s+)?(?:backup|restore point)\b(?! (?:(?:is )?available|(?:internet |network )?connection|network|internet|link|device|printer|route|generator|power|site|service|login)\b)/i,
   /\b(?:backup|snapshot|restore point)\b[^.;!?]{0,48}\b(?:unusable|not usable|corrupt|failed)\b/i,
   /\b(?:irretrievable|unrecoverable|lost forever)\b/i,
   /\b(?:can not|cannot|will not)\s+be\s+restored\b/i,

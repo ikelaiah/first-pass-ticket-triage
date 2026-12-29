@@ -1738,6 +1738,75 @@ test('Clarify immediate timing without a failure', () => {
   ok(r.conflicts.some((c) => c.includes('Immediate timing')));
 });
 
+import { tickets } from './education-rc3.mjs';
+group('RC3 education incident replay');
+for (const { id, level, ticket, expected } of tickets) {
+  test(id + ' · ' + ticket, () => {
+    const r = level === 'secondary' ? P(ticket) : university(ticket);
+    eq(r.suggestedPriority || 'Unassessed', expected);
+    if (expected === 'P1') {
+      const pair = Number(id.slice(1));
+      const action =
+        pair === 8 ? 'contain' : [5, 6, 10].includes(pair) ? 'investigate' : 'escalate';
+      eq(r.nextAction.action, action);
+      if (pair <= 3) ok(r.riskModifiers.exposureActive);
+      if (pair === 4) ok(r.riskModifiers.immediateSafeguarding);
+      if (pair === 7) eq(r.workaround, 'no');
+      if (pair === 8) ok(r.riskModifiers.propagating);
+    }
+    if (id === 'S15' || id === 'T15') {
+      eq(r.scope, 'one-school');
+      ok(!r.chain.modifiers.some((m) => m.id === 'loss.unrecoverable'));
+    }
+    if (expected === 'P4') ok(!r.riskModifiers.exposureActive);
+  });
+}
+group('RC3 context boundaries');
+for (const text of [
+  'If the next student hit Back and got my passport number, what should I do?',
+  'Can you check whether another student got my passport number?',
+  'Is it true that someone is still sending links to parents from my mailbox?',
+  'The simulation says “someone is still sending links to parents from my mailbox”. No current incident.',
+  'The parent barred by court order is waiting outside. We are not handing the toddler to that parent now.',
+  'The court order says mum must not collect him. She is at reception. Staff are about to release him to his authorised father.',
+  'If every time the job runs, another class gets marked absent, what should we do?'
+]) {
+  test(text, () => {
+    const r = P(text);
+    ok(
+      !r.riskModifiers.exposureActive &&
+        !r.riskModifiers.immediateSafeguarding &&
+        !r.riskModifiers.propagating
+    );
+    ok(!['escalate', 'contain'].includes(r.nextAction.action));
+  });
+}
+test('A later live outage remains independent of sandbox status and print origin', () => {
+  for (const text of [
+    'The training sandbox is down by design. Production is fine. Edumate is now offline for everyone.',
+    'One teacher cannot print the PDF from Edumate. Edumate is also down across all schools.'
+  ])
+    eq(P(text).suggestedPriority, 'P1');
+});
+test('A replacement copy must work before it supersedes destruction', () => {
+  eq(P('The only printed copy was destroyed.').workaround, 'no');
+  eq(P('The printed copy has been destroyed. A new printed copy works.').workaround, 'yes');
+  eq(P('Edumate is offline. The paper copy is locked away.').workaround, 'no');
+});
+test('Active unauthorised viewing at a shared device needs escalation', () => {
+  eq(
+    P('Another student saw my passport number on a library computer.').nextAction.ruleId,
+    'NA-ESCALATE-PRIVACY'
+  );
+});
+test('Containment confirmed by an analyst stops the propagation recommendation', () => {
+  const r = P('Each minute another class gets marked absent in the attendance system.', {
+    contained: 'contained'
+  });
+  ok(!r.riskModifiers.propagating);
+  ok(r.nextAction.action !== 'contain');
+});
+
 export function runTests() {
   const passed = results.filter((r) => r.pass).length;
   const failed = results.length - passed;

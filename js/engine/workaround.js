@@ -5,7 +5,7 @@
  * workaround" share the same keyword and must not share the same answer.
  */
 import { clauseIndexOf, scan } from './negation.js';
-import { createEvidenceLedger } from './evidence.js';
+import { createEvidenceLedger, temporalForText } from './evidence.js';
 import { WORKAROUND_PHRASES, WORKAROUND_COST_PATTERNS } from '../data/phrases.js';
 
 const LABELS = {
@@ -75,11 +75,22 @@ export function extractWorkaroundEvidence(doc, ledger = createEvidenceLedger(doc
         before
       );
     const value = hit.negated || coordinated ? flip(hit.entry.v) : hit.entry.v;
+    // Destruction of the only copy has a lasting effect. Re-evaluate the
+    // surrounding clause so explicit history and hypotheticals still win.
+    const destroyed =
+      /\bonly $/.test(before) &&
+      /\b(?:paper|printed) copy was (?:burnt|burned|destroyed)\b/.test(hit.quote);
     if (!LABELS[value]) continue;
     // The normalized value is an affirmative claim about availability (or its
     // absence), even where the surface phrase used a negation.
+    const clause = doc.clauses[hit.clauseIndex];
     ledger.addFromHit({
       type: 'workaround',
+      ...(destroyed
+        ? {
+            temporal: temporalForText(clause.text.replace(hit.quote, ''))
+          }
+        : {}),
       value,
       hit,
       ...(coordinated
@@ -141,7 +152,27 @@ export function projectWorkaround(extraction) {
         fact.role !== 'comparator'
     );
   const votes = { yes: 0, partial: 0, no: 0 };
-  for (const fact of facts) votes[fact.value] += 1;
+  // A verified replacement supersedes only an earlier failed copy, never
+  // an unrelated missing fallback. Retain the original facts for the ledger.
+  const replacement = [...facts]
+    .reverse()
+    .find(
+      (f) =>
+        f.value === 'yes' &&
+        /\b(?:new|replacement) (?:printed|paper) cop(?:y|ies) (?:works?|is usable|is available)\b/.test(
+          f.quote
+        )
+    );
+  for (const fact of facts) {
+    if (
+      replacement &&
+      fact.start < replacement.start &&
+      fact.value === 'no' &&
+      /\b(?:printed|paper) cop(?:y|ies)\b/.test(fact.quote)
+    )
+      continue;
+    votes[fact.value] += 1;
+  }
 
   let workaround = 'unknown';
   if (votes.no > 0) workaround = 'no';

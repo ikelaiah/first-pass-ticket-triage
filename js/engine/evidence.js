@@ -40,7 +40,10 @@ function isHypothetical(text) {
 /** Classify a clause conservatively; callers can always provide a known value. */
 export function temporalForClause(doc, clauseIndex) {
   const clause = Number.isInteger(clauseIndex) ? doc?.clauses?.[clauseIndex] : null;
-  const text = clause?.text || '';
+  return temporalForText(clause?.text || '');
+}
+
+export function temporalForText(text) {
   // "using paper until the system is fixed" describes a current workaround,
   // not a resolution. A resolved word must itself state the clause outcome.
   const conditionalResolution = /\b(?:until|if|unless|before)\b/i.test(text);

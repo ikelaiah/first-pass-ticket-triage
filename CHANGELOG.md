@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.0-rc.3] - 2026-12-29 — Education incident context
+
+- Identify wrong-person access through shared devices, extra pages and spreadsheet tabs. Connect collection restrictions with imminent handovers.
+- Distinguish unusable and replaced fallbacks, detect failed submissions across a cohort and recognise active evacuation consequences.
+- Raise urgency for repeated damage to additional records and impact for account misuse reaching other people.
+- Separate stale titles, fictional examples, sandbox exercises and file origins from live service failures.
+- Recommend immediate investigation, containment or escalation when evidence warrants it.
+- Add 60 secondary and tertiary challenge tickets and boundary tests. The P1–P4 matrix is unchanged.
+
 ## [1.0.0-rc.2] - 2026-12-29 — Education incident recognition
 
 - Recognise wrong-recipient reports, public medical disclosures and imminent restricted collections.

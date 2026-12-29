@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v1.0.0-rc.2 — Release candidate
+**Release:** v1.0.0-rc.3 — Release candidate
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
@@ -280,21 +280,41 @@ before the matrix. Every rule that fires is listed on the result card.
   exposure (information visible to, sent to, or accessible by the wrong person
   now) raises both to High. "No data breach has occurred" clears the flag.
 - **Safety of people** — missing or broken safety-critical information or
-  equipment raises Impact to High; if the consequence lands today, Urgency High
-  as well.
+  equipment raises Impact to High. A same-day consequence or active evacuation
+  with current harm also raises Urgency to High.
 - **Compliance / safeguarding** — a restriction that is still being breached, or
   an immediate safeguarding risk, raises both to High.
-- **Data integrity** — one bad record is remediation; incorrect data actively
-  propagating raises Impact and sets a Medium urgency floor, not High by itself.
+- **Data integrity** — spreading errors beyond an individual raise Impact to High
+  and set a Medium Urgency minimum. With active harm, evidence that successive
+  runs damage additional records raises Urgency to High unless contained.
+  The next action calls for containment through the system owner.
 - **Recoverability** — deletion may be permanent, and a failed backup removes the
   ability to recover. Unrecoverable material loss raises Impact; a usable
   recovery path removes the permanent-loss dimension but not the time pressure.
-- **Compromised account / lost device / unapproved consent** — each escalates on
-  the active harm already done.
+- **Compromised account** — the rule sets High Urgency and at least Medium
+  Impact. Active misuse sending messages to other people raises Impact to High.
+  Lost devices and unapproved consent are assessed on their consequences.
 
 ---
 
 ### Incident boundaries and exceptions
+
+RC3 links evidence within a report. An unintended viewer and a private record
+can establish an exposure even on a shared device. For restricted collections,
+the detector checks for a nearby handover and evidence that the person is
+present or still approved. A cancelled handover or a clearly different approved
+recipient can change the interpretation. Always follow local safeguarding procedures.
+
+A destroyed or inaccessible copy supplies no fallback. An explicit working
+replacement can supersede an earlier failed copy. A missing backup network
+connection says nothing about permanent data loss. A submission receipt in
+an exam context is distinct from a payment receipt. An examiner accepting
+paper answers removes the extra imminent exam impact for that individual.
+
+Clearly labelled fictional examples, stale quoted subjects and planned test
+environment outages are excluded from live evidence. The remaining request
+can still describe a genuine outage or a procedure to document. A printout's
+source alone cannot establish a critical system failure.
 
 A service returning online does not prove that unauthorised access has
 stopped. Explicit access revocation can close the reported exposure.

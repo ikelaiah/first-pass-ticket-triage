@@ -9,8 +9,20 @@
 import { SEVERITY } from './symptom.js';
 
 /** @returns {{ inScope: boolean, signals: string[] }} */
-export function assessInputRelevance({ systemResult, symptom, risks, serviceManagementSignal }) {
+export function assessInputRelevance({
+  text = '',
+  systemResult,
+  symptom,
+  risks,
+  serviceManagementSignal
+}) {
   const signals = [];
+  if (
+    /\b(?:migration of [^.;!?]{1,60} to (?:a |the )?(?:shared )?(?:learning platform|lms|portal)|(?:portal|app|website) (?:button|label|footer|heading))\b/.test(
+      text
+    )
+  )
+    signals.push('application-change');
   if (systemResult.primary) signals.push('system');
   if (symptom.severity > SEVERITY.NONE) signals.push('symptom');
   if (Object.values(risks).some(Boolean)) signals.push('risk');
