@@ -109,15 +109,29 @@ export function detectSystems(doc, config = deploymentProfile) {
 
   const byId = new Map();
   for (const hit of hits) {
+    // A later explicit reversal refers back to the same service.
+    const reversed =
+      /^\s+(?:was|is) (?:up|available|online|fine|working|operational)(?: earlier)?(?:[,.;]| but)\s*(?:but )?(?:it )?is (?:now |still )?(?:down|offline|unavailable)\b/.test(
+        doc.text.slice(hit.end, hit.end + 90)
+      );
     // A healthy comparison cannot lend a shared instance or a failure floor
     // to the separate device/service that the ticket reports as broken.
     if (
-      /^\s+(?:itself )?(?:is|was|remains) (?:working|up|online)\b(?=\s*(?:$|[.,;!?\n]|but\b|and\b|while\b|however\b))/.test(
-        doc.text.slice(hit.end)
-      ) ||
-      /^\s+(?:itself )?(?:team (?:has been|was) asked for (?:advice|help)|(?:has )?passed (?:all )?(?:health checks|diagnostics)|(?:is|was|remains) (?:not (?:down|offline|unavailable)(?! (?:only|just)\b)|fine|healthy|unaffected|working (?:perfectly|normally|fine)|(?:running|operating) normally))\b/.test(
-        doc.text.slice(hit.end, hit.end + 48)
-      )
+      !reversed &&
+      ((/\b(?:i|we) can (?:still )?(?:access|open|log in to)\s*$/.test(
+        doc.text.slice(0, hit.start)
+      ) &&
+        /^\s*,\s*(?:one|a|my|the)\b/.test(doc.text.slice(hit.end))) ||
+        (/\bno (?:problems?|issues?|faults?) (?:with|on)\s*$/.test(
+          doc.text.slice(Math.max(0, hit.start - 40), hit.start)
+        ) &&
+          /^\s*(?:$|[.,;!?\n]|but\b|and\b)/.test(doc.text.slice(hit.end))) ||
+        /^\s+(?:itself )?(?:(?:was checked and )?(?:is|was|remains) (?:working|up|online|available|operational|fine)|works(?: normally| fine| perfectly)?)\b(?=\s*(?:$|[.,;!?\n]|but\b|and\b|while\b|however\b))/.test(
+          doc.text.slice(hit.end)
+        ) ||
+        /^\s+(?:itself )?(?:team (?:has been|was) asked for (?:advice|help)|(?:has )?passed (?:all )?(?:health checks|diagnostics)|(?:is|was|remains) (?:not (?:down|offline|unavailable)(?! (?:only|just)\b)|fine|healthy|unaffected|working (?:perfectly|normally|fine)|(?:running|operating) normally))\b/.test(
+          doc.text.slice(hit.end, hit.end + 48)
+        ))
     )
       continue;
     // A communication channel used to post a notice is not itself affected.
@@ -207,7 +221,8 @@ export function affectedSystems(doc, detected, symptom) {
     const previous = doc.clauses[hit.clauseIndex - 1];
     const heading = previous && detected.mentions.some((m) => previous.text.trim() === m.quote);
     const continuation =
-      heading || /^\s*(?:it|this service|the system|is still|remains)\b/.test(clause.text);
+      heading ||
+      /^\s*(?:it|this service|the system|is still|is now|is down|remains)\b/.test(clause.text);
     let nearest = Infinity;
     let matches = [];
     for (const mention of detected.mentions) {

@@ -109,13 +109,22 @@ function background(doc) {
     for (const pattern of [PEER_ACCESS, UNSAFE_PICKUP, ACCOUNT_INTRUSION, CONNECTION_LOSS]) {
       const hit = pattern.exec(clause.text);
       if (!hit) continue;
+      // A bare verification question is uncertain. Keep assertions followed
+      // by a separate request for help, even when that request ends in '?'.
+      const end = hit.index + hit[0].length;
+      const question =
+        doc.text[clause.end] === '?' &&
+        /^\s*(?:(?:in|on|via) (?:the )?(?:student |parent )?(?:portal|moodle|canvas))?\s*$/.test(
+          clause.text.slice(end)
+        ) &&
+        /^\s*(?:all )?$/.test(clause.text.slice(0, hit.index));
       const cue =
-        /\b(?:if|whether|suppose|imagine|hypothetically|no evidence that|not true that)\b[^,;.!?]*$/.exec(
+        /\b(?:if|whether|suppose|imagine|hypothetically|no evidence that|not true that|(?:can|could|would) you (?:confirm|check)|(?:training|fictional|sample) (?:example|scenario|message))\b[^,;.!?]*$/.exec(
           clause.text.slice(0, hit.index)
         );
-      if (cue)
+      if (cue || question)
         spans.push({
-          start: clause.start + cue.index,
+          start: clause.start + (cue?.index ?? hit.index),
           end: clause.start + hit.index + hit[0].length,
           temporal: 'hypothetical'
         });

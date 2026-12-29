@@ -1653,6 +1653,50 @@ for (const profile of [deploymentProfile, tertiaryProfile]) {
   }
 }
 
+import { challenge, exploratory } from './challenge.mjs';
+group('Secondary and tertiary challenge replay');
+for (const sample of [challenge, exploratory]) {
+  for (const { ticket, expected, level } of sample) {
+    test(level + ' · ' + ticket, () => {
+      const result = level === 'secondary' ? P(ticket) : university(ticket);
+      eq(result.suggestedPriority || 'Unassessed', expected);
+      if (expected === 'Unassessed') ok(!result.riskModifiers.exposureActive);
+      if (ticket.includes('cannot print'))
+        ok(!result.chain.modifiers.some((m) => m.id === 'system.sis-failure'));
+    });
+  }
+}
+test('Challenge coverage stays balanced with eight critical incidents', () => {
+  eq(challenge.length, 40);
+  eq(challenge.filter((c) => c.expected === 'P1').length, 8);
+  eq(challenge.filter((c) => c.level === 'tertiary').length, 20);
+  eq(exploratory.length, 22);
+});
+for (const text of [
+  'Edumate was working but is now down.',
+  'One teacher cannot print. Edumate was fine earlier but it is down now.',
+  'Edumate is up but is now down.',
+  'Can you confirm students can see each other’s grades? Edumate is down.'
+]) {
+  test('A separate current failure survives · ' + text, () => {
+    const r = P(text);
+    eq(r.suggestedPriority, 'P1');
+    eq(r.system, 'Edumate');
+    ok(!r.riskModifiers.exposureActive);
+  });
+}
+test('A question requesting action preserves the preceding disclosure', () => {
+  eq(P('Students can see each other’s grades, can you fix it?').suggestedPriority, 'P1');
+  eq(P('Students can see each other’s grades in the portal?').suggestedPriority, null);
+});
+test('Positive access in a separate report does not trigger a failure minimum', () => {
+  eq(P('I can access Edumate, one teacher cannot print.').suggestedPriority, 'P3');
+});
+test('Metric guards preserve real outages and an unrelated policy reference', () => {
+  eq(P('The internet is down by the library.').symptom, 'unavailable');
+  eq(P('We have no internet access. Please send the policy document.').symptom, 'unavailable');
+});
+
 export function runTests() {
   const passed = results.filter((r) => r.pass).length;
   const failed = results.length - passed;

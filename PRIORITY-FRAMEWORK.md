@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.29.0 — Critical education incidents
+**Release:** v0.30.0 — Challenge testing and false positives
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
@@ -470,3 +470,11 @@ both axes to High. Active account compromise raises impact to at least Medium
 and urgency to High. The campus internet example uses the ordinary outage,
 scope and workaround rules. Escalation advice is independent of priority.
 A denied request for access to peers’ grades does not establish a breach.
+
+### Ambiguous reports
+
+An explicit training example or a question checking whether peers can see
+private records calls for confirmation. A report of actual exposure followed
+by a request for help still counts as an incident. A decline in results or
+another measured quantity does not establish a service outage. These checks
+affect evidence selection. Priority still comes from the impact and urgency matrix.
