@@ -1489,6 +1489,65 @@ test('Reject free text or missing correction reasons', () => {
   ok(rejects(() => reviewRecord(r, 'tertiary', 'P5', 'Other')));
 });
 
+import { validateBatch, scoreRows } from '../js/evaluation.js';
+group('Historical replay and accuracy reporting');
+test('Lower, higher and unassessed disagreements are separate', () => {
+  const s = scoreRows(
+    [
+      ['P1', 'P3'],
+      ['P1', 'Unassessed'],
+      ['P2', 'P1'],
+      ['Unassessed', 'Unassessed'],
+      ['P1', 'P1']
+    ].map(([expected, suggested]) => ({ expected, suggested }))
+  );
+  eq(s.correct, 2);
+  eq(s.agreement, 40);
+  eq(s.missedP1, 2);
+  eq(s.p1, 3);
+  eq(s.under, 1);
+  eq(s.over, 1);
+  eq(s.unresolved, 1);
+  eq(s.matrix[0][2], 1);
+});
+test('No percentage for empty subgroup', () => eq(scoreRows([]).agreement, null));
+test('Replay and reviews are distinct input types', () => {
+  const review = reviewRecord(P('Edumate is down.'), 'secondary', 'P2', 'Scope');
+  const replay = { ticket: 'Test', expected: 'P3', level: 'tertiary' };
+  eq(validateBatch([review]), false);
+  eq(validateBatch([replay]), true);
+  ok(rejects(() => validateBatch([review, replay])));
+});
+test('Invalid historical rows fail before scoring', () => {
+  const row = { ticket: 'Test', expected: 'P3', level: 'tertiary' };
+  for (const patch of [
+    { ticket: '' },
+    { ticket: 'x'.repeat(5001) },
+    { date: '2026-02-29' },
+    { expected: 'P5' },
+    { level: 'other' }
+  ])
+    ok(rejects(() => validateBatch([{ ...row, ...patch }])));
+  ok(rejects(() => validateBatch(Array(501).fill(row))));
+  ok(rejects(() => validateBatch([])));
+});
+
+import { evaluateRow } from '../js/evaluation.js';
+test('Replay respects historical windows and excludes source details from results', () => {
+  const sample = {
+    level: 'tertiary',
+    expected: 'P1',
+    ticket: 'QuizDesk is down.',
+    date: '2026-03-01'
+  };
+  const result = evaluateRow(sample, 0, true, config, '2026-04-01');
+  eq(result.suggested, 'P1');
+  eq(result.custom, true);
+  ok(!JSON.stringify(result).includes('QuizDesk'));
+  eq(evaluateRow({ ...sample, date: '2026-04-01' }, 0, true, config, '2026-03-01').suggested, 'P2');
+  eq(evaluateRow({ ...sample, level: 'secondary' }, 0, true, config, '2026-03-01').custom, false);
+});
+
 export function runTests() {
   const passed = results.filter((r) => r.pass).length;
   const failed = results.length - passed;

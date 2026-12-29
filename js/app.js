@@ -1,3 +1,4 @@
+import { initReport } from './ui/report.js';
 import { initReviews } from './ui/reviews.js';
 /**
  * Application wiring.
@@ -377,6 +378,7 @@ function renderProfile() {
   }
 }
 
+const resetReport = initReport(document.getElementById('evaluation'), () => custom);
 function switchProfile(config, level) {
   if (
     (refine.isRefined() || previousReview) &&
@@ -389,6 +391,7 @@ function switchProfile(config, level) {
   }
   const assessed = Boolean(state.result);
   custom = config;
+  resetReport();
   profile = custom ? institution(custom) : bases[level];
   ticketChanged(true);
   renderProfile();

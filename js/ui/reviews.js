@@ -1,7 +1,7 @@
 import { el } from './dom.js';
 import { button, field, select, download, tool } from './tools.js';
 
-export const decisions = ['P1', 'P2', 'P3', 'P4', 'Unassessed'];
+import { decisions } from '../evaluation.js';
 const reasons = [
   'Scope',
   'Business consequence',
