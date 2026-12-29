@@ -633,7 +633,6 @@ select:focus {
 .mini-cell.is-legend {
   color: var(--p-color);
   background: var(--p-tint);
-  opacity: 0.75;
 }
 
 .result {
@@ -951,7 +950,7 @@ select:focus {
 }
 
 .priority-inline {
-  color: var(--p-color);
+  color: var(--text);
   font-weight: 700;
   border-bottom: 3px solid var(--p-color);
   padding-bottom: 1px;
@@ -1731,7 +1730,7 @@ summary::marker {
   border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
-.jump-nav :is(button, select) {
+.jump-nav :is(button, summary) {
   width: auto;
   min-width: 0;
   min-height: 44px;
@@ -1744,14 +1743,7 @@ summary::marker {
   background-color: transparent;
   cursor: pointer;
 }
-.jump-nav select {
-  margin-left: auto;
-}
-.jump-nav option {
-  color: var(--text);
-  background: var(--surface);
-}
-.jump-nav :is(button, select):hover {
+.jump-nav :is(button, summary):hover {
   background-color: var(--surface-3);
 }
 .result [id] {
@@ -1781,12 +1773,12 @@ summary::marker {
   margin-top: 0.5rem;
 }
 @media (max-width: 40rem) {
-  .jump-nav :is(button, select) {
+  .jump-nav :is(button, summary) {
     flex: 1;
     padding: 0 0.15rem;
     font-size: 0.84rem;
   }
-  .jump-nav select {
+  .jump-nav .more-sections {
     flex: 0 0 4.3rem;
   }
   .actions--primary {
@@ -2029,4 +2021,104 @@ summary::marker {
   padding: 0.6rem;
   text-align: left;
   font-weight: 600;
+}
+
+/* Keep keyboard focus clear of the sticky navigation at high zoom. */
+html {
+  scroll-padding-block-start: 4rem;
+}
+.more-sections {
+  margin-inline-start: auto;
+  position: relative;
+}
+.jump-nav summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.jump-nav summary::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-inline-end: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+}
+.more-sections[open] summary::after {
+  transform: rotate(225deg);
+}
+.more-choices {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  display: grid;
+  min-width: min(15rem, 78vw);
+  background: var(--surface);
+  padding: 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  max-height: 55dvh;
+  overflow: auto;
+}
+.more-choices button {
+  text-align: start;
+}
+.tool-field label {
+  cursor: pointer;
+}
+.tool-field:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+.tool-field input[type='checkbox'] {
+  order: -1;
+  flex: none;
+  accent-color: var(--accent);
+}
+.tool :is(button, summary, select) {
+  min-height: 44px;
+}
+.tool summary {
+  padding-block: 0.6rem;
+}
+.tool button:disabled {
+  cursor: default;
+  color: var(--muted);
+  border-style: dashed;
+}
+.tool [aria-invalid='true'] {
+  border: 2px solid var(--p1);
+}
+.tool [role='status']:not(:empty) {
+  padding: 0.6rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--surface);
+}
+@media (max-height: 28rem) {
+  .jump-nav {
+    position: relative;
+  }
+  .more-choices {
+    max-height: 45dvh;
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight !important;
+  }
+  .is-current,
+  .matrix-cell.is-current {
+    outline: 3px solid Highlight;
+    outline-offset: -4px;
+  }
+  .mini-cell:not(.is-current):not(.is-legend) {
+    visibility: hidden;
+  }
+  .tool button:disabled {
+    color: GrayText;
+  }
 }

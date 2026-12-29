@@ -21,7 +21,13 @@
     />
   </head>
   <body>
-    <a class="skip-link" href="#ticket-input">Skip to ticket input</a>
+    <button class="skip-link" type="button" data-skip="ticket-input">Skip to ticket input</button>
+    <button class="skip-link" type="button" data-skip="settings">
+      Skip to institution settings
+    </button>
+    <button class="skip-link" type="button" data-skip="evaluation">
+      Skip to historical evaluation
+    </button>
 
     <header class="site-header">
       <div class="wrap header-inner">
@@ -123,6 +129,7 @@
         </p>
         <textarea
           id="ticket-input"
+          aria-keyshortcuts="Control+Enter Meta+Enter"
           rows="6"
           aria-describedby="input-status edit-warning"
           spellcheck="true"

@@ -11,8 +11,10 @@ export function select(items, value = '') {
   control.value = value;
   return control;
 }
+let nextField = 0;
 export function field(title, control) {
-  return el('label', { class: 'tool-field' }, [title, control]);
+  control.id = 'tool-input-' + ++nextField;
+  return el('div', { class: 'tool-field' }, [el('label', { for: control.id }, title), control]);
 }
 export function download(name, data) {
   const url = URL.createObjectURL(
