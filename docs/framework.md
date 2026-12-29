@@ -131,6 +131,21 @@ The examples use **Schools (K–12)** with no refinements.
 | One teacher cannot print.                                   | 0 individual + 0.75 failed action = 0.75, Low                                    | 1 failed action = 1, Medium                                 | Low Impact and Medium Urgency → **P3**                             |
 | Please correct a typo in the Canvas help page. No deadline. | 1 unknown scope − 0.5 cosmetic − 1 limited consequence = −0.5, limited to 0, Low | −1 no deadline − 1.75 can wait = −2.75, Low                 | Low Impact and Low Urgency → **P4**                                |
 
+## Worked example for a school network fault
+
+> Every room at one school has lost internet access. The external online
+> assessment starts in ten minutes. No backup connection. Other schools unaffected.
+
+- Impact is 2.25 for one school plus 0.75 for the outage, totalling **3.00 (Medium)**.
+- Urgency is 3.50 for the immediate deadline, 1.75 for no workaround and 1.00
+  for the outage. The raw 6.25 is capped at **6.00 (High)**.
+- The matrix gives **P2**. Investigate immediately. The missing backup is
+  a network connection, so the permanent data loss rule does not apply.
+
+For a university enrolment job that withdraws additional students on every
+retry across all faculties, active uncontained damage raises both axes to
+High. The result is **P1**. Contact the system owner to contain further changes.
+
 ## What the result means
 
 The weights are judgement-based rules. They have not been statistically

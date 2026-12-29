@@ -53,6 +53,7 @@ export function safeguardingHits(doc) {
   const restrictions = scanPositive(doc, [
     {
       m: [
+        /\b(?:has (?:a )?no[- ]contact order|barred by (?:a )?court order)\b/,
         /\b(?:court order|parenting order) (?:says|states) (?:dad|mum|mom|father|mother|the parent) (?:must not|can not|is not allowed to) (?:collect|pick up)\b/,
         /\b(?:court order|parenting order) (?:bars|prohibits|prevents) [^.;!?]{1,60}\b(?:collecting|collect|picking up|contact)\b/
       ]
@@ -62,19 +63,29 @@ export function safeguardingHits(doc) {
     const releases = scanPositive(doc, [
       {
         m: [
-          /\b(?:about to (?:release|hand over|let (?:him|her|the child) go with (?:him|her|them))|collecting (?:him|her|the child) now)\b/
+          /\b(?:handing (?:the )?(?:child|toddler|pupil) to (?:that|the) (?:adult|parent|guardian)|about to (?:send (?:the )?(?:child|pupil) out to (?:him|her|them)|release|hand over|let (?:him|her|the child) go with (?:him|her|them))|collecting (?:him|her|the child) now)\b/
         ]
       }
     ]);
     for (const release of releases) {
       const before = doc.text.slice(doc.clauses[release.clauseIndex].start, release.start);
+      const recipient = doc.text.slice(release.end, release.end + 70);
+      if (
+        /^[^.;!?]{0,24}\bto (?:his |her |the |an? )?(?:other|different|authorised|approved) (?:parent|guardian|mother|father|adult)\b/.test(
+          recipient
+        )
+      )
+        continue;
       if (/\b(?:if|would|might|never|not)\b[^.;!?]{0,50}$/.test(before)) continue;
       if (
         restrictions.some(
           (r) =>
             r.end <= release.start &&
             release.start - r.end <= 240 &&
-            /\b(?:still (?:has|lists|shows)[^.;!?]{0,35}approved|at (?:the )?(?:gate|office|reception)(?: now)?|still authorised)\b/.test(
+            !/\b(?:lifted|cancelled|revoked|different child|different parent|expired yesterday)\b/.test(
+              doc.text.slice(r.end, release.start)
+            ) &&
+            /\b(?:still (?:has|lists|shows)[^.;!?]{0,35}approved|waiting outside|at (?:the )?(?:gate|office|reception|classroom door)(?: now)?|still authorised)\b/.test(
               doc.text.slice(r.end, release.start)
             )
         )
@@ -115,6 +126,12 @@ export function detectRisks(doc, context = {}) {
   for (const definition of RISK_DEFINITIONS) {
     const entries = [{ m: definition.m, v: definition.key, label: definition.label }];
     for (const hit of scan(doc, entries)) {
+      if (
+        hit.quote === 'receipt' &&
+        /\b(?:exam|submission|submit|assignment)\b/.test(doc.text) &&
+        !/\b(?:payment|invoice|fee|paid)\b/.test(doc.text)
+      )
+        continue;
       // A staff role or an explicitly healthy service is not a payroll incident.
       if (
         definition.key === 'payroll' &&
@@ -244,6 +261,9 @@ export function detectRisks(doc, context = {}) {
 }
 
 const MODIFIER_MEANINGS = {
+  externalMisuse: 'messages are being sent to other people',
+  repeatedDamage: 'successive runs are damaging additional records',
+  evacuation: 'an evacuation or fire alarm is active',
   unpaidRisk: 'people may not be paid',
   exposureActive: 'information is actively exposed',
   activeIntrusion: 'someone else is using the account',

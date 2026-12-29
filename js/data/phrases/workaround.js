@@ -99,6 +99,7 @@ export const WORKAROUND_PHRASES = [
       /\bcan use the (?:csv|extract|spreadsheet|export)\b/,
       'printed copy',
       'printed copies',
+      /\b(?:new|replacement) (?:printed|paper) cop(?:y|ies) (?:works?|is usable|is available)\b/,
       'paper register',
       /\b(?:alternate|alternative|shortcut)\b[^.;!?]{0,32}\b(?:completes?|works?|is available)\b/,
       /\b(?:coordinator|staff|admin|team)\b[^.;!?]{0,24}\b(?:has |have )?posted\b[^.;!?]{0,24}\b(?:current|updated|correct|accurate)\b/
@@ -140,6 +141,8 @@ export const WORKAROUND_PHRASES = [
       'does not have a workaround',
       'no manual process',
       'no alternative',
+      /\bno backup (?:internet |network )?(?:connection|network|link|route|device|service)\b/,
+      /\b(?:paper|printed|backup|spare) (?:copy|copies|roll|list|forms?|device|link|connection) (?:has |have |is |are |was |were |got |been ){0,2}(?:burnt|burned|destroyed|lost|missing|inaccessible|unavailable|locked away|failed|damaged|out of date)\b/,
       'no paper roll',
       'no other way',
       'nothing we can do',

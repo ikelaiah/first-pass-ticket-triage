@@ -321,6 +321,7 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
   const activeIncident = has(doc, ACTIVE_INCIDENT_PHRASES);
   const escalated = has(doc, ESCALATION_PHRASES);
   const relevance = assessInputRelevance({
+    text: doc.text,
     systemResult,
     symptom,
     risks,
@@ -558,6 +559,7 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
     !systemResult.primary &&
     deadlineResult.deadline === 'unknown' &&
     !Object.values(risks).some(Boolean) &&
+    !instructional &&
     doc.wordCount < 10 &&
     !isQuestion;
   const insufficientInformation = !inScope || sparseUnrecognisedRequest;
@@ -590,6 +592,7 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
   // Advisory-only: downstream of the scoring path.
   const nextAction = recommendNextAction({
     ...nextActionEvidence({
+      scopeResult,
       assessmentStatus,
       workTypeResult,
       blockedProcess,

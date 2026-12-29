@@ -134,6 +134,14 @@ export function detectDeadline(doc) {
     const def = deadlineDefinition(hit.entry.v);
     const clause = doc.clauses[hit.clauseIndex];
     const clauseText = clause ? clause.text : doc.text;
+    // A practice date in a how-to question is not a service deadline.
+    if (
+      /\bhow (?:do|can) (?:i|we) [^.;!?]{0,45}\b(?:exercise|simulation|demo) for\b/.test(
+        clauseText
+      ) &&
+      !COMMITMENT_RE.test(clauseText)
+    )
+      continue;
     if (hit.quote === 'now' && STATE_ADVERB_NOW_RE.test(doc.text.slice(hit.end))) continue;
     if (
       hit.quote === 'now' &&

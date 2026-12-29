@@ -26,6 +26,8 @@ export const DEADLINE_PHRASES = [
     m: [
       /(?<!\bfor )(?<!\bby )(?<!\buntil )(?<!\bis )(?<!\bare )(?<!\bwas )(?<!\bwere )(?<!\bhas )(?<!\bhave )(?<!\bam )(?<!\bfrom )\bnow\b/,
       'right now',
+      /\b(?:can not|unable to) (?:submit|upload)\b[^.;!?]{0,40}\bduring (?:the |an )?(?:exam|test|examination)\b/,
+      /\b(?:in |within )?\d+ minutes (?:before|until) (?:the )?(?:bank|payroll|pay run|cutoff|cut-off)\b/,
       'immediately',
       'straight away',
       'within the hour',
@@ -133,6 +135,7 @@ export const DEADLINE_PHRASES = [
   {
     m: [
       'no deadline',
+      'no deadlines today',
       'no particular deadline',
       'no due date',
       'no timeframe',

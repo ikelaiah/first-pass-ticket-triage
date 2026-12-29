@@ -161,6 +161,20 @@ export function recommendNextAction(input = {}) {
       'What is failing right now and which operation is at risk?'
     );
   }
+  if (
+    input.temporalState === 'current' &&
+    current(propagation) &&
+    risk(input, 'dataIntegrity') &&
+    input.repeatedDamage &&
+    containment.value === 'spreading'
+  ) {
+    return result(
+      'contain',
+      'NA-CONTAIN-PROPAGATION',
+      'Contact the system owner immediately to limit further changes and preserve affected records.',
+      [propagation]
+    );
+  }
   // Established non-immediate work does not need incident facts before it can
   // be planned. This deliberately precedes the incident uncertainty gates.
   if (
@@ -215,14 +229,14 @@ export function recommendNextAction(input = {}) {
     input.temporalState === 'current' &&
     failure.value === true &&
     supported(failure) &&
-    deadline.value === 'now' &&
+    (deadline.value === 'now' || (input.widespreadOutage && workaround.value === 'no')) &&
     !consequentialEvent
   ) {
     return result(
       'investigate',
       'NA-INVESTIGATE-IMMEDIATE',
       'Begin investigating the current failure immediately. Confirm the deadline and fallback options in parallel.',
-      [failure, deadline]
+      [failure, deadline.value === 'now' ? deadline : workaround]
     );
   }
   if (consequence.value === 'unknown') {

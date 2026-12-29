@@ -257,7 +257,9 @@ export function affectedSystems(doc, detected, symptom) {
       if (
         mention.start >= hit.end &&
         /\bprint\b/.test(hit.quote) &&
-        /\b(?:downloaded|exported|saved|generated) (?:from|by|in)\s*$/.test(gap)
+        /\b(?:(?:downloaded|exported|saved|generated) (?:from|by|in)|got out of|(?:pdf|document|file|list|report) from)\s*$/.test(
+          gap
+        )
       )
         continue;
       const distance = Math.max(0, hit.start - mention.end, mention.start - hit.end);
