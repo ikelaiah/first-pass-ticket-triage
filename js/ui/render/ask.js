@@ -117,6 +117,7 @@ export function jumpNav(result) {
     ...(result.suggestedPriority ? [['why', 'Why this priority']] : []),
     ['eight', '8 Questions'],
     ['reply', 'Reply'],
+    ['reviews-panel', 'Review decision'],
     ['details', 'Details']
   ];
   const more = el(

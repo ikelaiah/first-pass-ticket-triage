@@ -17,6 +17,14 @@ For one inclusive examination, enrolment or reporting window per service, enter 
 
 Apply clears refinements after confirmation. Settings last until reload, profile switch or **Restore defaults**. Shared links exclude custom rules. Keep a settings export for reuse. Import validates the file and loads a draft for review. It never runs code. Use only public service names and check aliases for ambiguity.
 
+## Local decision reviews
+
+Use **More → Review decision** to record agreement or a corrected P1–P4 decision, including Unassessed. Review counts, corrections and a JSON export stay under the analyst’s control.
+
+Choose a reason for each correction and save. Updating the same review replaces it. Analysing another ticket or changing a refinement starts a new review. The comparison uses the displayed suggestion at the time of review. To change the live priority and handoff, confirm the evidence in **Refine**. Recording feedback never changes the engine or retrains it.
+
+Reviews retain only the education level, suggested and reviewed decisions and a reason category. Individual deletion and **Clear reviews** remove records from this tab. Clearing the ticket keeps the review list. Reloading discards it. Export before reloading if you want a copy. Protect downloaded files under your local policy.
+
 ## Choose an education profile
 
 Select **Schools (K–12)** for the default 19-school group or
