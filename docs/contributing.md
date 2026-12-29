@@ -85,3 +85,36 @@ validation and horizontal reflow at 320 and 1280 CSS pixels.
 
 Also check the light and dark themes, increased font sizes and the reading
 order with a screen reader. Automated checks cover only part of accessibility.
+
+## Reproduce the v0.30.0 challenge
+
+The two samples in `tests/challenge.mjs` have different purposes. The first
+40 decisions were written before the v0.28.0 changes and first scored against
+v0.29.0. They were authored in the same development session and share
+scenarios across education profiles. They provide a held-out check within
+this project. There was no independent human review or production dataset.
+
+The second sample contains 22 exploratory failures from v0.29.0, including
+healthy services beside printer faults, disclosure questions, falling metrics
+and policy documents. Six statements use the same wording under both profiles.
+Each row is a separate profile assessment.
+
+From the v0.30.0 repository root, create two local replay files.
+
+```sh
+node --input-type=module -e "import {challenge} from './tests/challenge.mjs'; console.log(JSON.stringify(challenge))" > challenge.json
+node --input-type=module -e "import {exploratory} from './tests/challenge.mjs'; console.log(JSON.stringify(exploratory))" > exploratory.json
+```
+
+In a fresh tab for each version, run each file separately in **Evaluate
+historical tickets** with standard settings. Compare the two reports.
+
+| Sample                              | v0.29.0 | v0.30.0 |
+| ----------------------------------- | ------: | ------: |
+| Prewritten school cases             |   20/20 |   20/20 |
+| Prewritten university cases         |   20/20 |   20/20 |
+| Missed P1s in prewritten cases      |     0/8 |     0/8 |
+| Previously failing controls matched |    0/22 |   22/22 |
+
+Keep these results separate. A single combined accuracy figure would
+misrepresent the selection process. Both samples now run as regression tests.

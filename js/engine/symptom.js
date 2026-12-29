@@ -98,6 +98,21 @@ export function symptomHits(doc, mentions = []) {
       /^(?:\s+by)? (?:the )?(?:panel|committee|reviewers?)\b/.test(after)
     )
       return false;
+    // A decline in a metric or a document title is not a connectivity fault.
+    if (
+      (h.quote === 'are down' || h.quote === 'is down') &&
+      (/^\s+(?:by\s+\d+(?:\.\d+)?(?:%| percent\b)|to\s+(?:their |our |the )?(?:last |final )?(?:few|remaining)\b)/.test(
+        after
+      ) ||
+        (/\b(?:results|grades|marks|scores|numbers|rates|figures|prices|sales)\s*$/.test(before) &&
+          /^\s+(?:by|from|to|compared|this|since)\b/.test(after)))
+    )
+      return false;
+    if (
+      /\bno (?:internet|network|wi-fi|wifi) access$/.test(h.quote) &&
+      /^\s+(?:policy|guidelines?|manual|form|document)\b/.test(after)
+    )
+      return false;
     // Falling headcounts and rates are not service outages.
     if (
       h.quote === 'is down' &&

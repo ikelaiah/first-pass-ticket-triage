@@ -59,6 +59,14 @@ The evidence must describe an actual event. For example, “All students can see
 
 For active disclosures or account misuse, follow the institution’s incident procedure immediately. For immediate danger to a child, contact the designated safeguarding lead and follow emergency procedures without waiting for the assessment. Review unrecognised wording manually.
 
+## Challenge testing and false positives
+
+First Pass now distinguishes service outages from falling metrics, training scenarios and checks about record visibility. Healthy comparisons in the same sentence have less influence on unrelated faults. A later explicit outage can still override an earlier healthy status.
+
+A prewritten set of 40 synthetic tickets covered 20 school and 20 university reports. Both v0.29.0 and v0.30.0 matched all 40 expected decisions, including eight P1s. Further probing found 22 false positives across the two profiles. The new rules corrected all 22. These extra cases were selected because they failed and were used to develop the fixes.
+
+These results describe synthetic regression coverage. They cannot estimate accuracy on an institution’s live tickets. Use **Evaluate historical tickets** with independently classified, de-identified examples before relying on the suggestions in your own setting.
+
 ## Choose an education profile
 
 Select **Schools (K–12)** for the default 19-school group or
