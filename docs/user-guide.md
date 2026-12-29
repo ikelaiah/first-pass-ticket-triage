@@ -4,8 +4,130 @@ First Pass helps application support staff and IT specialists in secondary
 schools, colleges and universities prioritise IT tickets. It suggests a
 P1–P4 priority and explains the evidence behind it.
 
-Everything runs in your browser. Nothing is uploaded, stored or sent anywhere.
+Analysis runs in your browser. Theme preferences persist locally. Reviews
+and custom settings last until reload unless you export them. Anyone with
+a share link can read the original ticket.
 See [PRIVACY.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
+
+## Choose an education profile
+
+Select **Schools (K–12)** for the default 19-school group or
+**Tertiary (university)** for the eight-faculty example. Check the
+[deployment assumptions](deployment.md) against your institution.
+
+Switching keeps the ticket and recalculates an existing assessment. Confirm
+before clearing refinements. The example list changes with the profile.
+Shared links carry the profile and original ticket. Anyone with a link can
+read its contents, so keep student records and research data out of links.
+
+## The workflow
+
+1. **Paste the report** with enough context to identify the service, who is affected
+   and what they cannot do. Remove unnecessary personal details and signatures.
+2. **Select _Analyse Priority_** (or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
+3. **Read the verdict**, then the **8 Questions** panel, then the **follow-up
+   questions**.
+4. **Ask the requester** the question marked **Ask first** if it is still open.
+5. If you already know an answer, **refine it** and the priority recalculates.
+
+## Reading the result
+
+Editing text removes the result and share link. Undo the edit to restore your
+refinements before analysing different text. Clearing the form or loading an
+example also discards the recovery copy.
+Clear and example replacement ask for confirmation when there is text to discard.
+
+Use **Ask**, **Refine**, **Handoff** and **More** to move through a result.
+Use **More** to open supporting evidence and the eight checks.
+
+- **Suggested priority** — P1–P4, or _Unassessed_ when nothing recognisable was
+  stated.
+- **Impact** and **Urgency** — the two inputs the matrix uses.
+- **Ask the requester** — questions ranked by next action, priority and context,
+  with **Copy all questions**. The handoff includes up to three questions.
+- **Safe Next Action** — a suggestion of what to do next (Clarify, Verify,
+  Investigate, Contain, Escalate, Plan). It is advisory and never changes the
+  priority.
+- **Why P#?** — the evidence → Impact/Urgency → matrix chain.
+- **8 Questions — Impact vs Urgency** — each question is _Answered_,
+  _Inferred_ or _Unknown_, with the quote that decided it.
+- **Triage Handoff**, **Suggested reply**, then **Classification**,
+  **Assessment confidence**, **Risk flags**, **Reasoning** and
+  **Missing information**.
+
+Confidence measures how much evidence supports the classification. Even a high
+confidence result can have missing facts. Check the unknown count and follow the
+safe next action before intervening. Unassessed requests have no assigned priority.
+
+## Ask, don't guess
+
+Select **How confidence was calculated** for the signed points. Low means
+below 50, Medium means 50–74 and High starts at 75. A score of 38/100 on
+“Edumate is down.” measures sparse evidence. The school profile still
+suggests P1. Follow local incident procedures while gathering details.
+
+**Ask first** highlights the first of up to six questions. A blocker for
+the next action takes precedence. Other labels distinguish questions that
+could change priority from those that add context. For example, clarify
+whether a login problem affects one person, a class or a whole school.
+For a university, check the course and faculty affected.
+
+Confirm known answers in **Refine**. The score and questions update together.
+The draft reply includes up to two diagnostic or priority questions. The
+handoff includes the first three questions, including context if space allows.
+Review both before sharing.
+
+If the ticket states no system, symptom or risk at all, the result is
+**unassessed** — the tool asks which IT system, application, device or service
+needs support. That is not a P4.
+
+## Refine the assessment
+
+Choose **Refine** or use a question’s shortcut to confirm scope, business consequence, workaround,
+deadline, containment, deadline driver, harm timing or critical risks, or to
+override Impact/Urgency. Only values you actually change are treated as
+confirmed, and the priority recalculates immediately. Review the matched wording
+under each field. Reanalysing unchanged text keeps your refinements.
+If a tab spans midnight, select **Analyse Priority** again to check the
+current academic window. The displayed assessment does not refresh itself. Use **Reset to
+detected values** to discard them, or **Add detail to ticket** to edit the source
+and start a new assessment.
+
+## Explain the priority in a meeting
+
+Open **More → Why this priority**. Start with the affected operation, people
+and time pressure. Point to the signed contributions, then read any policy
+or analyst changes before the final matrix lookup. For example, a student
+information system failure can raise both starting levels from Medium to
+High. The result is P1 even though the numeric scores alone imply P3.
+
+The [calculation guide](framework.md) includes the thresholds and five
+reproducible decisions. When a child may be in immediate danger, follow
+local safeguarding procedures without waiting for the software or a reply.
+
+## The eight questions
+
+| #   | Question                                                              |
+| --- | --------------------------------------------------------------------- |
+| I1  | Who and how many are affected?                                        |
+| I2  | What can they not do that they could do yesterday?                    |
+| I3  | Is anything wrong, exposed, lost or unsafe — and can it be recovered? |
+| I4  | Is it contained, or spreading, recurring, or of unknown extent?       |
+| U5  | When do you need this by?                                             |
+| U6  | What creates the deadline — a requirement or a preference?            |
+| U7  | Can work continue — and what does the workaround cost per day?        |
+| U8  | Is the harm happening now, or waiting to happen?                      |
+
+The full definitions are in [PRIORITY-FRAMEWORK.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIORITY-FRAMEWORK.md).
+
+## Share a ticket
+
+After manual changes, **Share original ticket** opens the automatic assessment for the
+original text. Use **Copy handoff** to share the reviewed priority and impact instead.
+
+**Share Link** puts the ticket (up to 2000 characters) into the URL fragment
+(`#t=…`). The fragment is not sent to the server, but anyone with the link can
+read it — do not share sensitive tickets this way.
 
 ## Institution policies
 
@@ -67,17 +189,6 @@ A prewritten set of 40 synthetic tickets covered 20 school and 20 university rep
 
 These results describe synthetic regression coverage. They cannot estimate accuracy on an institution’s live tickets. Use **Evaluate historical tickets** with independently classified, de-identified examples before relying on the suggestions in your own setting.
 
-## Choose an education profile
-
-Select **Schools (K–12)** for the default 19-school group or
-**Tertiary (university)** for the eight-faculty example. Check the
-[deployment assumptions](deployment.md) against your institution.
-
-Switching keeps the ticket and recalculates an existing assessment. Confirm
-before clearing refinements. The example list changes with the profile.
-Shared links carry the profile and original ticket. Anyone with a link can
-read its contents, so keep student records and research data out of links.
-
 ## Reading the context
 
 “The cat is sick everyone at school is sad” stays unassessed. If a support
@@ -115,110 +226,3 @@ selected spellings. Check the original for negatives such as “no workaround”
 or “not publicly visible”. If the meaning is unclear, ask who is blocked,
 what they tried and whether another method works. A vague “help pls!!!”
 needs clarification before assigning a priority.
-
-## The workflow
-
-1. **Paste the ticket** exactly as it arrived — email chain, signature blocks and
-   all. The email furniture is stripped, the message is not.
-2. **Select _Analyse Priority_** (or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
-3. **Read the verdict**, then the **8 Questions** panel, then the **follow-up
-   questions**.
-4. **Ask the requester** the question marked **Ask first** if it is still open.
-5. If you already know an answer, **refine it** and the priority recalculates.
-
-## Explain the priority in a meeting
-
-Open **More → Why this priority**. Start with the affected operation, people
-and time pressure. Point to the signed contributions, then read any policy
-or analyst changes before the final matrix lookup. For example, a student
-information system failure can raise both starting levels from Medium to
-High. The result is P1 even though the numeric scores alone imply P3.
-
-The [calculation guide](framework.md) includes the thresholds and five
-reproducible decisions. When a child may be in immediate danger, follow
-local safeguarding procedures without waiting for the software or a reply.
-
-## Reading the result
-
-Editing text removes the result and share link. Undo the edit to restore your
-refinements before analysing different text. Clearing the form or loading an
-example also discards the recovery copy.
-Clear and example replacement ask for confirmation when there is text to discard.
-
-Use **Ask**, **Refine**, **Handoff** and **More** to move through a result.
-Use **More** to open supporting evidence and the eight checks.
-
-- **Suggested priority** — P1–P4, or _Unassessed_ when nothing recognisable was
-  stated.
-- **Impact** and **Urgency** — the two inputs the matrix uses.
-- **Ask the requester** — questions ranked by next action, priority and context,
-  with **Copy all questions**. The handoff includes up to three questions.
-- **Safe Next Action** — a suggestion of what to do next (Clarify, Verify,
-  Investigate, Contain, Escalate, Plan). It is advisory and never changes the
-  priority.
-- **Why P#?** — the evidence → Impact/Urgency → matrix chain.
-- **8 Questions — Impact vs Urgency** — each question is _Answered_,
-  _Inferred_ or _Unknown_, with the quote that decided it.
-- **Triage Handoff**, **Suggested reply**, then **Classification**,
-  **Assessment confidence**, **Risk flags**, **Reasoning** and
-  **Missing information**.
-
-Confidence measures how much evidence supports the classification. Even a high
-confidence result can have missing facts. Check the unknown count and follow the
-safe next action before intervening. Unassessed requests have no assigned priority.
-
-## The eight questions
-
-| #   | Question                                                              |
-| --- | --------------------------------------------------------------------- |
-| I1  | Who and how many are affected?                                        |
-| I2  | What can they not do that they could do yesterday?                    |
-| I3  | Is anything wrong, exposed, lost or unsafe — and can it be recovered? |
-| I4  | Is it contained, or spreading, recurring, or of unknown extent?       |
-| U5  | When do you need this by?                                             |
-| U6  | What creates the deadline — a requirement or a preference?            |
-| U7  | Can work continue — and what does the workaround cost per day?        |
-| U8  | Is the harm happening now, or waiting to happen?                      |
-
-The full definitions are in [PRIORITY-FRAMEWORK.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIORITY-FRAMEWORK.md).
-
-## Ask, don't guess
-
-Select **How confidence was calculated** for the signed points. Low means
-below 50, Medium means 50–74 and High starts at 75. A score of 38/100 on
-“Edumate is down.” measures sparse evidence. The school profile still
-suggests P1. Follow local incident procedures while gathering details.
-
-**Ask first** highlights the first of up to six questions. A blocker for
-the next action takes precedence. Other labels distinguish questions that
-could change priority from those that add context. For example, clarify
-whether a login problem affects one person, a class or a whole school.
-For a university, check the course and faculty affected.
-
-Confirm known answers in **Refine**. The score and questions update together.
-The draft reply includes up to two diagnostic or priority questions. The
-handoff includes the first three questions, including context if space allows.
-Review both before sharing.
-
-If the ticket states no system, symptom or risk at all, the result is
-**unassessed** — the tool asks which IT system, application, device or service
-needs support. That is not a P4.
-
-## Refine the assessment
-
-Choose **Refine** or use a question’s shortcut to confirm scope, business consequence, workaround,
-deadline, containment, deadline driver, harm timing or critical risks, or to
-override Impact/Urgency. Only values you actually change are treated as
-confirmed, and the priority recalculates immediately. Review the matched wording
-under each field. Reanalysing unchanged text keeps your refinements. Use **Reset to
-detected values** to discard them, or **Add detail to ticket** to edit the source
-and start a new assessment.
-
-## Share a ticket
-
-After manual changes, **Share original ticket** opens the automatic assessment for the
-original text. Use **Copy handoff** to share the reviewed priority and impact instead.
-
-**Share Link** puts the ticket (up to 2000 characters) into the URL fragment
-(`#t=…`). The fragment is not sent to the server, but anyone with the link can
-read it — do not share sensitive tickets this way.

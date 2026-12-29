@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import traceback
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,7 +28,9 @@ def check(page, url):
         return json.loads(event.value.path().read_text())
 
     page.goto(url + "tests/tests.html")
-    expect(page.locator("#summary.pass")).to_be_visible(timeout=90000)
+    page.locator("#summary.pass, #summary.fail").wait_for(timeout=90000)
+    if page.locator("#summary.fail").count():
+        raise AssertionError(page.locator("li.fail").all_text_contents()[:3])
     print(page.locator("#summary.pass").inner_text(), flush=True)
     page.clock.install()
     page.clock.set_fixed_time("2026-03-01T12:00:00Z")
@@ -101,6 +104,13 @@ if __name__ == "__main__":
             check(page, f"http://127.0.0.1:{server.server_port}/")
             assert not errors, errors
             print(engine, browser.version, "passed")
+        except Exception as error:
+            if os.getenv("GITHUB_ACTIONS"):
+                frames = traceback.extract_tb(error.__traceback__)
+                source = [f for f in frames if f.filename == __file__][-1]
+                details = " ".join(str(error).split())[:450]
+                print(f"::error file=tests/compatibility.py,line={source.lineno}::{engine} {source.line} {details} {errors[:2]}")
+            raise
         finally:
             browser.close()
             server.shutdown()

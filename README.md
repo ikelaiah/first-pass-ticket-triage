@@ -3,123 +3,52 @@
 > Explainable P1–P4 ticket triage for application support staff and IT specialists in secondary and tertiary education.
 
 [![CI](https://github.com/ikelaiah/first-pass-ticket-triage/actions/workflows/test.yml/badge.svg)](https://github.com/ikelaiah/first-pass-ticket-triage/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/ikelaiah/first-pass-ticket-triage)](https://github.com/ikelaiah/first-pass-ticket-triage/releases/latest)
+[![Release](https://img.shields.io/github/v/release/ikelaiah/first-pass-ticket-triage?include_prereleases)](https://github.com/ikelaiah/first-pass-ticket-triage/releases)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/LICENSE)
 
-**Live demo:** <https://ikelaiah.github.io/first-pass-ticket-triage/>
+**v1.0.0-rc.1 · Release candidate** · [Download ZIP](https://github.com/ikelaiah/first-pass-ticket-triage/archive/refs/tags/v1.0.0-rc.1.zip) · [Live demo](https://ikelaiah.github.io/first-pass-ticket-triage/) · [User guide](docs/user-guide.md) · [Changelog](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/CHANGELOG.md)
 
-First Pass helps teams at secondary schools, colleges and universities triage
-application and IT issues that affect teaching, learning and administration.
-The school group and university profiles are examples. Check the service
-assumptions against your institution before relying on a suggestion.
+First Pass suggests a priority, explains the evidence and identifies what
+to ask next. Analysis runs in your browser with deterministic rules. There
+is no sign-in, external AI provider or build step.
 
-Paste a ticket, email or support request. Get a suggested priority, the
-evidence behind it, the facts that are missing, and the questions worth asking
-next. Everything runs in your browser — no AI provider, no server, no tracking.
+## First assessment
 
-Plain HTML, CSS and vanilla JavaScript. No framework, no build step, and no
-runtime dependencies.
+1. Open the live demo or follow the local setup below. Choose **Schools (K–12)**.
+2. Try “Edumate is working. One teacher cannot print.”
+3. Select **Analyse Priority**. Expect **P3** for the individual printing issue.
+4. Open **More → Why this priority** to inspect impact, urgency and policy rules.
+5. Check **Ask first** and use **Refine** to confirm missing facts. Select **Handoff**
+   to review what a colleague would receive.
 
-![The result card: a suggested priority, the evidence to Impact/Urgency chain, and the ranked questions to ask the requester.](docs/assets/result-card.png)
+Try “Edumate is down.” next. The school profile suggests **P1** despite low
+confidence because its student information system has a failure minimum.
+Choose **Tertiary (university)** to try “PeopleSoft is online. One lecturer
+cannot print.” Expect **P3**.
 
-## 60-second quickstart
+## Run locally
 
-1. Open the [live demo](https://ikelaiah.github.io/first-pass-ticket-triage/) — or run it locally (below).
-2. Paste a ticket, or press one of the **featured examples**.
-3. Select **Analyse Priority**.
-4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
-5. Answer any you already know in **Refine assessment** — the priority recalculates live.
+Extract the ZIP. In the folder containing `index.html`, start a local HTTP
+server with Python 3. Opening the HTML file directly can block JavaScript modules.
 
-v0.30.0 — **Challenge testing and false positives**
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-First Pass now distinguishes service outages from falling metrics, training scenarios and checks about record visibility. Healthy comparisons in the same sentence have less influence on unrelated faults. A later explicit outage can still override an earlier healthy status.
+Open <http://127.0.0.1:8000/>. Keep the terminal open while you work. Press
+Ctrl+C to stop the server. On Windows, use `py -3` in place of `python3`,
+or run `serve.bat` if your organisation permits PowerShell scripts.
 
-v0.29.0 — **Critical education incidents**
+## Before using real tickets
 
-First Pass recognises campus internet loss, unintended access to other students’ records, active account misuse and urgent unauthorised pickups. Both education profiles now flag peer access to private grades as P1 and a single campus losing internet access during exams without a workaround as P2.
-
-v0.28.0 — **Service attribution**
-
-First Pass now separates healthy service mentions from unrelated faults. “Edumate is working. One teacher cannot print.” and “PeopleSoft is online. One lecturer cannot print.” both produce P3 under their respective profiles.
-
-v0.27.0 — **Accessibility and keyboard navigation**
-
-Use Tab at the top of the page to jump to the ticket, institution settings or historical evaluation. The **More** menu now supports keyboard navigation, Escape and direct access to ticket editing and evaluation. Priority labels have stronger contrast.
-
-v0.26.0 — **Historical ticket evaluation**
-
-Open **Evaluate historical tickets** above the priority matrix. Replay anonymised tickets locally or compare exported reviews. Download a sample and a report with exact agreement, missed P1 cases, per-level results, a confusion matrix and row numbers for mismatches.
-
-v0.25.0 — **Local decision reviews**
-
-Use **More → Review decision** to record agreement or a corrected P1–P4 decision, including Unassessed. Review counts, corrections and a JSON export stay under the analyst’s control.
-
-v0.24.0 — **Institution policies**
-
-Use **Institution settings** to configure a school group or university without editing code. Compare the current and proposed priority before applying changes. Import or export a JSON file to reuse the settings.
-
-v0.23.0 — **Confidence and clarification.** Select **How confidence was
-calculated** to see each signed contribution to the evidence score. Start
-with **Ask first** to resolve the most important open question. A low score
-can accompany a critical outage. Follow local escalation policy immediately.
-
-v0.22.0 — **Everyday ticket language.** First Pass recognises common
-misspellings and missing apostrophes in reports such as “I cant conect to
-wifi”. It also distinguishes an affected person from people who were told
-about the problem. See the [language tests](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/tests/language.mjs) for 100
-school and 100 university reports.
-
-v0.21.0 — **Audit a priority decision.** Choose **More → Why this priority**
-to review the points, starting levels, policy adjustments and final matrix
-cell. The [calculation guide](docs/framework.md) walks through five examples
-covering P1–P4. New regression cases cover safeguarding, research loss,
-privacy, exam submission failures and misleading audience counts.
-
-v0.20.0 — **Secondary and tertiary education.** Choose **Schools (K–12)**
-or **Tertiary (university)** above the ticket. The university example uses
-eight faculties, shared Moodle and PeopleSoft Campus Solutions. Shared links
-retain the selected profile. [Review the deployment assumptions](docs/deployment.md)
-before using either profile for local decisions.
-
-v0.19.0 — **Mixed incidents and everyday language.** A printer recovery no
-longer clears an unrelated outage or active disclosure. First Pass recognises
-more descriptions of unintended access, copied recipients, training examples
-and working alternatives such as lessons continuing with printed packs.
-
-v0.18.0 — **Context-aware evidence detection.** When all 19 schools hear
-about one teacher's broken printer, the suggested scope is one person.
-Past and hypothetical outages can prompt a question about current impact.
-Active exposure of student medical records can trigger P1 even for one student.
-
-v0.17.0 — **Assessment clarity and workflow reliability.** Unassessed requests
-show no priority. Reanalysing unchanged text keeps refinements. Undoing an edit
-can recover them in the same tab. Share the original ticket by link or copy the
-reviewed handoff. Use **More** to inspect the evidence.
-
-v0.16.2: **Local documentation styles.** Choose Classic, Paper, E-ink or
-Glassmorphic in the documentation header. On phones, open **Display** first.
-
-v0.16.1: **Browser privacy controls.** The Content Security Policy blocks
-outgoing connections and form submissions. See [Privacy](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIVACY.md).
-
-v0.16.0: **Deployment profile and correctness fixes.** The organisation config is
-now a single, replaceable deployment profile (`js/deployment.js`), shown in the
-UI footer and documented in [docs/deployment.md](docs/deployment.md). Five audit
-fixes: failure-floor attribution, escalated-scope labelling, broader
-resolved-incident coverage, and config consistency.
-
-v0.15.0: **Wider recognition, sharper deployment rules.** The generic Pre-K-12
-platform catalogue is restored, so the tool names the educational, payroll and
-operational platforms tickets refer to. Organisation systems gain shared-instance
-blast-radius, sole-instance, and SIS/payroll/payment failure floors.
-
-v0.14.0: **Readable and maintainable.** The pipeline, phrase dictionaries and
-result card were split into focused modules; the three re-implemented matchers
-now share one helper. No behaviour change.
-
-v0.13.0: **Usable and learnable.** A prominent _Ask the requester_ block with
-_Copy all questions_, a sticky jump-to index, a live refine verdict, featured
-examples, and accessibility and mobile fixes.
+- Check **Institution settings** against local services and escalation rules.
+  The examples cover a group of 19 schools and a university with eight faculties.
+- Use fictional or de-identified examples for testing. Anyone who receives a
+  share link can read the original ticket. Links omit refinements and custom settings.
+- Follow local procedures immediately for safety and privacy incidents.
+  Confidence describes available evidence. It cannot predict correctness.
+- Use **Evaluate historical tickets** to compare suggestions with independently
+  classified cases. Regression tests alone cannot establish real-world accuracy.
 
 The full contract — every input the priority is calculated from, and the eight
 decision questions — is [PRIORITY-FRAMEWORK.md](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/PRIORITY-FRAMEWORK.md).
@@ -141,8 +70,8 @@ decision questions — is [PRIORITY-FRAMEWORK.md](https://github.com/ikelaiah/fi
 | What stops it from sending?   | A Content Security Policy in `index.html`: `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'`. The browser blocks network requests, form posts, inline code and anything from another origin. |
 | Third-party code?             | None. No external fonts, scripts, stylesheets or CDN.                                                                                                                                                                                        |
 | Accounts, cookies, telemetry? | None. No sign-in or API key.                                                                                                                                                                                                                 |
-| What is stored?               | Only the theme choice (`localStorage` key `theme`). A share link can restore ticket text on reload.                                                                                                                                          |
-| What can leave the tab?       | Only what you choose: copy, **Download .md**, or **Share Link**, which puts the ticket in the URL fragment. Don't share links for sensitive tickets.                                                                                         |
+| What is stored?               | The theme persists locally. Settings and reviews live in tab memory until reload. A share link can restore ticket text on reload.                                                                                                            |
+| What can leave the tab?       | You can copy, download Markdown, export JSON files or create a **Share Link** containing the ticket in the URL fragment. Don't share links for sensitive tickets.                                                                            |
 | Who sees the page load?       | The host logs a normal file request, never ticket text. Self-host on any static web server if you prefer.                                                                                                                                    |
 | Can I audit it?               | Yes. Plain, unminified JavaScript with no build step: the repository is exactly what runs.                                                                                                                                                   |
 
@@ -157,7 +86,7 @@ analyse a ticket, and the app keeps working offline. Full checks:
 - **Natural-language ticket input** — paste the request exactly as it arrived
 - **Input relevance check** — unrelated text is marked unassessed; urgency and
   scope words alone cannot manufacture an IT incident
-- **Deterministic rules** — same text in, same answer out, every time
+- **Deterministic rules** — repeatable with the same text, profile, assessment date and refinements
 - **P1–P4 suggestion** driven by a single authoritative 3×3 matrix
 - **8 Questions — Impact vs Urgency** — I1 Who/how many? · I2 Blocked process? ·
   I3 Wrong/exposed/lost/unsafe — recoverable? · I4 Contained or spreading? ·
@@ -208,26 +137,10 @@ that cannot feed back into the priority.
 
 ---
 
-## 🚀 Running locally
-
-The application is a static site, but it uses ES modules, so browsers will refuse
-to load it directly from `file://`. Serve the folder over HTTP:
+## Development checks
 
 ```bash
-python -m http.server 8000      # Python 3
-npx serve .                     # Node
-php -S localhost:8000           # PHP
-```
-
-Then open <http://localhost:8000>.
-
-On Windows, double-click **`serve.bat`** (a thin wrapper around `serve.ps1`).
-The dev server is not part of the application and is not deployed.
-
-### 🧪 Tests and checks
-
-```bash
-npm install     # once — dev-only tools (ESLint, Prettier, TypeScript)
+npm ci          # once — dev-only tools (ESLint, Prettier, TypeScript)
 npm test        # acceptance suite + privacy source scan
 npm run check   # lint + format check + type check + tests
 ```
@@ -238,7 +151,7 @@ projections. The Node runner also performs a static source scan that fails the
 build if any `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` or remote asset
 reference is ever introduced.
 
-Open <http://localhost:8000/tests/tests.html> to run the same suite in a browser.
+Open <http://127.0.0.1:8000/tests/tests.html> to run the same suite in a browser.
 The dev tools are development-only: the application itself has no dependencies
 and no build step.
 
@@ -337,7 +250,7 @@ release, then run `docsprout serve`. They are not deployed as a site.
 
 ## 🔧 Configuration
 
-Both education profiles live in [js/deployment.js](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/js/deployment.js).
+Use **Institution settings** for changes in this tab. Export settings to reuse them after reload. Both built-in education profiles live in [js/deployment.js](https://github.com/ikelaiah/first-pass-ticket-triage/blob/main/js/deployment.js).
 The default describes a K–12 corporation of 19 schools. The university
 profile is illustrative. Configure the unit count, platform aliases, shared
 services and critical failure rules to match your organisation.
@@ -376,8 +289,8 @@ calibration in `policy.js`, so tuning is a readable diff.
   abbreviation and pasted log dumps reduce accuracy.
 - 🧑‍⚖️ **It is advisory.** Human judgement, local policy and agreed service
   levels always take precedence.
-- 🧠 **It has no memory.** Nothing is stored, so there is no history or learning
-  from corrections — by design.
+- 🧠 **Reviews are temporary.** Export reviews before reloading. Corrections
+  never retrain the rules.
 - 🔗 **The share link is the ticket.** It contains the pasted text (up to 2000
   characters); do not use it for sensitive tickets.
 
