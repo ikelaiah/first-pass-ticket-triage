@@ -116,6 +116,22 @@ export function recommendNextAction(input = {}) {
       [safeguarding]
     );
   }
+  // Notify authorised responders while missing operational details are gathered.
+  const intrusion = event(input, ['serious-security-consequence']);
+  if (input.temporalState === 'current' && current(intrusion) && risk(input, 'security'))
+    return result(
+      'escalate',
+      'NA-ESCALATE-SECURITY',
+      'Contact the security team immediately under the local account incident procedure.',
+      [intrusion]
+    );
+  if (input.temporalState === 'current' && current(exposure) && risk(input, 'privacy'))
+    return result(
+      'escalate',
+      'NA-ESCALATE-PRIVACY',
+      'Notify the privacy or security team immediately. Do not copy exposed records into the ticket.',
+      [exposure]
+    );
   // Established non-immediate work does not need incident facts before it can
   // be planned. This deliberately precedes the incident uncertainty gates.
   if (

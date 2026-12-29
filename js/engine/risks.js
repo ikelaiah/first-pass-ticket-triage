@@ -241,6 +241,7 @@ export function detectRisks(doc, context = {}) {
 const MODIFIER_MEANINGS = {
   unpaidRisk: 'people may not be paid',
   exposureActive: 'information is actively exposed',
+  activeIntrusion: 'someone else is using the account',
   crossPersonVisibility: "someone can see another person's information",
   crossPersonLink: 'a record is attached to the wrong person',
   propagating: 'incorrect data appears to be spreading',

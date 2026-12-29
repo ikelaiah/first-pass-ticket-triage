@@ -1592,6 +1592,67 @@ test('Healthy shared instance cannot widen an unrelated device fault', () => {
   eq(r.system, null);
 });
 
+group('Critical evidence in education tickets');
+for (const profile of [deploymentProfile, tertiaryProfile]) {
+  const assess = (text) => analyse(text, {}, profile);
+  test(profile.profileName + ' campus internet loss during exams', () => {
+    const r = assess(
+      'Our entire campus has lost internet access. Exams are in progress. No workaround.'
+    );
+    eq(r.suggestedPriority, 'P2');
+    eq(r.symptom, 'unavailable');
+    eq(r.scope, 'one-school');
+    eq(r.workaround, 'no');
+    eq(
+      assess('The internet is down across the entire campus. Exams are in progress. No workaround.')
+        .suggestedPriority,
+      r.suggestedPriority
+    );
+  });
+  test(profile.profileName + ' implicit grade disclosure triggers immediate escalation', () => {
+    const r = assess('All students can see each other’s grades in the student portal.');
+    eq(r.suggestedPriority, 'P1');
+    ok(r.risks.privacy);
+    ok(r.riskModifiers.exposureActive);
+    eq(r.nextAction.ruleId, 'NA-ESCALATE-PRIVACY');
+  });
+  test(profile.profileName + ' direct account misuse', () => {
+    for (const t of [
+      'Someone else is logged into my staff account right now and is sending emails.',
+      'An attacker is using my staff account right now.'
+    ]) {
+      const r = assess(t);
+      eq(r.suggestedPriority, 'P2');
+      ok(r.risks.security);
+      eq(r.nextAction.ruleId, 'NA-ESCALATE-SECURITY');
+    }
+  });
+  test(profile.profileName + ' emergency handover', () => {
+    const r = assess(
+      'An unauthorised person is collecting a child now. The pickup restriction is missing from Edumate.'
+    );
+    eq(r.suggestedPriority, 'P1');
+    eq(r.nextAction.ruleId, 'NA-ESCALATE-SAFEGUARDING');
+  });
+  for (const text of [
+    'If students can see each other’s grades, notify IT.',
+    'Please check whether students can see each other’s grades.',
+    'Students cannot see each other’s grades in Moodle.',
+    'Students can no longer see each other’s grades.',
+    'Students can see their own grades.',
+    'Our entire campus has not lost internet access.',
+    'If an attacker is using my staff account right now, who do I call?',
+    'If an unauthorised person is collecting a child now, contact reception.'
+  ]) {
+    test(profile.profileName + ' negative control · ' + text, () => {
+      const r = assess(text);
+      ok(!r.riskModifiers.exposureActive);
+      ok(!['P1', 'P2'].includes(r.suggestedPriority));
+      ok(r.nextAction.action !== 'escalate');
+    });
+  }
+}
+
 export function runTests() {
   const passed = results.filter((r) => r.pass).length;
   const failed = results.length - passed;

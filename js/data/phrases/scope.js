@@ -179,6 +179,8 @@ export const SCOPE_PHRASES = [
       'whole school',
       'the whole school',
       'entire school',
+      'whole campus',
+      'entire campus',
       'one campus',
       'one site',
       /\bschool [a-z]\b/,

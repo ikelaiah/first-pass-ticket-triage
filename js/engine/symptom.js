@@ -74,6 +74,14 @@ export function symptomHits(doc, mentions = []) {
   const hits = scan(doc, SYMPTOMS);
   return hits.filter((h) => {
     if (h.negated) return false;
+    // Denied access to a peer's private information can be the intended control.
+    if (
+      h.entry.id === 'access-denied' &&
+      /^\s+(?:each other'?s|one another'?s|other students'?|another student's)\s+(?:grades?|marks?|results?|medical records?)\b/.test(
+        doc.text.slice(h.end)
+      )
+    )
+      return false;
     // A performance stopping or a panel rejecting a proposal is not a
     // failed process in the software used to organise it.
     const before = doc.text.slice(Math.max(0, h.start - 64), h.start);

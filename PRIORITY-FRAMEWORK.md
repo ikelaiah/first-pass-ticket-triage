@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.28.0 — Service attribution
+**Release:** v0.29.0 — Critical education incidents
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
@@ -462,3 +462,11 @@ A service minimum requires a matching failure. The engine associates each
 positive failure with nearby service mentions before applying criticality,
 shared scope or a minimum. An unrelated healthy comparison contributes none
 of these. The matrix and the point thresholds are unchanged.
+
+### Critical incident evidence
+
+Confirmed cross-person disclosure and immediate safeguarding danger raise
+both axes to High. Active account compromise raises impact to at least Medium
+and urgency to High. The campus internet example uses the ordinary outage,
+scope and workaround rules. Escalation advice is independent of priority.
+A denied request for access to peers’ grades does not establish a breach.

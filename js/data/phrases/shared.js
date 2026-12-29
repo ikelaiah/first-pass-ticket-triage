@@ -29,3 +29,13 @@ export const SUBMISSION_LOOP =
   /\b(?:hit|click|press) submit\b[^.;!?]{0,70}\b(?:same page|back to the start|nothing happens)\b[. ,]+(?:zero|no|0) (?:scripts|submissions|answers|papers) (?:were )?received\b/;
 export const IRREPLACEABLE_LOSS =
   /\b(?:we (?:are losing|lose)|losing) (?:irreplaceable|unrecoverable) (?:data|readings|measurements)\b/;
+
+// These patterns describe an event, rather than a risk category alone.
+export const ACCOUNT_INTRUSION =
+  /\b(?:someone else|an attacker|an intruder|an unauthorised (?:user|person)) is (?:still )?(?:using|logged (?:in to|into)|sending (?:emails?|messages?) from) (?:my|our|a|the) (?:staff |school |university |email |admin )?account\b/;
+export const UNSAFE_PICKUP =
+  /\b(?:an? )?(?:unauthorised|barred|restricted) (?:person|adult|parent|guardian) is (?:currently )?(?:collecting|picking up|about to collect) (?:a |the )?(?:child|student|pupil) (?:right )?now\b/;
+export const PEER_ACCESS =
+  /\b(?:students?|pupils?|learners?|parents?|guardians?|i) can (?:still )?(?:see|read|view|open|download|access) (?:each other'?s|one another'?s|other (?:students|pupils|children)'?s?|another (?:student|child|pupil)'s) (?:private |confidential )?(?:grades?|marks?|results?|academic transcripts?|reports?|counselling notes|medical records?|health records?|disability records?|financial records?)\b/;
+export const CONNECTION_LOSS =
+  /\b(?:(?:has |have )?lost (?:its |their |our )?|(?:has |have )?no )(?:internet|network|wi-fi|wifi) (?:access|connectivity|connection)\b/;

@@ -33,6 +33,12 @@ export function nextActionEvidence(context) {
         : 'unknown';
   const events = [];
   const harmAuthority = harmTiming.timing === 'active' ? 'explicit' : 'inferred';
+  if (modifiers.activeIntrusion && risks.security && harmTiming.timing !== 'pending')
+    events.push({
+      kind: 'serious-security-consequence',
+      authority: 'explicit',
+      temporal: 'current'
+    });
   if (modifiers.exposureActive)
     events.push({ kind: 'active-exposure', authority: harmAuthority, temporal: 'current' });
   if (modifiers.propagating)

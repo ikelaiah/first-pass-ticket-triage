@@ -30,6 +30,10 @@ runtime dependencies.
 4. Read the verdict, then **Ask the requester** for the unknowns that could change it.
 5. Answer any you already know in **Refine assessment** — the priority recalculates live.
 
+v0.29.0 — **Critical education incidents**
+
+First Pass recognises campus internet loss, unintended access to other students’ records, active account misuse and urgent unauthorised pickups. Both education profiles now flag peer access to private grades as P1 and a single campus losing internet access during exams without a workaround as P2.
+
 v0.28.0 — **Service attribution**
 
 First Pass now separates healthy service mentions from unrelated faults. “Edumate is working. One teacher cannot print.” and “PeopleSoft is online. One lecturer cannot print.” both produce P3 under their respective profiles.

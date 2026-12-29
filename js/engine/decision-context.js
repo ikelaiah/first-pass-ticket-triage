@@ -1,3 +1,9 @@
+import {
+  PEER_ACCESS,
+  UNSAFE_PICKUP,
+  ACCOUNT_INTRUSION,
+  CONNECTION_LOSS
+} from '../data/phrases/shared.js';
 /**
  * Decision context — separate reports of current failures from scenarios.
  *
@@ -99,6 +105,21 @@ function examples(text) {
 function background(doc) {
   const spans = [];
   for (const [index, clause] of doc.clauses.entries()) {
+    // Mask just the conditional claim. An actual incident can follow the comma.
+    for (const pattern of [PEER_ACCESS, UNSAFE_PICKUP, ACCOUNT_INTRUSION, CONNECTION_LOSS]) {
+      const hit = pattern.exec(clause.text);
+      if (!hit) continue;
+      const cue =
+        /\b(?:if|whether|suppose|imagine|hypothetically|no evidence that|not true that)\b[^,;.!?]*$/.exec(
+          clause.text.slice(0, hit.index)
+        );
+      if (cue)
+        spans.push({
+          start: clause.start + cue.index,
+          end: clause.start + hit.index + hit[0].length,
+          temporal: 'hypothetical'
+        });
+    }
     const hypothetical = CONDITIONAL_FAILURE.test(clause.text.trim());
     // Stop a hypothetical at a new present-tense fault, while keeping
     // consequences like "nobody will be able to teach" in the scenario.
