@@ -58,6 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python -m pip install playwright==1.56.0
-      - run: python tests/compatibility.py ${{ matrix.engine }}
+      # Firefox requires a home directory owned by the container user.
+      - run: HOME="$(mktemp -d)" python tests/compatibility.py ${{ matrix.engine }}
       - if: matrix.engine == 'chromium'
         run: python tests/accessibility.py

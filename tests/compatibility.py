@@ -95,11 +95,12 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         executable = os.getenv("CHROMIUM") if engine == "chromium" else None
-        browser = getattr(pw, engine).launch(executable_path=executable)
+        browser = None
+        errors = []
         try:
+            browser = getattr(pw, engine).launch(executable_path=executable)
             page = browser.new_page(viewport={"width": 390, "height": 820}, timezone_id="UTC",
                                     reduced_motion="reduce")
-            errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             check(page, f"http://127.0.0.1:{server.server_port}/")
             assert not errors, errors
@@ -107,10 +108,11 @@ if __name__ == "__main__":
         except Exception as error:
             if os.getenv("GITHUB_ACTIONS"):
                 frames = traceback.extract_tb(error.__traceback__)
-                source = [f for f in frames if f.filename == __file__][-1]
+                source = next((f for f in reversed(frames) if f.filename.endswith("compatibility.py")), frames[-1])
                 details = " ".join(str(error).split())[:450]
                 print(f"::error file=tests/compatibility.py,line={source.lineno}::{engine} {source.line} {details} {errors[:2]}")
             raise
         finally:
-            browser.close()
+            if browser:
+                browser.close()
             server.shutdown()
