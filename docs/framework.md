@@ -21,6 +21,26 @@ is the ongoing disclosure, even though both reports involve one requester.
 P1 requires High on both axes. P4 requires Low on both. An unassessed
 ticket has no suggested priority. Ask for the missing support context.
 
+## How wording changes a decision
+
+- **P1** — “The transcript I downloaded belongs to someone else.” Access
+  to another person's record establishes an active privacy incident. Escalate
+  promptly and keep the exposed details out of the ticket.
+- **P1** — “All faculties affected. Not a single student can upload in
+  Inspera. The exam is live. No workaround.” The failure affects all faculties
+  and the deadline is immediate. Begin investigating while confirming details.
+- **P3** — “One teacher cannot print a PDF downloaded from Edumate.”
+  The PDF's origin alone cannot trigger the student information system
+  failure rule. A separate live outage can still trigger that rule.
+- **P4** — “How do we report a data breach? Training manual, no current
+  incident.” The question asks for guidance. An explicitly labelled example
+  is excluded from the incident evidence.
+
+An imminent handover that conflicts with a court order needs immediate
+safeguarding escalation. Follow local procedures even when wording is
+ambiguous or the software misses the risk. Confidence measures evidence
+completeness. Next actions and confidence do not change the matrix.
+
 ## Reproduce a decision
 
 1. Select the same education profile and use the original ticket. A shared

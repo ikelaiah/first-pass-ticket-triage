@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v1.0.0-rc.1 — Release candidate
+**Release:** v1.0.0-rc.2 — Release candidate
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
@@ -357,7 +357,8 @@ points once per applicable rule.
 
 Conflict checks cover urgency alongside a working alternative, high impact
 without timing or consequence, opposing timing signals, and an incident with
-neither explicit scope nor a symptom. The result is limited to **20–95**.
+neither explicit scope nor a symptom. An incident marked immediate without
+a clear failure or known consequence also incurs a conflict penalty. The result is limited to **20–95**.
 **Low** is below 50, **Medium** is 50–74 and **High** starts at 75.
 These are heuristic bands. They do not estimate the probability of a correct
 decision. The count of unknown checks is separate from this weighted score.

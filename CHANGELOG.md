@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0-rc.2] - 2026-12-29 — Education incident recognition
+
+- Recognise wrong-recipient reports, public medical disclosures and imminent restricted collections.
+- Detect widespread submission failures, live exams and rejected pay files.
+- Separate printing faults from document sources and healthy services. Keep training examples separate from live reports.
+- Recommend immediate investigation or safety escalation on current evidence. Flag immediate timing without a clear failure or consequence.
+- Add 60 RC1 challenge tickets and 16 follow-up variants across both profiles. The impact and urgency matrix is unchanged.
+
 ## [1.0.0-rc.1] - 2026-12-29 — Release candidate
 
 - Recheck academic periods when reassessing unchanged text on a new day.

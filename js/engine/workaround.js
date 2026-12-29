@@ -56,7 +56,7 @@ export function extractWorkaroundEvidence(doc, ledger = createEvidenceLedger(doc
       continue;
     if (
       /^can still/.test(hit.quote) &&
-      /^can still (?:download|read|access|view|see)\b/.test(doc.text.slice(hit.start)) &&
+      /^can still (?:download|read|access|view|see|open)\b/.test(doc.text.slice(hit.start)) &&
       /\b(?:another (?:student|family|child)'s|someone else's|publicly accessible)\b/.test(doc.text)
     )
       continue;

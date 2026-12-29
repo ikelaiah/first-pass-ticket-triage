@@ -1,4 +1,4 @@
-import { PEER_ACCESS, UNSAFE_PICKUP, ACCOUNT_INTRUSION } from './shared.js';
+import { PUBLIC_ACCESS, PEER_ACCESS, UNSAFE_PICKUP, ACCOUNT_INTRUSION } from './shared.js';
 /**
  * Critical risk definitions and modifiers — I3.
  * Payroll, payments, privacy, security, safety, safeguarding, data integrity,
@@ -422,6 +422,11 @@ export const PAYROLL_FAILURE_PHRASES = [
 // A sensitive noun, a public link or a parent login alone is insufficient.
 const DISCLOSURES = [
   PEER_ACCESS,
+  // Link a record to an unintended recipient or a public audience.
+  /\b(?:opened|downloaded|received) (?:my |her |his |the |a )?(?:report|transcript|record)\b[^.!?;]{0,55}[.,] (?:it|the (?:report|transcript)) (?:has(?: got)?|is got|shows|contains) (?:someone else's|another student's) (?:name|address|marks|grades)\b/,
+  /\b(?:transcript|report|record) (?:i|we) (?:just )?(?:downloaded|received|opened) belongs to (?:someone else|another student|another child)\b/,
+  PUBLIC_ACCESS,
+  /\b(?:participant|patient|student)(?:'s|s'?)? names? and (?:hiv status|diagnos(?:is|es)|medical details|health records) (?:are|is) (?:there )?for anyone to (?:see|read|download|view)\b/,
   /\b(?:download|document|file|report|pdf) (?:has|shows|displays) (?:someone else's|another (?:person|student|pupil)'s) name\b[^.;!?]{0,35}[.,] i can (?:still )?(?:read|view|see|download) their (?:academic transcript|counselling notes|medical records|grades|results)\b/,
   /\b(?:while logged out|without (?:signing|logging) in)[.,] i can (?:still )?(?:see|view|download|read) [^.;!?]{0,50}\b(?:participants?|patients?|students?)'?s? (?:names?|addresses?|details)\b[^.;!?]{0,50}\b(?:diagnoses|phone numbers?|medical records?|birth dates?)\b/,
   /\b(?:parents?|guardians?|students?|i) can (?:still )?(?:download|read|view|open|see) (?:another|a different) (?:student|pupil|child)'s (?:counselling notes|academic transcript|medical records|grades|results)\b/,

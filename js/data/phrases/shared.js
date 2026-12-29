@@ -35,6 +35,10 @@ export const ACCOUNT_INTRUSION =
   /\b(?:someone else|an attacker|an intruder|an unauthorised (?:user|person)) is (?:still )?(?:using|logged (?:in to|into)|sending (?:emails?|messages?) from) (?:my|our|a|the) (?:staff |school |university |email |admin )?account\b/;
 export const UNSAFE_PICKUP =
   /\b(?:an? )?(?:unauthorised|barred|restricted) (?:person|adult|parent|guardian) is (?:currently )?(?:collecting|picking up|about to collect) (?:a |the )?(?:child|student|pupil) (?:right )?now\b/;
+export const COHORT_BLOCKED =
+  /\b(?:not (?:a single|one)|no) (?:candidate|student|pupil|learner) can (?:submit|upload|log in|access|start|finish)\b/;
+export const PUBLIC_ACCESS =
+  /\banyone (?:with (?:the|a) link )?can (?:read|see|open|view|download) (?:the )?(?:allergy notes|medical register|student health records|participant diagnoses)\b/;
 export const PEER_ACCESS =
   /\b(?:students?|pupils?|learners?|parents?|guardians?|i) can (?:still )?(?:see|read|view|open|download|access) (?:each other'?s|one another'?s|other (?:students|pupils|children)'?s?|another (?:student|child|pupil)'s) (?:private |confidential )?(?:grades?|marks?|results?|academic transcripts?|reports?|counselling notes|medical records?|health records?|disability records?|financial records?)\b/;
 export const CONNECTION_LOSS =

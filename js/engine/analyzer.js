@@ -63,7 +63,7 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
   if (!original.text) {
     return { empty: true, priority: null, reasoning: [], evidence: [] };
   }
-  const { doc, excluded } = isolateCurrentEvidence(original, profile);
+  const { doc, excluded, instructional } = isolateCurrentEvidence(original, profile);
   const evidenceLedger = createEvidenceLedger(original);
   for (const item of excluded) {
     evidenceLedger.add({
@@ -324,7 +324,8 @@ export function analyse(rawText, overrides = {}, profile = deploymentProfile) {
     systemResult,
     symptom,
     risks,
-    serviceManagementSignal: activeIncident || decisionContext.status !== 'active-or-unspecified'
+    serviceManagementSignal:
+      instructional || activeIncident || decisionContext.status !== 'active-or-unspecified'
   });
   const inScope = relevance.inScope;
 
