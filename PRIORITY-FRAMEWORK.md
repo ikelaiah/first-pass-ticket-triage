@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.27.0 — Accessibility and keyboard navigation
+**Release:** v0.28.0 — Service attribution
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
@@ -455,3 +455,10 @@ local P2 failure minimum raises impact to High and urgency to at least Medium.
 P1 raises both to High. The active academic window can strengthen the
 minimum. The normal failure checks, recovery exclusions, workaround checks
 and analyst overrides still apply. See the [user guide](docs/user-guide.md).
+
+### Attributing a failure
+
+A service minimum requires a matching failure. The engine associates each
+positive failure with nearby service mentions before applying criticality,
+shared scope or a minimum. An unrelated healthy comparison contributes none
+of these. The matrix and the point thresholds are unchanged.

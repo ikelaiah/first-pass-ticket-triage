@@ -17,6 +17,8 @@ export const SYMPTOMS = [
       /\b(?:(?:have|has) )?lost access to (?:the )?(?:library catalogue|learning platform|student portal|network|internet)\b/,
       'not available',
       'is down',
+      'are down',
+      'is now down',
       'still down',
       'went down',
       'outage',
