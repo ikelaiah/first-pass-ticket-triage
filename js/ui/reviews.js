@@ -27,6 +27,8 @@ export function reviewRecord(result, level, decision, reason) {
 
 export function initReviews(host) {
   const records = [];
+  let saved = null;
+  let save = null;
   const list = el('ol'),
     status = el('p', { role: 'status' }),
     entry = el('div');
@@ -53,6 +55,10 @@ export function initReviews(host) {
   const summary = panel.querySelector('summary');
   host.append(panel);
   function refresh() {
+    if (saved && !records.includes(saved)) {
+      saved = null;
+      save.textContent = 'Save review';
+    }
     const changes = records.filter((r) => r.decision !== r.suggested).length;
     summary.textContent =
       'Decision reviews · ' + records.length + ' saved, ' + changes + ' corrected';
@@ -84,10 +90,10 @@ export function initReviews(host) {
     );
     const reason = select([['', 'Select reason'], ...reasons.map((v) => [v, v])]);
     reason.disabled = true;
-    let saved = null;
+    saved = null;
     status.id = 'review-status';
     reason.setAttribute('aria-describedby', status.id);
-    const save = button('Save review', () => {
+    save = button('Save review', () => {
       try {
         const record = reviewRecord(result, level, choices.value, reason.value);
         const index = records.indexOf(saved);

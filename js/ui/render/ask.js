@@ -151,7 +151,9 @@ export function jumpNav(result) {
     }
   });
   more.addEventListener('focusout', (event) => {
-    if (!more.contains(event.relatedTarget)) more.open = false;
+    // WebKit can blur the summary without focusing a clicked button.
+    // Closing on a null target would discard the pending click.
+    if (event.relatedTarget && !more.contains(event.relatedTarget)) more.open = false;
   });
   return el('nav', { class: 'jump-nav', 'aria-label': 'Jump to result section' }, [
     askQuestions(result).length ? jumpButton('ask', 'Ask') : jumpButton('verdict', 'Verdict'),

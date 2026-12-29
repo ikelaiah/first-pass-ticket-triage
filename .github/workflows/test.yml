@@ -44,3 +44,23 @@ jobs:
         run: python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.21.3.zip"
       - name: Check documentation
         run: docsprout check
+
+  compatibility:
+    name: Release checks (${{ matrix.engine }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python tests/compatibility.py ${{ matrix.engine }}
+      - if: matrix.engine == 'chromium'
+        run: python tests/accessibility.py
