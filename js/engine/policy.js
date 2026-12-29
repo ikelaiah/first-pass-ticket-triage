@@ -124,6 +124,7 @@ const DEFAULT_EVIDENCE = {
   risks: {},
   modifiers: {},
   criticalSystem: false,
+  localRule: null,
   failureFloor: null,
   containment: { contained: false, propagating: false, recurring: false, undetected: false }
 };
@@ -206,7 +207,14 @@ export function applyTriagePolicy(context) {
     !workaroundHolding &&
     (evidence.symptom.hasFailure || evidence.symptom.isOutage)
   ) {
-    if (evidence.failureFloor === 'P2') {
+    if (evidence.localRule)
+      raise(
+        'high',
+        evidence.failureFloor === 'P1' ? 'high' : 'medium',
+        'system.local-failure',
+        evidence.localRule
+      );
+    else if (evidence.failureFloor === 'P2') {
       raise(
         'high',
         'medium',

@@ -44,6 +44,7 @@ export function buildSystemEntries(config = deploymentProfile) {
       critical: Boolean(system.critical),
       soleInstance: Boolean(system.soleInstance),
       sharedInstance: Boolean(system.sharedInstance),
+      localRule: system.localRule,
       failureFloor: system.failureFloor || null,
       entityType: catalogue?.entityType || 'system',
       categories: catalogue?.categories || [],
@@ -59,7 +60,7 @@ export function buildSystemEntries(config = deploymentProfile) {
   // Custom configs are deliberately isolated: callers supplying a deployment
   // profile still get exactly that profile, while the default app combines it
   // with generic catalogue identity.
-  if (config !== deploymentProfile) return configured;
+  if (config !== deploymentProfile && config.level !== 'secondary') return configured;
 
   const configuredIds = new Set(configured.map((entry) => entry.v));
   const generic = platformCatalogue
@@ -74,6 +75,7 @@ export function buildSystemEntries(config = deploymentProfile) {
       critical: false,
       soleInstance: false,
       sharedInstance: false,
+      localRule: undefined,
       failureFloor: null,
       entityType: catalogue.entityType,
       categories: catalogue.categories,
@@ -126,6 +128,7 @@ export function detectSystems(doc, config = deploymentProfile) {
     const mention = {
       id,
       name: hit.entry.name,
+      localRule: hit.entry.localRule,
       failureFloor: hit.entry.failureFloor,
       start: hit.start,
       end: hit.end,
@@ -201,6 +204,9 @@ export function detectSystems(doc, config = deploymentProfile) {
  * @returns {string|null} the floor of the failing system, or null
  */
 export function failingFloor(systemResult, symptom) {
+  return failingService(systemResult, symptom)?.failureFloor || null;
+}
+export function failingService(systemResult, symptom) {
   if (!systemResult || !symptom || !symptom.hasFailure) return null;
   const failing = (symptom.all || []).filter((s) => s.severity >= 2);
   if (!failing.length) return null;
@@ -217,7 +223,7 @@ export function failingFloor(systemResult, symptom) {
       const distance = Math.max(0, Math.max(mention.start - sym.index, sym.index - mention.end));
       if (distance < bestDistance || (distance === bestDistance && mention.failureFloor === 'P1')) {
         bestDistance = distance;
-        best = mention.failureFloor;
+        best = mention;
       }
     }
   }

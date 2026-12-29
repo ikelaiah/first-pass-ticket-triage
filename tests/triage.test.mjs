@@ -1394,6 +1394,73 @@ test('share links are capped', () => {
 
 /* -------------------------------------------------------------------- run -- */
 
+import { institution, defaults } from '../js/institution.js';
+group('Institution rules');
+const service = {
+  name: 'Assessment Hub',
+  aliases: ['QuizDesk'],
+  critical: true,
+  shared: false,
+  minimum: 'P2',
+  period: 'Examinations',
+  start: '2026-03-01',
+  end: '2026-03-31',
+  seasonal: 'P1'
+};
+const config = { ...defaults('tertiary'), unit: 'campus', count: 3, services: [service] };
+for (const [day, priority] of [
+  ['2026-02-28', 'P2'],
+  ['2026-03-01', 'P1'],
+  ['2026-03-31', 'P1'],
+  ['2026-04-01', 'P2']
+]) {
+  test('Inclusive academic rule ' + day, () => {
+    const r = analyse(
+      'QuizDesk is down.',
+      {},
+      institution(JSON.parse(JSON.stringify(config)), day)
+    );
+    eq(r.suggestedPriority, priority);
+    ok(
+      r.chain.modifiers.some((m) =>
+        m.label.includes(priority === 'P1' ? 'Examinations' : 'institution policy')
+      )
+    );
+  });
+}
+test('Custom units and isolation', () => {
+  eq(
+    analyse('QuizDesk is down across 3 campuses.', {}, institution(config)).scopeLabel,
+    'All 3 Campuses'
+  );
+  ok(!university('QuizDesk is down.').system?.includes('Assessment Hub'));
+});
+test('A working alternative prevents a failure minimum', () => {
+  const r = analyse('QuizDesk is down. We have a workaround.', {}, institution(config));
+  ok(!r.chain.modifiers.some((m) => m.id === 'system.local-failure'));
+});
+function rejects(fn) {
+  try {
+    fn();
+  } catch {
+    return true;
+  }
+  return false;
+}
+test('Invalid or ambiguous settings cannot be applied', () => {
+  for (const patch of [
+    { count: 0 },
+    { unit: 'office' },
+    { version: 2 },
+    { level: 'other' },
+    { services: [service, service] },
+    ...[{ aliases: ['Moodle'] }, { minimum: 'P0' }, { start: '2026-02-30' }, { shared: 1 }].map(
+      (p) => ({ services: [{ ...service, ...p }] })
+    )
+  ])
+    ok(rejects(() => institution({ ...config, ...patch })));
+});
+
 export function runTests() {
   const passed = results.filter((r) => r.pass).length;
   const failed = results.length - passed;

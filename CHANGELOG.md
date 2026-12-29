@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.24.0] - 2026-12-29 — Institution policies
+
+Use **Institution settings** to configure a school group or university without editing code. Compare the current and proposed priority before applying changes. Import or export a JSON file to reuse the settings.
+
 ## [0.23.0] - 2026-12-28 — Confidence and clarification
 
 - Clarify the audience as application support staff and IT specialists in

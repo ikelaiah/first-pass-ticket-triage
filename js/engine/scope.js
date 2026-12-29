@@ -22,6 +22,11 @@ export function scopeLabel(id, profile = deploymentProfile) {
     return (
       'All ' + profile.schoolCount + ' ' + profile.units[0].toUpperCase() + profile.units.slice(1)
     );
+  if (profile.unit === 'campus') {
+    if (id === 'one-school') return 'One Campus';
+    if (id === 'multiple-schools') return 'Multiple Campuses';
+    if (id === 'corporation-wide') return 'Institution-wide';
+  }
   if (profile.unit === 'faculty') {
     if (id === 'one-school') return 'One Faculty';
     if (id === 'multiple-schools') return 'Multiple Faculties';
@@ -459,12 +464,14 @@ export function extractScopeEvidence(
   }
 
   const counts =
-    profile.unit === 'faculty'
-      ? new RegExp(
-          '\\b(\\d{1,3}|' + [...WRITTEN_NUMBER_VALUES.keys()].join('|') + ')\\s+faculties\\b',
-          'g'
-        )
-      : SCHOOL_COUNT;
+    profile.unit === 'campus'
+      ? /\b(\d{1,3})\s+campuses\b/g
+      : profile.unit === 'faculty'
+        ? new RegExp(
+            '\\b(\\d{1,3}|' + [...WRITTEN_NUMBER_VALUES.keys()].join('|') + ')\\s+faculties\\b',
+            'g'
+          )
+        : SCHOOL_COUNT;
   counts.lastIndex = 0;
   while ((m = counts.exec(doc.text)) !== null) {
     const count = WRITTEN_NUMBER_VALUES.get(m[1]) || parseInt(m[1], 10);

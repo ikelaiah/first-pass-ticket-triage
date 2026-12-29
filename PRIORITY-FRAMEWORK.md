@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.23.0 — Confidence and clarification
+**Release:** v0.24.0 — Institution policies
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 
@@ -447,3 +447,11 @@ as P4.
 - It is not a judgement of the requester.
 - It is not a natural-language model. It recognises wording and asks about the
   rest. When it is unsure, it says so — and that is the feature.
+
+## Institution settings
+
+The selected profile supplies the unit count and the service catalogue. A
+local P2 failure minimum raises impact to High and urgency to at least Medium.
+P1 raises both to High. The active academic window can strengthen the
+minimum. The normal failure checks, recovery exclusions, workaround checks
+and analyst overrides still apply. See the [user guide](docs/user-guide.md).

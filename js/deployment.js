@@ -5,12 +5,14 @@
  */
 /**
  * @typedef {object} Profile
+ * @property {boolean} [custom]
+ * @property {string} [level]
  * @property {string} profileName
  * @property {number} schoolCount Number of organisational units.
  * @property {string} unit
  * @property {string} units
  * @property {string} organisationLabel
- * @property {Record<string, {name:string,aliases:(string|RegExp)[],critical?:boolean,soleInstance?:boolean,sharedInstance?:boolean,failureFloor?:string}>} systems
+ * @property {Record<string, {name:string,aliases:(string|RegExp)[],critical?:boolean,soleInstance?:boolean,sharedInstance?:boolean,failureFloor?:string,localRule?:string}>} systems
  * @property {string} disclaimer
  */
 /** @type {Profile} */
