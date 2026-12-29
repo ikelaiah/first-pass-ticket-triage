@@ -1,6 +1,6 @@
 # Priority Framework
 
-**Release:** v0.25.0 — Local decision reviews
+**Release:** v0.26.0 — Historical ticket evaluation
 **Status:** the authoritative, human-readable contract. The implementation in
 `js/engine/` follows it, and `tests/triage.test.mjs` asserts it.
 

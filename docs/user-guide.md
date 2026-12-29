@@ -25,6 +25,16 @@ Choose a reason for each correction and save. Updating the same review replaces 
 
 Reviews retain only the education level, suggested and reviewed decisions and a reason category. Individual deletion and **Clear reviews** remove records from this tab. Clearing the ticket keeps the review list. Reloading discards it. Export before reloading if you want a copy. Protect downloaded files under your local policy.
 
+## Historical ticket evaluation
+
+Open **Evaluate historical tickets** above the priority matrix. Replay anonymised tickets locally or compare exported reviews. Download a sample and a report with exact agreement, missed P1 cases, per-level results, a confusion matrix and row numbers for mismatches.
+
+For replay, supply a JSON array of 1–500 objects, up to 2 MB in total. Each row needs a **level** of secondary or tertiary, **ticket** text up to 5,000 characters and an **expected** decision of P1, P2, P3, P4 or Unassessed. An optional **date** in YYYY-MM-DD selects the academic window. Otherwise the current local day applies. The active institution settings apply only to matching rows. Replay uses this version’s rules without refinements. Saved review files compare recorded suggestions with reviewed decisions directly.
+
+Record expected decisions independently before replay. Exact agreement divides matching rows by all rows, counting matching Unassessed decisions. Lower and higher priority counts compare only P1–P4. A missed P1 includes any other suggestion, even Unassessed. Matrix rows are expected decisions, columns are suggestions. Report percentages describe only the selected sample. Review selection bias and missed P1 cases before changing a policy.
+
+Choose **Clear evaluation** to cancel or discard a run. Changing profiles or applying settings also clears results. The downloaded report omits ticket text. Store the source data separately under your institution’s privacy rules.
+
 ## Choose an education profile
 
 Select **Schools (K–12)** for the default 19-school group or

@@ -190,3 +190,12 @@ Review exports contain the education level, displayed suggestion, decision
 and reason category. Neither export includes the ticket. Review records
 survive clearing an individual ticket. Delete them with **Clear reviews**.
 Downloaded copies must be removed separately.
+
+## Historical evaluation
+
+Only load de-identified records that you are authorised to process. Files
+are parsed locally and never added to share links. Evaluation reports include
+row numbers, dates when replayed, education level and priority decisions.
+They omit ticket text. Treat them as confidential because row numbers can
+link them back to the source. **Clear evaluation** removes the selected
+file and results from the interface. It does not delete files on disk.

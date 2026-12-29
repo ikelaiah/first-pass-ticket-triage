@@ -2007,3 +2007,26 @@ summary::marker {
 .tool [hidden] {
   display: none;
 }
+.report-scroll {
+  overflow: auto;
+  margin-block: 1rem;
+}
+.report-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+.report-scroll :is(th, td) {
+  text-align: center;
+  padding: 0.65rem;
+  border: 1px solid var(--border-strong);
+}
+.report-scroll th {
+  background: var(--surface-2);
+}
+.report-scroll caption {
+  padding: 0.6rem;
+  text-align: left;
+  font-weight: 600;
+}
