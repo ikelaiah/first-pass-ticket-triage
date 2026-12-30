@@ -55,7 +55,7 @@ Developer docs live in `docs/` and are plain Markdown. To preview them with
 DocSprout:
 
 ```bash
-python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.21.3.zip"
+python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.22.0.zip"
 docsprout serve        # local preview
 docsprout check        # validate navigation and links
 ```
